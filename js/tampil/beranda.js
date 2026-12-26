@@ -1,5 +1,5 @@
 // Beranda: satu gambar besar yang menunjukkan gagasannya, lalu satu soal yang langsung bisa dicoba.
-import { KONFIG } from '../konfig.js';
+import { KONFIG, tautanTanya } from '../konfig.js';
 import { $, aman, rp } from '../alat.js';
 import { kancil, pulau, ikon } from '../gambar.js';
 import { htmlDongeng, pasangDongeng } from '../dongeng.js';
@@ -16,6 +16,7 @@ import { LAB } from '../lab/semua.js';
 import { berakun, aksesBerlaku } from '../akun.js';
 import { cariTujuan } from '../tujuan.js';
 import { pilihKelas } from './tujuan.js';
+import { pasangBahan } from '../lab/bahan.js';
 import { isiLembar } from './lembar.js';
 import { bakso } from '../adegan-promo.js';
 import { STIKER, gambarStiker } from '../stiker.js';
@@ -48,6 +49,25 @@ const isiPaket = () => `<ul class="termasuk">${[`${BAB.length} bab, TK sampai ke
 const gelembung = (k) => `<div class="gelembung" aria-hidden="true">${Array.from({ length: k }, (_, i) => `<i style="left:${(i * 31.7 + 6) % 97}%;--u:${8 + (i * 7) % 18}px;--w:${9 + (i * 3) % 8}s;--d:${-(i * 2.3) % 12}s"></i>`).join('')}</div>`;
 const rumput = '<svg class="dasar" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 92Q160 58 330 84T660 78 960 88 1200 70V120H0z" fill="#E9C888"/><path d="M0 104Q200 82 420 102T860 98 1200 92V120H0z" fill="#D7AE66"/>' + [[70, '#1F8A4C'], [120, '#2E9A57'], [1010, '#1F8A4C'], [1090, '#2E9A57'], [560, '#1F8A4C']].map(([x, w]) => `<path d="M${x} 100Q${x - 16} 74 ${x} 54T${x - 2} 12Q${x + 20} 34 ${x + 12} 56T${x + 12} 100z" fill="${w}"/>`).join('') + '<path d="M300 96q4-30-14-40M300 96q-2-40 10-52M300 96q8-24 26-30" stroke="#E8604C" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M800 96l7-16 7 16 17 1-13 11H782l-13-11z" fill="#F28C28"/></svg>';
 
+/** Enam fitur andalan. Gambarnya diambil dari lab dan stiker yang memang ada di dalam aplikasi. */
+const ANDALAN = () => [
+  ['besar w1', '#coba', kancil('lup'), 'Menunjukkan langkah yang salah', 'Bukan hanya benar atau salah. Kancil menandai di langkah mana jalannya berbelok, lalu memberi soal serupa.'],
+  ['w3', '#lab', LAB.find((x) => x.id === 'rantai').gambar, `${LAB.length} lab yang bergerak dan bersuara`, 'Air beriak, dadu berguling, lampu menyala, Bumi berputar.'],
+  ['w2', '#album', `<span class="tiga-stiker">${['harimau', 'penyu', 'pinisi'].map((s) => gambarStiker(s)).join('')}</span>`, 'Misi harian dan stiker', 'Tiga misi kecil sehari, satu stiker baru.'],
+  ['w4', '#kelas', `<span class="gelombang">${ikon('suara', 74)}${[1, 2, 3, 4, 5].map((i) => `<i style="--d:${i * 0.14}s"></i>`).join('')}</span>`, 'Soal bisa dibacakan', 'Untuk anak yang belum lancar membaca.'],
+  ['w1', '#tujuan', kancil('baca'), 'Siap SAS dan TKA', 'Latihan ujian dengan penghitung waktu.'],
+  ['w3', '#rapor', `<span class="mini-rapor">${[45, 82, 68].map((x) => `<i style="--p:${x}%"></i>`).join('')}</span>`, 'Rapor di HP orang tua', 'Terlihat topik mana yang perlu diulang.'],
+];
+const andalan = () => `<div class="andalan">${ANDALAN().map(([k, u, g, t, d]) => `<a class="${k}" href="${u}"${u === '#coba' ? ' data-ke="coba"' : ''}><div class="gbr" aria-hidden="true">${g}</div><b>${t}</b><span>${d}</span></a>`).join('')}</div>`;
+/** Keluhan yang umum di rumah. Ini bukan ulasan pengguna, dan ditulis begitu di halamannya. */
+const KELUHAN = [
+  ['Sudah diajari kemarin, hari ini lupa lagi.', 'Topik yang sering salah dikumpulkan di Rapor, jadi anak tinggal mengulang bagian itu saja.', '#rapor', 'Lihat Rapor'],
+  ['Saya sendiri sudah lupa cara porogapit.', 'Ada langkah lengkapnya, dari perkalian dasar sampai porogapit. Orang tua bisa ikut membaca.', '#tujuan-porogapit', 'Buka langkahnya'],
+  ['Disuruh belajar susah, maunya main terus.', 'Mulai dari lab. Menjaga warung atau menyeberangi sungai juga latihan berhitung.', '#lab', 'Pilih lab'],
+];
+const kataOrangTua = () => `<section class="pita"><div class="kepala"><h2>Pernah berkata begini di rumah?</h2><p>Ini keluhan yang umum, bukan ulasan pengguna.</p></div><div class="keluhan">${KELUHAN.map(([k, j, u, t]) => `<article><p class="ucap">“${k}”</p><p>${j}</p><a href="${u}">${t}</a></article>`).join('')}</div>
+${KONFIG.ulasan.length ? `<h3 class="judul-ulasan">Kata orang tua</h3><div class="keluhan ulasan">${KONFIG.ulasan.map((x) => `<article><p class="ucap">“${aman(x.kata)}”</p><p><b>${aman(x.nama)}</b><br>${aman(x.ket)}</p></article>`).join('')}</div>` : ''}${KONFIG.tanya ? `<p class="susul"><a class="tb garis" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau cerita pengalaman anak saya memakai ${KONFIG.nama}.`)}">Sudah mencoba? Kirim ceritamu</a></p>` : ''}</section>`;
+
 export function beranda() {
   const l = lanjutan(), p = profil(), kelas = p.kelas ?? l?.bab.kelas ?? null, jual = berakun && !aksesBerlaku();
   const utama = l ? `<a class="tb besar" href="#misi-${l.bab.id}-${l.misi.no}">Lanjut: ${aman(l.bab.judul)}</a><a class="tb garis" href="#bab-${l.bab.id}">Lihat petanya</a>` : `<button type="button" class="tb besar" data-ke="coba">Coba satu soal, gratis</button><a class="tb garis" href="${p.kelas != null ? `#kelas-${p.kelas}` : '#kelas'}">${p.kelas != null ? `Buka ${KELAS[p.kelas].nama}` : 'Pilih kelas'}</a>`;
@@ -56,6 +76,7 @@ export function beranda() {
 <div class="selam">${ombak('#0B7484')}${gelembung(14)}
 <section class="pita coba" id="coba"><div class="kepala"><h2>Jawab satu soal. Coba salahkan juga!</h2><p>Pilih jawaban yang keliru, lalu lihat Kancil menunjukkan di langkah mana jalannya berbelok.</p>${kancil('pikir')}</div><div class="papan-demo" data-demo></div></section>
 <section class="pita"><a class="promo-bakso" href="#akses">${bakso}<div><h2>Sebulan belajar, seharga semangkuk bakso</h2><p>${rp(KONFIG.paket[0].harga)} untuk semua anak di rumah.${berakun ? '' : ' Sekarang malah masih gratis.'}</p><span class="tb">Lihat penawarannya</span></div></a></section>
+<section class="pita"><div class="kepala"><h2>Fitur andalan</h2><p>Enam hal yang bisa langsung dicoba hari ini.</p></div>${andalan()}</section>
 <section class="pita"><div class="kepala"><h2>Nilai merah tidak menjelaskan apa-apa</h2><p>Jawaban salahnya sama. Yang didapat anak berbeda.</p></div>${banding()}</section>
 <section class="pita"><div class="kepala"><h2>Minggu ini butuh yang mana?</h2><p>Langkahnya sudah kami urutkan dari dasarnya. Anak tinggal mengikuti.</p></div><div class="papan-janji"><div class="siap">${kancil('baca')}<h3>Siap SAS</h3><p>Latihan akhir semester tiap mata pelajaran. Terlihat mana yang sudah siap dan mana yang belum.</p><p><b>Anakmu kelas berapa?</b></p>${pilihKelas()}</div>${kartuJanji()}</div><p class="susul"><a class="tb garis" href="#tujuan">Lihat tujuan lain</a></p></section>
 <section class="pita"><div class="kepala"><h2>Mau mulai dari kelas berapa?</h2><p>${berakun ? 'Bab 1 di setiap mata pelajaran gratis.' : 'Pilih kelasnya, langsung mulai.'}</p></div><div class="petak-kelas">${ubinKelas(kelas)}</div></section>
@@ -66,13 +87,14 @@ export function beranda() {
 <article class="w1"><div class="contoh" aria-hidden="true" inert>${contohRapor()}</div><h3>Rapor di HP orang tua</h3><p>Anak menekan satu tombol, tautannya masuk ke WhatsApp. Terlihat topik yang perlu diulang.</p></article>
 <article class="w2"><div class="contoh" aria-hidden="true" inert>${contohUjian()}</div><h3>Latihan STS, SAS, dan TKA</h3><p>Ada penghitung waktu, nomor yang bisa dilompati, dan tanda ragu-ragu.</p></article>
 <article class="w3"><div class="contoh" aria-hidden="true" inert>${isiLembar(BAB.find((x) => x.kelas === 3 && x.mapel === 'mtk' && x.isi.some(([r]) => r === 'kurangSusun')) || BAB[20], { jumlah: 4, benih: 11, kunci: false, ringkas: true })}</div><h3>Lembar latihan siap cetak</h3><p>Angkanya selalu baru, dan kuncinya di halaman terpisah.</p></article></div></section>
+${kataOrangTua()}
 <section class="pita tawaran-akhir"><div class="kepala"><h2>${jual ? 'Satu akses untuk semua anak di rumah' : berakun ? 'Semua kelas sudah terbuka' : 'Sekarang semuanya terbuka, gratis'}</h2><p>${jual ? 'Kakak dan adik memakai satu akun, tanpa biaya tambahan per anak.' : berakun ? 'Aksesmu aktif. Lanjutkan dari kelas mana saja.' : 'Tidak perlu akun dan tidak perlu membayar. Pilih kelas, lalu mulai.'}</p></div>${isiPaket()}${jual ? harga() : ''}<p class="susul">${jual ? `<a class="tb besar" href="#bayar-6b">Ambil 6 bulan</a><a class="tb garis" href="#kelas">Coba Bab 1 gratis dulu</a>` : `<a class="tb besar" href="${kelas != null ? `#kelas-${kelas}` : '#kelas'}">Mulai belajar</a>`}</p></section>
 <section class="pita"><div class="papan-putih tanya"><h2>Yang sering ditanyakan</h2>${TANYA.map(([t, j]) => `<details class="tanya-jawab"><summary>${t}</summary><p>${j}</p></details>`).join('')}</div></section>${rumput}</div>`;
   return { judul: KONFIG.nama, html, pasang(el) {
-    $('[data-ke=coba]', el)?.addEventListener('click', () => $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }));
+    el.querySelectorAll('[data-ke=coba]').forEach((x) => x.addEventListener('click', (e) => { e.preventDefault(); $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }); }));
     const jeda = $('[data-jeda]', el), tulisJeda = () => { if (jeda) jeda.innerHTML = `${ikon(diamSaja() ? 'putar' : 'jeda', 20)}<span>${diamSaja() ? 'Putar gerak' : 'Jeda gerak'}</span>`; }; tulisJeda();
     jeda?.addEventListener('click', () => { aturGerak(diamSaja()); tulisJeda(); });
-    pasangDemo($('[data-demo]', el));
+    pasangBahan(); pasangDemo($('[data-demo]', el));
     const lepas = [pasangDongeng($('.pembuka', el)), pasangPeragaan($('.peragaan', el))]; return () => lepas.forEach((f) => f());
   } };
 }

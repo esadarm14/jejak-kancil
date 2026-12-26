@@ -39,3 +39,7 @@ test('tidak ada nomor ponsel di kode situs', () => {
   const baca = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? baca(`${d}/${f.name}`) : [`${d}/${f.name}`]));
   for (const f of [...baca('js'), 'index.html', 'README.md', ...baca('rilis').filter((x) => x.endsWith('.html'))]) assert.ok(!/(?<!\d)(?:62|0)8[1-9]\d{7,10}(?!\d)/.test(readFileSync(f, 'utf8')), f);
 });
+test('ulasan orang tua hanya tampil kalau ada isinya, dan keluhan diberi keterangan bukan ulasan', async () => {
+  const { KONFIG } = await import('../js/konfig.js'); assert.ok(Array.isArray(KONFIG.ulasan)); assert.ok(KONFIG.ulasan.every((u) => u.nama && u.ket && u.kata));
+  assert.match(readFileSync('js/tampil/beranda.js', 'utf8'), /keluhan yang umum, bukan ulasan pengguna/);
+});

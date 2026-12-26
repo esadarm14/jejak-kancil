@@ -1,4 +1,5 @@
 import { $ } from '../alat.js';
+import { bunyi } from '../suara.js';
 import { svg, tajuk, teks, seret, T, LAUT, KUNYIT, CABAI } from './alat-lab.js';
 
 const arah = (d, r, c = 160) => { const s = (d - 90) * Math.PI / 180; return [c + r * Math.cos(s), c + r * Math.sin(s)]; };
@@ -12,7 +13,7 @@ export default {
   pasang(p) {
     let m = 180, lihat = false;
     p.innerHTML = '<div data-g1 style="max-width:400px;margin:0 auto"></div><p class="bacaan" aria-live="polite"></p><div class="setel"><button type="button" class="tb kedua kecil" data-d="-60">Mundur 1 jam</button><button type="button" class="tb kedua kecil" data-d="-5">Mundur 5 menit</button><button type="button" class="tb kedua kecil" data-d="5">Maju 5 menit</button><button type="button" class="tb kedua kecil" data-d="60">Maju 1 jam</button><button type="button" class="tb kedua kecil" data-lihat aria-pressed="false">Lihat angkanya</button></div>';
-    const gbr = () => { const s = $('[data-g1] svg', p), h = Math.floor(m / 60) || 12; if (s) s.innerHTML = muka(m); else $('[data-g1]', p).innerHTML = svg(320, 320, muka(m), 'Jam dinding'); $('.bacaan', p).innerHTML = lihat ? `${dua(h)}.${dua(m % 60)}` : '<small>Baca jarumnya, lalu tekan Lihat angkanya untuk memeriksa.</small>'; };
+    let lalu = m; const gbr = () => { if (m !== lalu) { lalu = m; bunyi.tik(); } const s = $('[data-g1] svg', p), h = Math.floor(m / 60) || 12; if (s) s.innerHTML = muka(m); else $('[data-g1]', p).innerHTML = svg(320, 320, muka(m), 'Jam dinding'); $('.bacaan', p).innerHTML = lihat ? `${dua(h)}.${dua(m % 60)}` : '<small>Baca jarumnya, lalu tekan Lihat angkanya untuk memeriksa.</small>'; };
     seret($('[data-g1]', p), '[data-pegang]', (x, y, apa) => { let s = Math.atan2(y - 160, x - 160) * 180 / Math.PI + 90; if (s < 0) s += 360; if (apa === 'menit') { const baru = Math.round(s / 30) * 5 % 60, lama = m % 60; let d = baru - lama; if (d > 30) d -= 60; if (d < -30) d += 60; m = (m + d + 720) % 720; } else { m = (Math.floor(s / 30) % 12) * 60 + (m % 60); } gbr(); });
     p.addEventListener('click', (e) => { const d = e.target.closest('[data-d]'), l = e.target.closest('[data-lihat]'); if (d) { m = (m + Number(d.dataset.d) + 720) % 720; gbr(); } if (l) { lihat = !lihat; l.setAttribute('aria-pressed', lihat); l.textContent = lihat ? 'Sembunyikan angkanya' : 'Lihat angkanya'; gbr(); } });
     gbr();

@@ -26,6 +26,9 @@ export const KONFIG = {
     { id: 'seabank', nama: 'SeaBank', nomor: '901000529918', atasNama: 'MUHAMMAD ESA DARMAWAN' },
     { id: 'superbank', nama: 'Superbank', nomor: '000006377964', atasNama: 'MUHAMMAD ESA DARMAWAN' },
   ],
+  // Ulasan asli dari orang tua yang sudah mengizinkan. Contoh isi: { nama: 'Ibu R.', ket: 'Orang tua kelas 3, Bandung', kata: '…' }
+  // Jangan diisi karangan: bagian ulasan baru muncul di beranda kalau daftar ini tidak kosong.
+  ulasan: [],
   soalPerMisi: 5,
   soalPerUjian: 10,
   menitUjian: 25,
