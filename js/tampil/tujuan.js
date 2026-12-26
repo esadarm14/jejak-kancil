@@ -7,10 +7,10 @@ import { TUJUAN, LULUS, cariTujuan, langkahTujuan, siapSas, semesterKini } from 
 
 const pilihKelas = () => { const k = profil().kelas; return `<ul class="pilih-sas">${KELAS.filter((x) => x.no > 0).map((x) => `<li><a href="#siap-sas-${x.no}"${x.no === k ? ' class="kini"' : ''} aria-label="Siap SAS ${x.nama}">${x.no}</a></li>`).join('')}</ul>`; };
 /** Dipakai di beranda dan halaman daftar tujuan. */
-export const papanTujuan = (l = TUJUAN) => `<div class="mendesak"><div class="sas"><h3>Siap SAS</h3><p>Latihan akhir semester untuk tiap mata pelajaran, dengan penghitung waktu. Terlihat mana yang sudah siap dan mana yang belum.</p><p><b>Anakmu kelas berapa?</b></p>${pilihKelas()}</div><ul class="janji">${l.map((t) => `<li><a href="#tujuan-${t.id}"><b>${t.judul}</b><span>${KELAS[t.kelas].nama}, ${t.langkah.length + 1} langkah</span>${ikon('lanjut', 24)}</a></li>`).join('')}</ul></div>`;
+export const papanTujuan = (h = 'h3') => `<div class="mendesak"><div class="sas"><${h}>Siap SAS</${h}><p>Latihan akhir semester untuk tiap mata pelajaran, dengan penghitung waktu. Terlihat mana yang sudah siap dan mana yang belum.</p><p><b>Anakmu kelas berapa?</b></p>${pilihKelas()}</div><ul class="janji">${TUJUAN.map((t) => `<li><a href="#tujuan-${t.id}"><b>${t.judul}</b><span>${KELAS[t.kelas].nama}, ${t.langkah.length + 1} langkah</span>${ikon('lanjut', 24)}</a></li>`).join('')}</ul></div>`;
 const ukuran = `Tandanya siap: nilai ${LULUS} ke atas. Ini ukuran latihan di sini, bukan jaminan nilai di sekolah.`;
 
-export const daftarTujuan = () => ({ judul: 'Tujuan mendesak', html: `<section class="panji"><div><h1>Ada yang mendesak?</h1><p>Pilih tujuannya. Langkahnya sudah kami urutkan dari dasarnya.</p></div></section><section class="pita putih">${ombak('#fff')}${papanTujuan()}<p class="redup" style="margin-top:24px">${ukuran}</p></section>` });
+export const daftarTujuan = () => ({ judul: 'Tujuan mendesak', html: `<section class="panji"><div><h1>Ada yang mendesak?</h1><p>Pilih tujuannya. Langkahnya sudah kami urutkan dari dasarnya.</p></div></section><section class="pita putih">${ombak('#fff')}${papanTujuan('h2')}<p class="redup" style="margin-top:24px">${ukuran}</p></section>` });
 
 export function halamanTujuan(id) {
   const t = cariTujuan(id); if (!t) return null;
