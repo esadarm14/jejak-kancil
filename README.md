@@ -20,7 +20,7 @@ Untuk memasangnya di internet, unggah `index.html`, `manifest.webmanifest`, `sw.
 
 ## Mengganti nama dan identitas
 
-1. `js/konfig.js`: nama situs, nama sekolah atau lembaga, kontak, nomor WhatsApp, jumlah soal, dan lama ujian.
+1. `js/konfig.js`: nama situs, nama sekolah atau lembaga, kontak, alamat tombol Tanya lewat WhatsApp, jumlah soal, dan lama ujian.
 2. `index.html` dan `manifest.webmanifest`: judul tab, deskripsi, dan nama saat dipasang di ponsel.
 3. `js/gambar.js`: gambar Kancil dan pulau. `css/gaya.css` baris atas: warna dan huruf.
 
@@ -90,3 +90,7 @@ Jangan membuka penjualan saat Midtrans masih mode sandbox: pembayaran percobaan 
 - Suara pembaca memakai suara bawaan perangkat, jadi mutunya berbeda-beda.
 
 Huruf Grandstander dan Andika memakai SIL Open Font License. Lisensinya ada di `font/LISENSI-OFL.txt`.
+
+## Tombol Tanya lewat WhatsApp
+
+Nomornya tidak ditulis di situs. Tombolnya membuka Edge Function `tanya` (`server/fungsi/tanya`), yang membaca nomor dari Supabase Vault dengan nama `nomor_wa` lalu meneruskan ke WhatsApp. Untuk mengganti nomor, ubah isi `nomor_wa` di Vault dengan format `62…`.

@@ -1,5 +1,5 @@
 // Titik masuk: membaca nama rute di alamat (#kelas-3), menampilkan halamannya, dan merawat kepala serta kaki situs.
-import { KONFIG } from './konfig.js';
+import { KONFIG, tautanTanya } from './konfig.js';
 import { $, $$, aman } from './alat.js';
 import { ikon, jejak, kancil } from './gambar.js';
 import { profil, saatBerubah } from './simpan.js';
@@ -21,6 +21,7 @@ import { ujianBab, sumatif, tka } from './tampil/ujian.js';
 import { rapor, raporKiriman } from './tampil/rapor.js';
 import { daftarTujuan, halamanTujuan, halamanSas } from './tampil/tujuan.js';
 import { paspor } from './tampil/paspor.js';
+import { album } from './tampil/album.js';
 import { galeriLab, halamanLab } from './tampil/lab.js';
 import { lembar } from './tampil/lembar.js';
 import { pendamping, bantuan, privasi, syarat } from './tampil/info.js';
@@ -34,16 +35,19 @@ const RUTE = [
   [/^bab-(\d-[a-z]+-\d+)$/, halamanBab], [/^ringkasan-(\d-[a-z]+-\d+)$/, jaga(ringkasan)], [/^misi-(\d-[a-z]+-\d+)-(\d+)$/, jaga((b, n) => misi(b, +n))], [/^latihan$/, latihan],
   [/^pr-(\d-[a-z]+-\d+)$/, jaga(prKancil)], [/^ujian-(\d-[a-z]+-\d+)$/, jaga(ujianBab)], [/^sumatif-(\d)-([a-z]+)-(sts|sas)(?:-([12]))?$/, jagaUjian('Latihan ujian', (k, m) => `#mapel-${k}-${m}`, (k, m, j, s) => sumatif(+k, m, j, +(s || 0)))],
   [/^tka$/, halamanTka], [/^tka-([69])-(mtk|bindo)$/, jagaUjian('Latihan TKA', () => '#tka', (k, m) => tka(+k, m))],
-  [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^rapor-([\w-]+)$/, raporKiriman], [/^tujuan$/, daftarTujuan], [/^tujuan-([a-z-]+)$/, halamanTujuan], [/^siap-sas-([1-9])(?:-([12]))?$/, (k, s) => halamanSas(+k, s ? +s : undefined)], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, jaga(lembar)],
+  [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^rapor-([\w-]+)$/, raporKiriman], [/^tujuan$/, daftarTujuan], [/^tujuan-([a-z-]+)$/, halamanTujuan], [/^siap-sas-([1-9])(?:-([12]))?$/, (k, s) => halamanSas(+k, s ? +s : undefined)], [/^album$/, album], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, jaga(lembar)],
   [/^pendamping$/, pendamping], [/^bantuan$/, bantuan], [/^privasi$/, privasi], [/^syarat$/, syarat],
   [/^akses$/, akses], [/^bayar-(1b|6b|12b)$/, bayar], [/^akun$/, akun], [/^pengelola$/, pengelola],
 ];
 const hilang = () => ({ judul: 'Halaman tidak ditemukan', html: `<section class="pita buih"><div class="hasil">${kancil('pikir')}<h1>Jejaknya hilang di sini</h1><p>Halaman yang kamu cari tidak ada. Mungkin alamatnya salah ketik.</p><p class="baris"><a class="tb" href="#kelas">Pilih kelas</a><a class="tb kedua" href="#beranda">Ke beranda</a></p></div></section>` });
 
-const utama = $('main'), NAV = [['kelas', 'Belajar', /^(kelas|mapel|bab|ringkasan|lembar|tka|lab|paspor|tujuan|siap)/, 'buku'], ['rapor', 'Rapor', /^rapor/, 'rapor'], ['pendamping', 'Orang tua', /^pendamping/, 'orang'], ...(berakun ? [['akses', 'Akses', /^(akses|bayar|akun|pengelola)/, 'gembok']] : [])];
+const utama = $('main'), NAV = [['kelas', 'Belajar', /^(kelas|mapel|bab|ringkasan|lembar|tka|lab|paspor|album|tujuan|siap)/, 'buku'], ['rapor', 'Rapor', /^rapor/, 'rapor'], ['pendamping', 'Orang tua', /^pendamping/, 'orang'], ...(berakun ? [['akses', 'Akses', /^(akses|bayar|akun|pengelola)/, 'gembok']] : [])];
 $('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a><nav id="nav" aria-label="Menu utama">${NAV.map(([u, t, , g]) => `<a href="#${u}">${ikon(g, 24)}<span>${t}</span></a>`).join('')}</nav><button class="siapa" type="button"></button>`;
-$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berakun ? '' : 'Kemajuan belajar disimpan di perangkat ini saja.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.whatsapp ? ` <a href="https://wa.me/${KONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '62')}" target="_blank" rel="noopener">WhatsApp ${aman(KONFIG.whatsapp.replace(/(\d{4})(?=\d)/g, '$1-'))}</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#pendamping">Orang tua dan guru</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
+$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berakun ? '' : 'Kemajuan belajar disimpan di perangkat ini saja.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.tanya ? ` <a href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`)}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#pendamping">Orang tua dan guru</a>${berakun ? '' : '<a href="#akses">Harga</a>'}<claude-comment></claude-comment><claude-share></claude-share></nav>`;
 
+// Tombol tanya melayang hanya di halaman untuk orang tua, tidak di halaman belajar anak.
+const TANYA_DI = /^(|beranda|akses|bayar.*|pendamping|bantuan)$/, tanya = document.createElement('a');
+if (KONFIG.tanya) { Object.assign(tanya, { className: 'tanya-wa', target: '_blank', rel: 'noopener', href: tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`), innerHTML: `${ikon('obrol', 26)}<span>Tanya via WA</span>` }); $('.kaki').append(tanya); }
 const nav = $('#nav');
 /** Yang sudah masuk melihat Akun, yang belum melihat tawaran Akses Keluarga. */
 const tulisAkses = () => { if (!berakun) return; const a = nav.lastElementChild, u = pengguna(); a.href = u ? '#akun' : '#akses'; a.lastElementChild.textContent = u ? 'Akun' : 'Akses'; a.classList.toggle('tawaran', !u); };
@@ -64,6 +68,7 @@ export function tampil() {
   document.title = v.judul === KONFIG.nama ? KONFIG.nama : `${v.judul} · ${KONFIG.nama}`;
   document.body.classList.toggle('fokus', Boolean(v.fokus)); if (v.mapel) utama.dataset.mapel = v.mapel; else delete utama.dataset.mapel;
   $$('a', nav).forEach((a, i) => { if (NAV[i][2].test(nama)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  tanya.hidden = !TANYA_DI.test(nama);
   utama.innerHTML = v.html; window.scrollTo(0, 0);
   const lepasHalaman = v.pasang?.(utama), tidurkan = hidupkan(utama); bersihkan = () => { lepasHalaman?.(); tidurkan(); };
   if (!pertama) sapu();

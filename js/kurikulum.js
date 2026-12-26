@@ -48,7 +48,7 @@ b(1, 'ppkn', 'Aturan dan lambang sila', 'Tertib di rumah dan di sekolah.', [Q('a
 b(2, 'mtk', 'Bilangan sampai 100', 'Puluhan dan satuan.', [['nilaiTempat', { digit: 2 }], ['tulisBilangan', { digit: 2 }], ['bandingBilangan', { digit: 2 }], ['urutBilangan', { digit: 2 }]], ['blok']);
 b(2, 'mtk', 'Tambah dan kurang bersusun', 'Menyimpan dan meminjam.', [['tambahSusun', { digit: 2 }], ['kurangSusun', { digit: 2 }], ['cerita', { maks: 100 }]], ['pinjam', 'blok']);
 b(2, 'mtk', 'Kenal perkalian dan pembagian', 'Kelompok yang sama banyak.', [['kaliDasar', { maks: 5 }], ['bagiDasar', { maks: 5 }]], ['kebun']);
-b(2, 'mtk', 'Jam dan uang', 'Setengah jam, belanja, dan kembalian.', [['bacaJam', { menit: [0, 30] }], ['uang', { maks: 10 }]], ['jam']);
+b(2, 'mtk', 'Jam dan uang', 'Setengah jam, belanja, dan kembalian.', [['bacaJam', { menit: [0, 30] }], ['uang', { maks: 10 }]], ['jam', 'warung']);
 b(2, 'bindo', 'Lawan dan persamaan kata', 'Memperkaya kosakata.', [P('lawan'), P('sinonim')], []);
 b(2, 'bindo', 'Kalimat, kapital, dan tanda baca', 'Menulis kalimat dengan rapi.', [Q('kapital'), U('kalimat')], ['kalimat']);
 b(2, 'bindo', 'Memahami cerita pendek', 'Menjawab pertanyaan dari bacaan.', [Q('bacaPendek'), P('sinonim')], []);
@@ -61,7 +61,7 @@ b(3, 'mtk', 'Perkalian dan pembagian', 'Hafal perkalian dan kali bersusun.', ['k
 b(3, 'mtk', 'Kenal pecahan', 'Setengah, sepertiga, seperempat.', ['pecahanGambar', 'pecahanBanding', 'pecahanTambahSama'], ['pecahan']);
 b(3, 'mtk', 'Keliling, panjang, dan waktu', 'Mengukur dan mengubah satuan.', [['kelilingPP', { maks: 12 }], ['ubahSatuan', { jenis: 'panjang' }], ['bacaJam', { menit: MENIT }]], ['petak', 'jam']);
 b(3, 'ipas', 'Makhluk hidup', 'Ciri, makanan, dan cara berkembang biak.', [Q('hidup'), G('makanan'), G('berkembang')], []);
-b(3, 'ipas', 'Benda dan pancaindra', 'Wujud benda dan perubahannya.', [G('wujud'), P('ubahWujud'), P('indra')], ['wujud']);
+b(3, 'ipas', 'Benda dan pancaindra', 'Wujud benda dan perubahannya.', [G('wujud'), P('ubahWujud'), P('indra')], ['wujud', 'apung']);
 b(3, 'ipas', 'Kelompok hewan', 'Mamalia, burung, reptil, amfibi, dan ikan.', [G('vertebrata'), G('berkembang')], []);
 b(3, 'bindo', 'Jenis kalimat', 'Kalimat berita, tanya, dan perintah.', [G('jenisKalimat'), Q('kapital')], ['kalimat']);
 b(3, 'bindo', 'Kata depan dan kosakata', 'di, ke, dari, dan persamaan kata.', [Q('kataDepan'), P('sinonim')], []);
@@ -85,13 +85,13 @@ b(4, 'bing', 'Where is it?', 'Letak benda dan percakapan pendek.', ['letak', Q('
 b(4, 'ppkn', 'Keberagaman budaya', 'Tari, rumah adat, dan sikap menghargai.', [P('tarian'), P('rumahAdat'), Q('rukun')], []);
 b(4, 'ppkn', 'Bhinneka Tunggal Ika', 'Semboyan negara dan hidup rukun.', [Q('bhinneka'), Q('rukun')], ['sila']);
 // ---------- Kelas 5 ----------
-b(5, 'mtk', 'Operasi campuran, FPB, dan KPK', 'Urutan hitung, faktor, dan kelipatan.', ['operasiCampur', 'cariFpb', 'cariKpk'], []);
+b(5, 'mtk', 'Operasi campuran, FPB, dan KPK', 'Urutan hitung, faktor, dan kelipatan.', ['operasiCampur', 'cariFpb', 'cariKpk'], ['batu']);
 b(5, 'mtk', 'Pecahan beda penyebut', 'Menyamakan penyebut lebih dulu.', ['pecahanSenilai', 'pecahanTambahBeda', ['pecahanBanding', { beda: true }]], ['pecahan']);
 b(5, 'mtk', 'Desimal dan persen', 'Koma, persen, dan diskon.', ['desimalBanding', 'desimalTambah', 'persenDari', 'diskon'], []);
 b(5, 'mtk', 'Volume, luas segitiga, dan waktu', 'Balok, segitiga, dan lama kegiatan.', ['volumeBalok', 'luasSegitiga', 'lamaWaktu', ['ubahSatuan', { jenis: 'waktu' }]], ['petak']);
 b(5, 'mtk', 'Cerita pecahan dan persen', 'Mencari bagian dan sisanya.', ['ceritaPecahan', 'persenDari'], ['pecahan']);
 b(5, 'ipas', 'Cahaya dan bunyi', 'Sifat cahaya dan getaran.', [Q('cahaya')], ['cermin']);
-b(5, 'ipas', 'Ekosistem', 'Produsen, konsumen, dan rantai makanan.', [G('ekosistem'), U('rantai')], []);
+b(5, 'ipas', 'Ekosistem', 'Produsen, konsumen, dan rantai makanan.', [G('ekosistem'), U('rantai')], ['rantai']);
 b(5, 'ipas', 'Tubuh manusia dan siklus air', 'Organ tubuh dan perjalanan air.', [P('organ'), Q('siklusAir')], ['wujud']);
 b(5, 'ipas', 'Suhu dan kalor', 'Konduksi, konveksi, dan radiasi.', [Q('suhuKalor'), G('hantar')], []);
 b(5, 'ipas', 'Sistem organ manusia', 'Pencernaan, pernapasan, dan lainnya.', [G('sistemOrgan'), P('organ')], []);
@@ -126,10 +126,10 @@ b(7, 'mtk', 'Persamaan linear', 'Mencari nilai x.', ['persamaan'], ['timbangan']
 b(7, 'mtk', 'Perbandingan', 'Bagian, skala, dan kecepatan.', ['perbandingan', 'skala', 'kecepatan'], []);
 b(7, 'mtk', 'Garis dan sudut', 'Sudut berpelurus dan sudut segitiga.', ['sudutPelurus', 'sudutSegitiga'], []);
 b(7, 'mtk', 'Aritmetika sosial', 'Untung, rugi, dan diskon.', ['untungRugi', 'diskon'], []);
-b(7, 'ipas', 'Besaran dan zat', 'Satuan SI, campuran, dan massa jenis.', [P('besaran'), G('unsur'), 'massaJenis'], ['wujud']);
+b(7, 'ipas', 'Besaran dan zat', 'Satuan SI, campuran, dan massa jenis.', [P('besaran'), G('unsur'), 'massaJenis'], ['wujud', 'apung']);
 b(7, 'ipas', 'Bumi dan tata surya', 'Planet, gerak Bumi, dan siklus air.', [P('planet'), G('gerakBumi'), Q('siklusAir')], ['bumi']);
 b(7, 'ipas', 'Suhu dan kalor', 'Perpindahan kalor dan satuan suhu.', [Q('suhuKalor'), 'ubahSuhu'], []);
-b(7, 'ipas', 'Klasifikasi dan ekosistem', 'Kelompok hewan dan rantai makanan.', [G('vertebrata'), G('ekosistem'), U('rantai')], []);
+b(7, 'ipas', 'Klasifikasi dan ekosistem', 'Kelompok hewan dan rantai makanan.', [G('vertebrata'), G('ekosistem'), U('rantai')], ['rantai']);
 b(7, 'bindo', 'Jenis teks', 'Tujuan dan ciri tiap teks.', [G('teks'), Q('idePokok'), G('fakta')], []);
 b(7, 'bindo', 'Membaca teks informasi dan kritis', 'Mencari bukti dan menilai pendapat.', [Q('bacaInfo'), Q('bacaKritis')], []);
 b(7, 'bindo', 'Puisi rakyat dan majas', 'Pantun, syair, dan gaya bahasa.', [Q('puisi'), G('majas')], []);

@@ -1,12 +1,13 @@
 // Penyimpanan kemajuan di perangkat ini (localStorage). Salinan di akun, bila dipakai, diurus oleh akun.js.
 import { KONFIG } from './konfig.js';
+import { HARIAN_KOSONG, beresHari } from './harian.js';
 
 let gudang = null;
 try { gudang = globalThis.localStorage; gudang.setItem('jk-uji', '1'); gudang.removeItem('jk-uji'); } catch { gudang = null; }
 export const bisaSimpan = () => Boolean(gudang);
 
 const MAKS_SALAH = 40;
-const kosong = () => ({ misi: {}, topik: {}, salah: [], ujian: {}, pr: {}, lab: {}, cap: {}, hari: [] });
+const kosong = () => ({ misi: {}, topik: {}, salah: [], ujian: {}, pr: {}, lab: {}, cap: {}, hari: [], stiker: {}, peti: [], harian: { ...HARIAN_KOSONG } });
 const TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
 const profilBaru = (nama = '', kelas = null) => ({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nama, kelas, data: kosong() });
 let isi = null;
@@ -26,6 +27,9 @@ export function rapikan(x) {
     for (const [k, v] of Object.entries(obj(d.ujian))) hasil.ujian[k] = (Array.isArray(v) ? v : []).slice(-20).map((u) => ({ nilai: angka(u?.nilai), ts: angka(u?.ts), menit: angka(u?.menit) }));
     for (const k of ['pr', 'lab']) for (const [a, v] of Object.entries(obj(d[k]))) hasil[k][a] = angka(v);
     for (const [k, v] of Object.entries(obj(d.cap))) if (TANGGAL.test(v)) hasil.cap[k] = v;
+    for (const [k, v] of Object.entries(obj(d.stiker))) if (TANGGAL.test(v)) hasil.stiker[k] = v;
+    hasil.peti = [...new Set((Array.isArray(d.peti) ? d.peti : []).filter((t) => TANGGAL.test(t)))].slice(-400);
+    if (TANGGAL.test(d.harian?.tgl)) for (const k of Object.keys(HARIAN_KOSONG)) hasil.harian[k] = k === 'tgl' ? d.harian.tgl : Math.max(0, angka(d.harian[k]));
     hasil.salah = (Array.isArray(d.salah) ? d.salah : []).slice(-MAKS_SALAH).filter((s) => s && typeof s.resep === 'string' && Number.isFinite(s.benih)).map((s) => ({ resep: s.resep, p: obj(s.p), benih: s.benih, bentuk: ['pg', 'isian', 'bs', 'urut'].includes(s.bentuk) ? s.bentuk : 'pg', jawab: s.jawab ?? null, ts: angka(s.ts) }));
     hasil.hari = (Array.isArray(d.hari) ? d.hari : []).filter((t) => TANGGAL.test(t)).slice(-400);
     const kelas = Number.isInteger(p.kelas) && p.kelas >= 0 && p.kelas <= 9 ? p.kelas : null;
@@ -63,16 +67,19 @@ export function aturSuara(nyala) { muat().suara = nyala; tulis(); }
 export const hariIni = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 export const kunciTopik = (resep, p = {}) => { const k = Object.keys(p).filter((x) => x !== 'balik').sort().map((x) => `${x}=${p[x]}`).join(','); return k ? `${resep}|${k}` : resep; };
 const tandaiHari = (d) => { const h = hariIni(); if (d.hari[d.hari.length - 1] !== h) d.hari.push(h); };
+/** Hitungan misi harian. Kembali ke nol di hari baru, dan petinya dicatat sekali saat ketiganya beres. */
+function hitungHarian(d, k) { const t = hariIni(); if (d.harian.tgl !== t) d.harian = { ...HARIAN_KOSONG, tgl: t }; d.harian[k]++; if (beresHari(d.harian) && !d.peti.includes(t)) d.peti.push(t); }
+export function catatStiker(id) { const d = data(); d.stiker[id] ||= hariIni(); tulis(); }
 export function catatSoal(q, hasil, jawab, bentuk = q.tipe) {
   const d = data(), k = kunciTopik(q.resep, q.p), t = (d.topik[k] ||= { b: 0, s: 0, belok: [] });
-  if (hasil.benar) t.b++; else { t.s++; if (Number.isInteger(hasil.belok)) t.belok[hasil.belok] = (t.belok[hasil.belok] || 0) + 1; for (let i = 0; i < t.belok.length; i++) t.belok[i] ||= 0; d.salah.push({ resep: q.resep, p: q.p, benih: q.benih, bentuk, jawab, ts: Date.now() }); d.salah = d.salah.slice(-MAKS_SALAH); }
+  if (hasil.benar) { t.b++; hitungHarian(d, 'benar'); } else { t.s++; if (Number.isInteger(hasil.belok)) t.belok[hasil.belok] = (t.belok[hasil.belok] || 0) + 1; for (let i = 0; i < t.belok.length; i++) t.belok[i] ||= 0; d.salah.push({ resep: q.resep, p: q.p, benih: q.benih, bentuk, jawab, ts: Date.now() }); d.salah = d.salah.slice(-MAKS_SALAH); }
   tandaiHari(d); tulis();
 }
-export function catatMisi(bab, no, timun) { const d = data(), k = `${bab}#${no}`, l = d.misi[k]; d.misi[k] = { timun: Math.max(timun, l?.timun || 0), kali: (l?.kali || 0) + 1, ts: Date.now() }; tandaiHari(d); tulis(); }
+export function catatMisi(bab, no, timun) { const d = data(), k = `${bab}#${no}`, l = d.misi[k]; d.misi[k] = { timun: Math.max(timun, l?.timun || 0), kali: (l?.kali || 0) + 1, ts: Date.now() }; hitungHarian(d, 'misi'); if (timun === 3) hitungHarian(d, 'timun'); tandaiHari(d); tulis(); }
 /** Cap paspor diberi sekali, pada hari babnya tamat. Mengulang misi tidak mengubah tanggalnya. Hasilnya true hanya untuk cap baru. */
 export function catatCap(bab) { const d = data(); if (d.cap[bab]) return false; d.cap[bab] = hariIni(); tulis(); return true; }
 export function catatUjian(id, nilai, menit) { const d = data(); (d.ujian[id] ||= []).push({ nilai, menit, ts: Date.now() }); d.ujian[id] = d.ujian[id].slice(-20); tandaiHari(d); tulis(); }
-export function catatAngka(jenis, id, nilai) { const d = data(); d[jenis][id] = Math.max(nilai, d[jenis][id] || 0); tandaiHari(d); tulis(); }
+export function catatAngka(jenis, id, nilai) { const d = data(); d[jenis][id] = Math.max(nilai, d[jenis][id] || 0); if (jenis === 'lab' && !id.startsWith('ringkas-')) hitungHarian(d, 'lab'); tandaiHari(d); tulis(); }
 export const timunMisi = (bab, no) => data().misi[`${bab}#${no}`]?.timun ?? null;
 
 /** Hari belajar berturut-turut sampai hari ini (atau kemarin bila hari ini belum belajar). */
@@ -105,6 +112,8 @@ function gabungData(a, b) {
   const h = kosong(), dua = (k, f) => { for (const x of new Set([...Object.keys(a[k]), ...Object.keys(b[k])])) h[k][x] = !(x in a[k]) ? b[k][x] : !(x in b[k]) ? a[k][x] : f(a[k][x], b[k][x]); };
   const unik = (l) => [...new Map(l.map((x) => [x.ts + '|' + (x.benih ?? x.nilai), x])).values()].sort((x, y) => x.ts - y.ts);
   dua('misi', (x, y) => ({ timun: Math.max(x.timun, y.timun), kali: Math.max(x.kali, y.kali), ts: Math.max(x.ts, y.ts) }));
-  dua('topik', (x, y) => (x.b + x.s >= y.b + y.s ? x : y)); dua('ujian', (x, y) => unik([...x, ...y]).slice(-20)); dua('pr', Math.max); dua('lab', Math.max); dua('cap', (x, y) => (x < y ? x : y));
+  dua('topik', (x, y) => (x.b + x.s >= y.b + y.s ? x : y)); dua('ujian', (x, y) => unik([...x, ...y]).slice(-20)); dua('pr', Math.max); dua('lab', Math.max); dua('cap', (x, y) => (x < y ? x : y)); dua('stiker', (x, y) => (x < y ? x : y));
+  h.peti = [...new Set([...a.peti, ...b.peti])].sort().slice(-400);
+  h.harian = a.harian.tgl === b.harian.tgl ? Object.fromEntries(Object.keys(HARIAN_KOSONG).map((k) => [k, k === 'tgl' ? a.harian.tgl : Math.max(a.harian[k], b.harian[k])])) : { ...(a.harian.tgl > b.harian.tgl ? a.harian : b.harian) };
   h.salah = unik([...a.salah, ...b.salah]).slice(-MAKS_SALAH); h.hari = [...new Set([...a.hari, ...b.hari])].sort().slice(-400); return h;
 }

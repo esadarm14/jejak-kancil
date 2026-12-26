@@ -9,7 +9,7 @@ export const KONFIG = {
   situs: 'https://esadarm14.github.io/jejak-kancil/', // alamat situs, dipakai di tautan rapor
   pemilik: 'Bangku Depan', // nama sekolah atau lembaga, tampil di kaki halaman dan lembar cetak
   kontak: '',             // email atau nomor yang boleh dihubungi, kosong = tidak ditampilkan
-  whatsapp: '088805809996', // nomor WhatsApp lembaga, tampil sebagai tautan di kaki halaman, kosong = tidak ditampilkan
+  tanya: `${UJI.url}/functions/v1/tanya`, // pengalih ke WhatsApp. Nomornya disimpan di Supabase Vault, jangan ditulis di sini. Kosong = tombolnya tidak ada
   // Akun dan akses berbayar. Selama url dan kunci kosong, login dan pembayaran tidak ditampilkan dan semua bab terbuka.
   // kunci = publishable key (aman terlihat umum). Jangan pernah menaruh secret key atau service_role di sini.
   // Untuk menjual ke semua orang, isi dengan nilai UJI di atas setelah Midtrans memakai kunci produksi.
@@ -33,3 +33,5 @@ export const KONFIG = {
   menitTka: 45,
   kunciSimpan: 'jejak-kancil:v1',
 };
+/** Alamat tombol Tanya lewat WhatsApp, dengan pesan pembuka. */
+export const tautanTanya = (teks) => `${KONFIG.tanya}?teks=${encodeURIComponent(teks)}`;

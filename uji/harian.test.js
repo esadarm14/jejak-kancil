@@ -1,0 +1,41 @@
+// Misi harian, stiker, dan lab baru.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { misiHari, beresHari } from '../js/harian.js';
+import * as G from '../js/simpan.js';
+import { STIKER, HALAMAN, gambarStiker, jatahStiker, ambilStiker } from '../js/stiker.js';
+
+const isi = (data) => G.pasangIsi({ v: 1, aktif: 'p1', profil: [{ id: 'p1', nama: 'A', kelas: 3, data }] });
+const soal = { resep: 'kurangSusun', p: {}, benih: 1, tipe: 'pg' };
+
+test('misi harian tetap untuk tanggal yang sama dan selalu tiga jenis berbeda', () => {
+  for (let i = 1; i <= 28; i++) { const t = `2027-02-${String(i).padStart(2, '0')}`; assert.deepEqual(misiHari(t), misiHari(t)); assert.equal(new Set(misiHari(t).map((m) => m.jenis)).size, 3); }
+});
+test('peti hari ini diberi tepat sekali setelah ketiga misi beres', () => {
+  isi({}); G.catatMisi('3-mtk-1', 1, 3);
+  for (let i = 0; i < 8; i++) { assert.equal(beresHari(G.data().harian) ? 1 : 0, G.data().peti.length); G.catatSoal(soal, { benar: true }, 0); }
+  G.catatAngka('lab', 'jam', 1); G.catatAngka('lab', 'jam', 2); G.catatAngka('lab', 'jam', 3);
+  assert.deepEqual(G.data().peti, [G.hariIni()]); assert.equal(jatahStiker(), 1);
+  assert.ok(ambilStiker()); assert.equal(ambilStiker(), null);
+});
+test('hitungan kembali ke nol di hari baru, stiker dan peti lama tetap', () => {
+  isi({ harian: { tgl: '2020-01-01', misi: 5, benar: 50, lab: 5, timun: 5 }, peti: ['2020-01-01'], stiker: { penyu: '2020-01-01' } });
+  G.catatSoal(soal, { benar: true }, 0); const d = G.data(); assert.equal(d.harian.benar, 1); assert.equal(d.harian.misi, 0); assert.equal(d.peti.length, 1); assert.ok(d.stiker.penyu);
+});
+test('jawaban salah dan membaca ringkasan tidak dihitung', () => { isi({}); G.catatSoal(soal, { benar: false }, 0); G.catatAngka('lab', 'ringkas-3-mtk-1', 1); assert.equal(G.data().harian.benar + G.data().harian.lab, 0); });
+test('stiker tidak pernah kembar dan berhenti saat album penuh', () => {
+  isi({ peti: Array.from({ length: 28 }, (_, i) => `2026-02-${String(i + 1).padStart(2, '0')}`) }); const dapat = []; let s; while ((s = ambilStiker())) dapat.push(s.id);
+  assert.equal(new Set(dapat).size, STIKER.length); assert.equal(dapat.length, STIKER.length);
+});
+test('bab yang tamat juga memberi satu stiker', () => { isi({}); G.catatCap('3-mtk-1'); assert.equal(jatahStiker(), 1); });
+test('menggabungkan dua perangkat menyatukan stiker dan peti', () => {
+  const p = (data) => G.rapikan({ profil: [{ id: 'p1', nama: 'A', kelas: 1, data }] });
+  const d = G.gabung(p({ stiker: { penyu: '2026-01-02' }, peti: ['2026-01-02'], harian: { tgl: '2026-01-02', misi: 1, benar: 2 } }), p({ stiker: { penyu: '2026-01-01', katak: '2026-01-03' }, peti: ['2026-01-02', '2026-01-03'], harian: { tgl: '2026-01-02', misi: 0, benar: 4 } })).profil[0].data;
+  assert.deepEqual(d.stiker, { penyu: '2026-01-01', katak: '2026-01-03' }); assert.equal(d.peti.length, 2); assert.equal(d.harian.misi, 1); assert.equal(d.harian.benar, 4);
+});
+test('album berisi 24 stiker dengan gambar dan fakta', () => { assert.equal(STIKER.length, 24); assert.equal(new Set(STIKER.map((s) => s.id)).size, 24); assert.ok(HALAMAN.every(([, l]) => l.length === 6)); for (const s of STIKER) { assert.ok(s.fakta.endsWith('.')); assert.ok(!/undefined|NaN/.test(gambarStiker(s.id))); } });
+test('tidak ada nomor ponsel di kode situs', () => {
+  const baca = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? baca(`${d}/${f.name}`) : [`${d}/${f.name}`]));
+  for (const f of [...baca('js'), 'index.html', 'README.md', ...baca('rilis').filter((x) => x.endsWith('.html'))]) assert.ok(!/(?<!\d)(?:62|0)8[1-9]\d{7,10}(?!\d)/.test(readFileSync(f, 'utf8')), f);
+});

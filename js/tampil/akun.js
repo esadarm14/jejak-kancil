@@ -1,5 +1,7 @@
 // Halaman akun, paket akses, pembayaran, dan pengelola pesanan.
-import { KONFIG } from '../konfig.js';
+import { KONFIG, tautanTanya } from '../konfig.js';
+import { LAB } from '../lab/semua.js';
+import { bakso } from '../adegan-promo.js';
 import { $, $$, aman, rp } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
 import { ombak, dialog, pesan } from '../ui.js';
@@ -9,7 +11,6 @@ import { berakun, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gant
 const ulang = () => document.dispatchEvent(new Event('jk:ulang'));
 const tanggal = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const paketnya = (id) => KONFIG.paket.find((p) => p.id === id), bayarnya = (id) => KONFIG.bayar.find((b) => b.id === id);
-const wa = (teks) => `https://wa.me/${KONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(teks)}`;
 const STATUS = { menunggu: 'Menunggu pembayaran', lunas: 'Lunas', batal: 'Dibatalkan' };
 let tab = 'masuk', tujuan = null, kabar = null, mintaSandi = false;
 /** Dipanggil saat tautan dari email dibuka. */
@@ -19,8 +20,17 @@ async function kerja(tombol, papan, f) { if (tombol.disabled) return; tombol.dis
 const papan = (t = '') => `<p class="galat-akun" role="alert" data-galat ${t ? '' : 'hidden'}>${aman(t)}</p>`;
 const isianSandi = (id, label, baru) => `<div class="isian"><label for="${id}">${label}</label><input id="${id}" name="sandi" type="password" required minlength="${baru ? 8 : 1}" autocomplete="${baru ? 'new-password' : 'current-password'}">${baru ? '<p class="kecil redup">Paling sedikit 8 huruf dan angka.</p>' : ''}</div>`;
 
+/** Penawaran selama pembayaran belum dibuka untuk umum: harganya ditulis apa adanya, dan semuanya masih gratis. */
+function penawaran() {
+  const dasar = KONFIG.paket[0].harga;
+  const html = `<section class="panji"><div><h1>Sebulan belajar, seharga semangkuk bakso</h1><p>${rp(dasar)} untuk satu keluarga, berapa pun anaknya.</p></div><div class="bakso-panji">${bakso}</div></section>
+<section class="pita putih">${ombak('#fff')}<div class="catatan masih-gratis"><div><b>Sekarang masih gratis.</b> Pembayarannya belum dibuka, jadi semua kelas bisa langsung dipakai tanpa akun.</div><a class="tb" href="#kelas">Mulai gratis</a></div>
+<h2 style="margin-top:44px">Harganya nanti</h2><ul class="harga-nanti">${KONFIG.paket.map((p) => `<li><b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${p.bulan > 1 ? `Sekitar ${rp(Math.round(p.harga / p.bulan))} per bulan` : 'Untuk mencoba sebulan'}</span></li>`).join('')}</ul><p style="margin-top:16px">Sekali bayar untuk masa yang dipilih. Tidak ada tagihan otomatis.</p>
+<div class="dua-kolom" style="margin-top:44px"><div class="prosa"><div class="isi-prosa"><h2 style="margin-top:0">Yang didapat</h2><ul><li>${BAB.length} bab dan ${JUMLAH_MISI} misi, TK sampai kelas 9.</li><li>${LAB.length} lab untuk bermain dan mencoba.</li><li>Misi harian dan album stiker.</li><li>Latihan STS, SAS, dan TKA.</li><li>Lembar latihan siap cetak.</li><li>Rapor yang bisa dibuka di HP orang tua.</li></ul></div></div><div class="prosa"><div class="isi-prosa"><h2 style="margin-top:0">Yang tetap gratis</h2><ul><li>Bab 1 di setiap mata pelajaran.</li><li>Semua lab.</li><li>Rapor untuk orang tua.</li></ul>${KONFIG.tanya ? `<h2>Masih ragu?</h2><p>Tanya dulu saja, tidak harus membeli.</p><p class="baris"><a class="tb wa" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`)}">${ikon('obrol', 22)}Tanya lewat WhatsApp</a></p>` : ''}</div></div></div></section>`;
+  return { judul: 'Penawaran', html };
+}
 export function akses() {
-  if (!berakun) return null;
+  if (!berakun) return penawaran();
   const u = pengguna(), dasar = KONFIG.paket[0].harga;
   const kartu = KONFIG.paket.map((p) => { const b = Math.round(p.harga / p.bulan), h = Math.round((1 - b / dasar) * 100); return `<label class="paket"><input type="radio" name="paket" value="${p.id}" ${p.id === '6b' ? 'checked' : ''}><b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${p.bulan > 1 ? `Sekitar ${rp(b)} per bulan, hemat ${h}%` : 'Untuk mencoba sebulan'}</span></label>`; }).join('');
   const html = `<section class="panji"><div><h1>Akses Keluarga</h1><p>Satu akun untuk semua anak di rumah, TK sampai kelas 9.</p></div>${kancil('sorak').replace('<svg ', '<svg style="width:128px;margin:-8px 0 -46px" ')}</section>
@@ -45,7 +55,7 @@ export function bayar(id) {
       if (g !== giliran) return;
       const nama = b.atasNama ? `<p>Atas nama <b>${aman(b.atasNama)}</b>. Cocokkan namanya sebelum mengirim.</p>` : '<p>Periksa nama penerimanya sebelum mengirim. Kalau ragu, tanya dulu lewat WhatsApp.</p>';
       wadah.innerHTML = `<div class="rinci-bayar"><p class="kecil redup">Nomor rekening ${b.nama}</p><p class="nomor-rek"><b>${b.nomor}</b><button type="button" class="tb kedua kecil" data-salin="${b.nomor}">Salin</button></p>${nama}<p class="nomor-rek"><span>Jumlah <b>${rp(o.harga)}</b></span><button type="button" class="tb kedua kecil" data-salin="${o.harga}">Salin</button></p><p>Kode pesanan <b>${aman(o.kode)}</b></p></div>
-<ol class="langkah-bayar"><li>Bayar tepat ${rp(o.harga)}.</li><li>Kirim bukti pembayarannya lewat tombol di bawah.</li><li>Kami periksa, lalu aksesmu dibuka.</li></ol><p class="baris"><a class="tb" target="_blank" rel="noopener" href="${wa(`Halo ${KONFIG.pemilik}, saya sudah membayar Akses Keluarga ${KONFIG.nama}.\nKode: ${o.kode}\nPaket: ${p.nama}, ${rp(o.harga)}\nLewat: ${b.nama}\nEmail akun: ${o.email}\nBerikut bukti pembayarannya.`)}">Kirim bukti lewat WhatsApp</a><a class="tb kedua" href="#akun">Lihat status pesanan</a></p>`;
+<ol class="langkah-bayar"><li>Bayar tepat ${rp(o.harga)}.</li><li>Kirim bukti pembayarannya lewat tombol di bawah.</li><li>Kami periksa, lalu aksesmu dibuka.</li></ol><p class="baris"><a class="tb" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya sudah membayar Akses Keluarga ${KONFIG.nama}.\nKode: ${o.kode}\nPaket: ${p.nama}, ${rp(o.harga)}\nLewat: ${b.nama}\nEmail akun: ${o.email}\nBerikut bukti pembayarannya.`)}">Kirim bukti lewat WhatsApp</a><a class="tb kedua" href="#akun">Lihat status pesanan</a></p>`;
       $$('[data-salin]', wadah).forEach((t) => t.addEventListener('click', async () => { try { await navigator.clipboard.writeText(t.dataset.salin); pesan('Tersalin.'); } catch { pesan('Tidak bisa menyalin. Tekan lama nomornya.'); } }));
     };
     $$('[name=metode]', el).forEach((r) => r.addEventListener('change', tampil)); tampil();

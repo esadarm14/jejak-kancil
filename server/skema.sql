@@ -150,3 +150,8 @@ create or replace function public.kunci_midtrans() returns text
 language sql stable security definer set search_path = '' as $$ select decrypted_secret from vault.decrypted_secrets where name = 'midtrans_server_key' limit 1 $$;
 revoke execute on function public.kunci_midtrans() from public, anon, authenticated;
 grant execute on function public.kunci_midtrans() to service_role;
+-- Nomor WhatsApp dari Vault (nama: nomor_wa, contoh isi 628123456789). Hanya terbaca oleh Edge Function tanya.
+create or replace function public.nomor_wa() returns text
+language sql stable security definer set search_path = '' as $$ select decrypted_secret from vault.decrypted_secrets where name = 'nomor_wa' limit 1 $$;
+revoke execute on function public.nomor_wa() from public, anon, authenticated;
+grant execute on function public.nomor_wa() to service_role;

@@ -7,10 +7,11 @@ import { ombak, remah } from '../ui.js';
 import { bunyi } from '../suara.js';
 import { catatAngka, profil } from '../simpan.js';
 import { lanjutan } from '../maju.js';
+import { jatahStiker } from '../stiker.js';
 
 export function galeriLab() {
   const M = Object.keys(MAPEL).filter((m) => LAB.some((l) => l.mapel === m));
-  const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab</h1><p>Geser, putar, dan rangkai sendiri. Tiap lab punya lima tantangan kecil.</p></div></section><section class="pita buih">${ombak('var(--buih)')}<div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><h2 class="tersembunyi">Daftar lab</h2><div class="galeri-lab">${LAB.map(kartuLab).join('')}</div></section>`;
+  const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab dan permainan</h1><p>Jaga warung, seberangi sungai, atau ubah sawah. Tiap lab punya lima tantangan kecil.</p></div></section><section class="pita buih">${ombak('var(--buih)')}<div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><h2 class="tersembunyi">Daftar lab</h2><div class="galeri-lab">${LAB.map(kartuLab).join('')}</div></section>`;
   return { judul: 'Lab', html, pasang(el) { $('.saring', el).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.saring button', el).forEach((x) => x.setAttribute('aria-pressed', x === b)); $$('.kartu-lab', el).forEach((k) => { k.hidden = Boolean(b.dataset.m) && k.dataset.mapel !== b.dataset.m; }); }); } };
 }
 export function halamanLab(id) {
@@ -30,7 +31,7 @@ export function halamanLab(id) {
       $$('[data-o]', papan).forEach((b) => b.addEventListener('click', () => { if (Number(b.dataset.o) === t.benar) berhasil(t.jelas); else { bunyi.salah(); b.disabled = true; $('.umpan', papan).textContent = 'Belum tepat. Coba pilihan lain.'; } }));
       if (!awal) $('.tugas', papan).focus({ preventScroll: true });
     };
-    const tamat = () => { bunyi.selesai(); A.bebas?.(); papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">Kelima tantangan beres!</p><p>Sekarang labnya bebas dimainkan, atau lanjut ke misinya.</p><div class="tumpuk">${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>Ulangi tantangannya</button></div>`; $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
+    const tamat = () => { bunyi.selesai(); A.bebas?.(); papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">Kelima tantangan beres!</p><p>Sekarang labnya bebas dimainkan, atau lanjut ke misinya.</p><div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>Ulangi tantangannya</button></div>`; $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
     // Ukuran panggung menentukan ukuran tulisan di gambar; lab yang tata letaknya berubah di layar sempit digambar ulang.
     const panggung = $('.panggung', el); let lebar = 0;
     const ukur = () => { const s = $('svg', panggung)?.getBoundingClientRect().width; if (!s || Math.abs(s - lebar) < 2) return; const pertama = !lebar; lebar = s; panggung.style.setProperty('--lebar', Math.round(s)); if (!pertama) A.gambar?.(); };
