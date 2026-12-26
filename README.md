@@ -20,7 +20,7 @@ Untuk memasangnya di internet, unggah `index.html`, `manifest.webmanifest`, `sw.
 
 ## Mengganti nama dan identitas
 
-1. `js/konfig.js`: nama situs, nama sekolah atau lembaga, kontak, jumlah soal, dan lama ujian.
+1. `js/konfig.js`: nama situs, nama sekolah atau lembaga, kontak, nomor WhatsApp, jumlah soal, dan lama ujian.
 2. `index.html` dan `manifest.webmanifest`: judul tab, deskripsi, dan nama saat dipasang di ponsel.
 3. `js/gambar.js`: gambar Kancil dan pulau. `css/gaya.css` baris atas: warna dan huruf.
 
