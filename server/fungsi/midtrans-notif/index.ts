@@ -9,7 +9,8 @@ const sama = (a: string, b: string) => { if (a.length !== b.length) return false
 
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('hanya POST', { status: 405 });
-  const n = await req.json().catch(() => null), tanda = (env('MIDTRANS_SIGNATURE_KEY') || env('MIDTRANS_SERVER_KEY')).trim(); // akun Midtrans baru memisahkan Signature Secret Key dari Server Key
+  const n = await req.json().catch(() => null), vault = await rpc('kunci_midtrans', {}).catch(() => null);
+  const tanda = (vault || env('MIDTRANS_SIGNATURE_KEY') || env('MIDTRANS_SERVER_KEY')).trim(); // akun Midtrans baru memisahkan Signature Secret Key dari Server Key
   if (!n || !tanda) return new Response('tidak lengkap', { status: 400 });
   const h = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(`${n.order_id}${n.status_code}${n.gross_amount}${tanda}`));
   if (!sama([...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''), String(n.signature_key ?? ''))) return new Response('tanda tangan tidak cocok', { status: 403 });

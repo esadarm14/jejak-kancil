@@ -19,9 +19,10 @@ Deno.serve(async (req: Request) => {
   try {
     const o = await rpc('midtrans_baru', { p_user: id, p_paket: paket });
     if (o.tautan) return jawab(200, { tautan: o.tautan, kode: o.kode });
+    const server = ((await rpc('kunci_midtrans', {})) || env('MIDTRANS_SERVER_KEY')).trim();
     const alamat = env('MIDTRANS_MODE') === 'produksi' ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
     const s = await fetch(`${alamat}/snap/v1/transactions`, {
-      method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Basic ${btoa(env('MIDTRANS_SERVER_KEY').trim() + ':')}` },
+      method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Basic ${btoa(server + ':')}`, 'X-Override-Notification': `${env('SUPABASE_URL')}/functions/v1/midtrans-notif` },
       body: JSON.stringify({
         transaction_details: { order_id: o.kode, gross_amount: o.harga }, customer_details: { email: o.email },
         item_details: [{ id: o.paket, price: o.harga, quantity: 1, name: 'Akses Keluarga Jejak Kancil' }],

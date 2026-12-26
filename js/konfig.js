@@ -1,4 +1,9 @@
 // Semua identitas situs ada di sini. Ganti nama, kontak, dan ukuran misi tanpa menyentuh berkas lain.
+const UJI = { url: 'https://olwvegmeldofgiwxdmwm.supabase.co', kunci: 'sb_publishable_XT_UeIdQ4oOtLmTCrzIgSA_VUnMP15U' };
+/** Membuka situs dengan ?uji=1 menyalakan login dan pembayaran percobaan di perangkat itu saja. ?uji=0 mematikannya. */
+function ujiCoba() {
+  try { const u = new URLSearchParams(globalThis.location.search).get('uji'); if (u === '1') localStorage.setItem('jejak-kancil:uji', '1'); if (u === '0') localStorage.removeItem('jejak-kancil:uji'); return localStorage.getItem('jejak-kancil:uji') === '1'; } catch { return false; }
+}
 export const KONFIG = {
   nama: 'Jejak Kancil',
   pemilik: 'Bangku Depan', // nama sekolah atau lembaga, tampil di kaki halaman dan lembar cetak
@@ -6,7 +11,8 @@ export const KONFIG = {
   whatsapp: '088805809996', // nomor WhatsApp lembaga, tampil sebagai tautan di kaki halaman, kosong = tidak ditampilkan
   // Akun dan akses berbayar. Selama url dan kunci kosong, login dan pembayaran tidak ditampilkan dan semua bab terbuka.
   // kunci = publishable key (aman terlihat umum). Jangan pernah menaruh secret key atau service_role di sini.
-  akun: { url: '', kunci: '' },
+  // Untuk menjual ke semua orang, isi dengan nilai UJI di atas setelah Midtrans memakai kunci produksi.
+  akun: ujiCoba() ? UJI : { url: '', kunci: '' },
   paket: [ // harga yang berlaku ada di server/skema.sql (fungsi harga_paket). Ubah di dua tempat.
     { id: '1b', nama: '1 bulan', harga: 15000, bulan: 1 },
     { id: '6b', nama: '6 bulan', harga: 50000, bulan: 6 },

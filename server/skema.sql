@@ -144,3 +144,9 @@ grant execute on function public.saya_pengelola(), public.buat_pesanan(text, tex
 revoke execute on function public.tambah_akses(uuid, text) from public, anon, authenticated;
 revoke execute on function public.midtrans_baru(uuid, text), public.midtrans_tautan(bigint, text), public.midtrans_lunas(text, integer), public.midtrans_batal(text) from public, anon, authenticated;
 grant execute on function public.midtrans_baru(uuid, text), public.midtrans_tautan(bigint, text), public.midtrans_lunas(text, integer), public.midtrans_batal(text) to service_role;
+
+-- Kunci Midtrans dari Vault (nama: midtrans_server_key). Hanya terbaca oleh Edge Function. null berarti pakai secret MIDTRANS_SERVER_KEY.
+create or replace function public.kunci_midtrans() returns text
+language sql stable security definer set search_path = '' as $$ select decrypted_secret from vault.decrypted_secrets where name = 'midtrans_server_key' limit 1 $$;
+revoke execute on function public.kunci_midtrans() from public, anon, authenticated;
+grant execute on function public.kunci_midtrans() to service_role;
