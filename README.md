@@ -2,7 +2,7 @@
 
 Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
 
-Isinya 93 bab, 347 misi, dan 19 lab interaktif, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS dan SAS, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+Isinya 128 bab, 459 misi, dan 19 lab interaktif, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS dan SAS, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
 
 ## Menjalankan
 
@@ -32,7 +32,8 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | --- | --- |
 | Daftar kelas, bab, dan misi | `js/kurikulum.js` |
 | Pembuat soal matematika | `js/soal/mtk-sd.js`, `js/soal/mtk-smp.js` |
-| Kumpulan soal IPAS, bahasa, dan Pancasila | `js/soal/data.js` |
+| Kumpulan soal IPAS, bahasa, dan Pancasila | `js/soal/data.js`, `js/soal/data-tambahan.js` |
+| Soal bacaan (teks pendek dan pertanyaannya) | `js/soal/data-bacaan.js` |
 | Ringkasan tiap topik | `js/kartu.js` |
 | Lab interaktif | `js/lab/` |
 | Halaman | `js/tampil/` |

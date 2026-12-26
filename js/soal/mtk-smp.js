@@ -147,5 +147,26 @@ export const mtkSMP = {
       langkah: [dia ? `Jari-jari = setengah diameter = ${j * 2} ÷ 2 = ${j} cm.` : 'Luas lingkaran = π × r × r. Huruf r adalah jari-jari.', `${P} × ${j} × ${j}.`, `Hasilnya <b>${n(h)} cm²</b>.`],
       salah: [{ nilai: hit(2 * j), belok: dia ? 1 : 0, jelas: 'Itu kelilingnya (2 × π × r). Luas memakai r × r.' }, { nilai: h * 4, belok: dia ? 0 : 1, jelas: `Yang dipakai diameternya. Jari-jarinya ${j} cm.` }, { nilai: hit(j), belok: 1, jelas: 'Jari-jarinya baru dikalikan sekali. Seharusnya r × r.' }] });
   },
+  untungRugi(r) {
+    const p = r.pilih([10, 20, 25, 30, 40]), B = r.int(2, 25) * 20000, u = B * p / 100, untung = r.peluang(0.6), J = untung ? B + u : B - u, kata = untung ? 'untung' : 'rugi', cari = r.pilih(['jual', 'persen']), barang = r.pilih(['tas', 'jam dinding', 'kipas angin', 'sepatu', 'helm']);
+    if (cari === 'persen') return pg(r, { topik: 'Untung dan rugi', tanya: `Seorang pedagang membeli ${barang} seharga ${rp(B)}, lalu menjualnya ${rp(J)}. Berapa persen ${kata}nya?`, benar: p, fmt: (x) => `${n(x)}%`, d: { B, J, p, untung, cari },
+      langkah: [`Hitung ${kata}nya: selisih ${rp(B)} dan ${rp(J)} adalah ${rp(u)}.`, `Bandingkan dengan harga beli: ${n(u)} ÷ ${n(B)}.`, `Kalikan 100%. Hasilnya <b>${p}%</b>.`],
+      salah: [{ nilai: 100 - p, belok: 1, jelas: `${100 - p}% dan ${p}% berjumlah 100%. Yang dibandingkan adalah ${kata}nya.` }, { nilai: Math.round(u / J * 1000) / 10, belok: 1, jelas: 'Kamu membandingkan dengan harga jual. Persentase dihitung dari harga beli.' }, { nilai: 100 + p, belok: 1, jelas: `Itu terlalu besar. Bandingkan ${kata}nya saja dengan harga beli.` }] });
+    return pg(r, { topik: 'Untung dan rugi', tanya: `Harga beli ${barang} ${rp(B)}. Pedagang ingin tahu harga jualnya kalau ${kata} ${p}%. Berapa <b>harga jualnya</b>?`, benar: J, fmt: rp, d: { B, J, p, untung, cari },
+      langkah: [`Hitung ${kata}nya: ${p}% × ${rp(B)} = ${rp(u)}.`, untung ? 'Untung berarti harga jual lebih tinggi daripada harga beli.' : 'Rugi berarti harga jual lebih rendah daripada harga beli.', `${rp(B)} ${untung ? '+' : '−'} ${rp(u)} = <b>${rp(J)}</b>.`],
+      salah: [{ nilai: untung ? B - u : B + u, belok: 1, jelas: `Terbalik. Kalau ${kata}, harga jualnya lebih ${untung ? 'tinggi' : 'rendah'}.` }, { nilai: u, belok: 2, jelas: `Itu besar ${kata}nya, bukan harga jualnya.` }, { nilai: untung ? B + p * 100 : B - p * 100, belok: 0, jelas: `${p}% bukan ${rp(p * 100)}. Hitung ${p} per seratus dari harga beli.` }] });
+  },
+  translasi(r) {
+    let a, b; const x = r.int(-6, 6), y = r.int(-6, 6); do { a = r.int(-5, 5); b = r.int(-5, 5); } while (!a || !b || a === b); const t = (p, q) => `(${n(p)}, ${n(q)})`;
+    return pg(r, { topik: 'Translasi (pergeseran)', tanya: `Titik A${t(x, y)} digeser ${Math.abs(a)} satuan ke ${a > 0 ? 'kanan' : 'kiri'} dan ${Math.abs(b)} satuan ke ${b > 0 ? 'atas' : 'bawah'}. Di mana bayangannya?`, benar: t(x + a, y + b), d: { x, y, a, b },
+      langkah: [`Kanan dan kiri mengubah x: ${n(x)} ${a > 0 ? '+' : '−'} ${Math.abs(a)} = ${n(x + a)}.`, `Atas dan bawah mengubah y: ${n(y)} ${b > 0 ? '+' : '−'} ${Math.abs(b)} = ${n(y + b)}.`, `Bayangannya <b>${t(x + a, y + b)}</b>.`],
+      salah: [{ nilai: t(x - a, y - b), belok: 0, jelas: 'Arahnya terbalik. Kanan dan atas menambah, kiri dan bawah mengurangi.' }, { nilai: t(x + b, y + a), belok: 0, jelas: 'Geserannya tertukar. Kanan-kiri untuk x, atas-bawah untuk y.' }, { nilai: t(x + a, y - b), belok: 1, jelas: `Nilai x sudah tepat. Untuk ke ${b > 0 ? 'atas, y bertambah' : 'bawah, y berkurang'}.` }] });
+  },
+  pencerminan(r) {
+    let x, y; do { x = r.int(-5, 5); y = r.int(-5, 5); } while (!x || !y || Math.abs(x) === Math.abs(y)); const c = r.pilih(['sumbu X', 'sumbu Y', 'garis y = x', 'titik asal O(0, 0)']), t = ([p, q]) => `(${n(p)}, ${n(q)})`;
+    const H = { 'sumbu X': [x, -y], 'sumbu Y': [-x, y], 'garis y = x': [y, x], 'titik asal O(0, 0)': [-x, -y] }, K = { 'sumbu X': 'x tetap, y berganti tanda', 'sumbu Y': 'y tetap, x berganti tanda', 'garis y = x': 'x dan y bertukar tempat', 'titik asal O(0, 0)': 'x dan y sama-sama berganti tanda' };
+    return pg(r, { topik: 'Pencerminan', tanya: `Titik P${t([x, y])} dicerminkan terhadap <b>${c}</b>. Di mana bayangannya?`, gambar: gbrKoordinat([[x, y]], false), benar: t(H[c]), d: { x, y, c },
+      langkah: [`Cerminnya ${c}.`, `Aturannya: ${K[c]}.`, `Jadi ${t([x, y])} menjadi <b>${t(H[c])}</b>.`],
+      salah: Object.keys(H).filter((k) => k !== c).map((k) => ({ nilai: t(H[k]), belok: 1, jelas: `Itu hasil pencerminan terhadap ${k}: ${K[k]}.` })) });
+  },
 };
-

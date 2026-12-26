@@ -84,6 +84,14 @@ const KARTU = {
   volumeTabung: K('Volume tabung', ['Hitung dulu luas alasnya: π × r × r.', 'Volume = luas alas × tinggi.']),
   luasLingkaran: K('Luas lingkaran', ['Luas = π × r × r. Huruf r adalah jari-jari.', 'Jari-jari adalah setengah dari diameter.'], 'Kalau jari-jarinya kelipatan 7, pakai π = 22/7.'),
   // IPA
+  ceritaPecahan: K('Cerita pecahan', ['Penyebut menunjukkan dibagi menjadi berapa bagian sama besar.', 'Bagi dulu dengan penyebut, lalu kalikan dengan pembilang.'], 'Baca lagi: yang ditanyakan bagian yang dipakai atau sisanya?'),
+  untungRugi: K('Untung dan rugi', ['Untung: harga jual lebih tinggi daripada harga beli.', 'Rugi: harga jual lebih rendah daripada harga beli.', 'Persentasenya dihitung dari harga beli.']),
+  translasi: K('Translasi (pergeseran)', ['Kanan menambah x, kiri mengurangi x.', 'Atas menambah y, bawah mengurangi y.'], 'Bentuk dan ukuran benda tidak berubah saat digeser.'),
+  pencerminan: K('Pencerminan', ['Terhadap sumbu X: (x, y) menjadi (x, −y).', 'Terhadap sumbu Y: (x, y) menjadi (−x, y).', 'Terhadap garis y = x: (x, y) menjadi (y, x).', 'Terhadap titik asal: (x, y) menjadi (−x, −y).']),
+  ubahSuhu: K('Mengubah satuan suhu', ['F = 9/5 × C + 32.', 'R = 4/5 × C.', 'K = C + 273.'], 'Air membeku pada 0 °C, 32 °F, dan 273 K.'),
+  usaha: K('Usaha', ['Usaha = gaya × perpindahan.', 'Satuannya joule (J). 1 J = 1 N × 1 m.'], 'Mendorong tembok yang tidak bergerak tidak menghasilkan usaha.'),
+  gelombang: K('Cepat rambat gelombang', ['Cepat rambat = frekuensi × panjang gelombang.', 'Frekuensi adalah banyaknya getaran tiap detik, satuannya hertz (Hz).']),
+  energiListrik: K('Energi listrik', ['Energi = daya × waktu.', 'Daya dalam watt dan waktu dalam jam menghasilkan watt-jam (Wh).'], '1.000 Wh = 1 kWh.'),
   massaJenis: K('Massa jenis', ['Massa jenis menunjukkan kepadatan suatu zat.', 'Massa jenis = massa ÷ volume.'], 'Benda tenggelam di air kalau massa jenisnya lebih dari 1 g/cm³.'),
   newton: K('Hukum II Newton', ['Gaya membuat benda dipercepat.', 'Gaya = massa × percepatan. Satuannya newton (N).']),
   tekanan: K('Tekanan', ['Tekanan = gaya ÷ luas bidang tekan. Satuannya pascal (Pa).', 'Makin sempit bidangnya, makin besar tekanannya.'], 'Itu sebabnya pisau yang tajam lebih mudah memotong.'),
@@ -130,8 +138,9 @@ const PENGANTAR = {
 export const kunciKartu = (resep, p = {}) => [`${resep}:${p.set || p.jenis}`, resep].find((k) => KARTU[k]);
 /** Kartu untuk satu topik: { judul, inti[], ingat, tabel? | kelompok? }. */
 export function kartu(resep, p = {}) {
-  if (resep === 'pasangan') { const S = PASANG[p.set]; return { judul: S.topik, inti: [S.inggris ? 'Ketuk kata untuk mendengar ucapannya.' : PENGANTAR[p.set]], ingat: '', tabel: S }; }
+  if (resep === 'pasangan') { const S = PASANG[p.set]; return { judul: S.topik, inti: [S.inggris ? 'Ketuk kata untuk mendengar ucapannya.' : S.pengantar || PENGANTAR[p.set]], ingat: '', tabel: S }; }
   if (resep === 'kelompok') { const S = KELOMPOK[p.set]; return { judul: S.topik, inti: [], ingat: '', kelompok: S.grup }; }
+  if (resep === 'pilih' && PILIH[p.set].inti) { const S = PILIH[p.set]; return K(S.topik, S.inti, S.ingat); }
   return KARTU[kunciKartu(resep, p)];
 }
 export const judulTopik = (resep, p) => kartu(resep, p).judul;

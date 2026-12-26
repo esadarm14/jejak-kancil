@@ -382,4 +382,11 @@ export const mtkSD = {
       langkah: [`Cari beda dua bilangan yang bersebelahan: ${u[1]} − ${u[0]} = ${b}.`, `Cek beda lainnya: ${u[3]} − ${u[2]} = ${b}. Bedanya tetap.`, `Tambah ${b} lagi: ${u[3]} + ${b} = <b>${h}</b>.`],
       salah: [{ nilai: u[3] + 1, belok: 0, jelas: 'Kamu hanya menambah satu. Cari dulu bedanya.' }, { nilai: h + b, belok: 2, jelas: 'Melompat satu bilangan terlalu jauh.' }, { nilai: u[3] + a !== h ? u[3] + a : null, belok: 2, jelas: `Ditambah bilangan pertama. Yang ditambahkan adalah bedanya, ${b}.` }] });
   },
+  ceritaPecahan(r) {
+    const b = r.pilih([3, 4, 5, 6, 8]), a = r.int(1, b - 1), k = r.int(3, 12), N = b * k, pakai = a * k, sisa = N - pakai, cariSisa = r.peluang(0.5), h = cariSisa ? sisa : pakai;
+    const [benda, s, kerja] = r.pilih([['Panjang pita Rara', 'cm', 'dipakai untuk hiasan'], ['Bu Tini punya gula', 'kg', 'dijual'], ['Isi tangki air', 'liter', 'dipakai menyiram kebun'], ['Pak Joko panen jagung', 'kg', 'disimpan untuk bibit']]);
+    return pg(r, { topik: 'Cerita pecahan', tanya: `${benda} ${n(N)} ${s}. Sebanyak ${pec(a, b)} bagian ${kerja}. Berapa yang <b>${cariSisa ? 'tersisa' : kerja}</b>?`, benar: h, fmt: (x) => `${n(x)} ${s}`, d: { a, b, N, cariSisa },
+      langkah: [`Bagi menjadi ${b} bagian sama besar: ${n(N)} ÷ ${b} = ${k}.`, `${a} bagian berarti ${a} × ${k} = ${pakai}. Itu yang ${kerja}.`, cariSisa ? `Sisanya ${n(N)} − ${pakai} = <b>${sisa} ${s}</b>.` : `Jadi yang ${kerja} <b>${pakai} ${s}</b>.`],
+      salah: [{ nilai: cariSisa ? pakai : sisa, belok: 2, jelas: cariSisa ? `Itu yang ${kerja}. Yang ditanyakan sisanya.` : 'Itu sisanya. Baca lagi yang ditanyakan.' }, { nilai: k, belok: 1, jelas: `Itu baru satu bagian. Masih harus dihitung ${cariSisa ? b - a : a} bagian.` }, { nilai: N - a, belok: 0, jelas: `${a} di sini banyaknya bagian, bukan ${a} ${s}.` }] });
+  },
 };

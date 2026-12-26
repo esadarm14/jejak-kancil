@@ -22,7 +22,7 @@ for (const [nama, p] of semua) {
       assert.ok(q.langkah.length >= 3 && q.topik, di);
       if (q.tipe === 'urut') { assert.notDeepEqual(q.acak, q.urutan, di); assert.deepEqual([...q.acak].sort(), [...q.urutan].sort()); assert.ok(periksa(q, q.urutan).benar); assert.ok(!periksa(q, q.acak).benar); continue; }
       assert.equal(q.opsi.filter((o) => o.benar).length, 1, di);
-      assert.equal(new Set(q.opsi.map((o) => (p.set === 'kapital' ? o.teks : o.teks.toLowerCase()))).size, q.opsi.length, `pilihan kembar, ${di} ${q.opsi.map((o) => o.teks)}`);
+      assert.equal(new Set(q.opsi.map((o) => (['kapital', 'pewarisan'].includes(p.set) ? o.teks : o.teks.toLowerCase()))).size, q.opsi.length, `pilihan kembar, ${di} ${q.opsi.map((o) => o.teks)}`);
       const min = nama === 'tobe' || (p.set && KELOMPOK[p.set]) ? 3 : 4;
       assert.ok(q.opsi.length >= (nama === 'sukuKata' ? 3 : min), `pilihan kurang, ${di} ${q.opsi.map((o) => o.teks)}`);
       q.opsi.filter((o) => !o.benar).forEach((o) => { assert.ok(o.jelas.length > 10, di); assert.ok(o.belok >= 0 && o.belok < q.langkah.length, di); });

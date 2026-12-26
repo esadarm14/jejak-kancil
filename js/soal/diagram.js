@@ -56,9 +56,10 @@ export function gbrPelurus(a) {
 export function gbrKoordinat(titik, garis = true) {
   const s = 17, X = (x) => 120 + x * s, Y = (y) => 120 - y * s; let k = '';
   for (let i = -6; i <= 6; i++) k += `<path d="M${X(i)} ${Y(-6)}V${Y(6)}M${X(-6)} ${Y(i)}H${X(6)}" stroke="#C7DEE0" stroke-width="1"/>`;
-  const [[x1, y1], [x2, y2]] = titik, m = (y2 - y1) / (x2 - x1), ujung = [-6, 6].map((x) => [x, y1 + m * (x - x1)]);
+  const [[x1, y1], [x2, y2] = [0, 0]] = titik, m = (y2 - y1) / (x2 - x1), ujung = [-6, 6].map((x) => [x, y1 + m * (x - x1)]);
+  const kiri = (x) => x > (garis ? 2 : 3) || (!garis && x < 0 && x > -4);
   const potong = ujung.map(([x, y]) => (Math.abs(y) <= 6 ? [x, y] : [x1 + (Math.sign(y) * 6 - y1) / m, Math.sign(y) * 6]));
-  return svg(240, 240, `${k}<path d="M${X(-6)} ${Y(0)}H${X(6)}M${X(0)} ${Y(-6)}V${Y(6)}" stroke="${T}" stroke-width="2"/>${garis ? `<path d="M${X(potong[0][0])} ${Y(potong[0][1])}L${X(potong[1][0])} ${Y(potong[1][1])}" stroke="${L}" stroke-width="3.500" stroke-linecap="round"/>` : ''}${titik.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="5.500" fill="${C}"/>${teks(X(x) + (x > 2 ? -9 : 9), Y(y) + ((x > 2) === (m > 0) ? -8 : 18), `(${n(x)}, ${n(y)})`, { a: x > 2 ? 'end' : 'start', u: 13, halo: true })}`).join('')}`, `garis melalui titik ${titik.map((t) => `(${t})`).join(' dan ')}`);
+  return svg(240, 240, `${k}<path d="M${X(-6)} ${Y(0)}H${X(6)}M${X(0)} ${Y(-6)}V${Y(6)}" stroke="${T}" stroke-width="2"/>${garis ? `<path d="M${X(potong[0][0])} ${Y(potong[0][1])}L${X(potong[1][0])} ${Y(potong[1][1])}" stroke="${L}" stroke-width="3.500" stroke-linecap="round"/>` : ''}${titik.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="5.500" fill="${C}"/>${teks(X(x) + (kiri(x) ? -9 : 9), Y(y) + ((garis ? (x > 2) === (m > 0) : y > 0) ? -8 : 18), `(${n(x)}, ${n(y)})`, { a: kiri(x) ? 'end' : 'start', u: 13, halo: true })}`).join('')}`, `${garis ? 'garis melalui ' : 'bidang koordinat dengan '}titik ${titik.map((t) => `(${t})`).join(' dan ')}`);
 }
 export function gbrTabung(r, t) {
   const h = Math.max(20, (t * 60) / r), a = 40, d = a + h;

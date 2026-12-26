@@ -19,6 +19,8 @@ const jamKe = (j, m) => { const s = (j % 12) * 60 + m; return s; };
 // Cara menghitung ulang untuk tiap resep, dari data mentah soal (q.d).
 const CEK = {
   cerita: (q) => (q.d.tambah ? q.d.a + q.d.b : q.d.a - q.d.b), ceritaKali: (q) => (q.d.pisah ? q.d.b : Array(q.d.a).fill(q.d.b).reduce((x, y) => x + y)), ceritaDua: (q) => { let u = q.d.B; for (let i = 0; i < q.d.k; i++) u -= q.d.h; return u; },
+  ceritaPecahan: (q) => (q.d.cariSisa ? q.d.N * (q.d.b - q.d.a) / q.d.b : q.d.N * q.d.a / q.d.b), untungRugi: (q) => (q.d.cari === 'persen' ? Math.abs(q.d.J - q.d.B) * 100 / q.d.B : q.d.B * (100 + (q.d.untung ? q.d.p : -q.d.p)) / 100),
+  ubahSuhu: (q) => ({ F: 32 + q.d.C * 1.8, C: (q.d.F - 32) / 1.8, K: q.d.C + 273, R: q.d.C * 0.8 })[q.d.ke], usaha: (q) => (q.d.cari === 's' ? q.d.W / q.d.F : q.d.F * q.d.s), gelombang: (q) => ({ v: q.d.f * q.d.l, f: q.d.v / q.d.l, l: q.d.v / q.d.f })[q.d.cari], energiListrik: (q) => q.d.P * q.d.t,
   massaJenis: (q) => (q.d.cariM ? q.d.V * q.d.p : q.d.m / q.d.V), newton: (q) => (q.d.cari === 'F' ? q.d.m * q.d.a : q.d.F / q.d.m), tekanan: (q) => q.d.F / q.d.A, ohm: (q) => ({ V: q.d.I * q.d.R, I: q.d.V / q.d.R, R: q.d.V / q.d.I })[q.d.cari],
   hitungBenda: (q) => q.d.a, tambahKecil: (q) => q.d.a + q.d.b, kurangKecil: (q) => q.d.a - q.d.b,
   nilaiTempat: (q) => Math.floor(q.d.a / 10 ** q.d.i) % 10 * 10 ** q.d.i, tulisBilangan: (q) => q.d.a,
@@ -37,7 +39,10 @@ const CEK_PECAHAN = {
   pecahanGambar: (q) => q.d.a / q.d.b, pecahanBanding: (q) => Math.max(bagi(q.d.p), bagi(q.d.q)), pecahanTambahSama: (q) => (q.d.o === '+' ? q.d.a + q.d.c : q.d.a - q.d.c) / q.d.b, pecahanTambahBeda: (q) => q.d.a / q.d.b + q.d.c / q.d.d2,
   pecahanKali: (q) => q.d.a / q.d.b * (q.d.c / q.d.e), pecahanBagi: (q) => q.d.a / q.d.b / (q.d.c / q.d.e), peluang: (q) => q.d.w / q.d.T,
 };
+const titik = (t) => t.replace(/[()]/g, '').split(', ').map((x) => Number(x.replace('−', '-')));
 const LAIN = {
+  translasi: (q) => assert.deepEqual(titik(q.kunci), [q.d.x + q.d.a, q.d.y + q.d.b]),
+  pencerminan: (q) => { const [a, b] = titik(q.kunci), { x, y, c } = q.d; if (c === 'garis y = x') { assert.equal(a, y); assert.equal(b, x); } else { assert.equal(a, c === 'sumbu X' ? x : -x); assert.equal(b, c === 'sumbu Y' ? y : -y); } },
   bacaJam: (q) => assert.equal(jamKe(...q.kunci.split('.').map(Number)), jamKe(q.d.j, q.d.m)),
   pangkatKali: (q) => dekat(q.kunci[0] ** q.kunci[1], q.d.bagi ? q.d.a ** q.d.m / q.d.a ** q.d.q : q.d.a ** q.d.m * q.d.a ** q.d.q),
   sederhanaAkar: (q) => assert.equal(q.kunci[0] ** 2 * q.kunci[1], q.d.N),
@@ -82,7 +87,7 @@ for (const nama of [...Object.keys(mtkSD), ...Object.keys(mtkSMP), ...Object.key
 }
 
 test('angka yang tampil pada kunci sama dengan nilainya', () => {
-  for (const nama of Object.keys(CEK)) { const q = buatSoal(nama, {}, 4242); if (typeof q.kunci === 'number') { const t = q.kunciTeks.replace(/ ?(cm[²³]?|km|menit|°|g\/cm³|g|N|Pa|m\/s²|V|A|Ω)$/, ''); dekat(bacaAngka(t), q.kunci); } }
+  for (const nama of Object.keys(CEK)) { const q = buatSoal(nama, {}, 4242); if (typeof q.kunci === 'number') { const t = q.kunciTeks.replace(/ ?(cm[²³]?|km|menit|%|°[CFR]?|K|J|Wh|Hz|m\/s|kg|liter|m|g\/cm³|g|N|Pa|m\/s²|V|A|Ω)$/, ''); dekat(bacaAngka(t), q.kunci); } }
 });
 test('membaca ketikan anak', () => {
   assert.equal(bacaAngka('1.250'), 1250); assert.equal(bacaAngka('3,5'), 3.5); assert.equal(bacaAngka('−4'), -4); assert.equal(bacaAngka('Rp 12.000'), 12000); assert.equal(bacaAngka('0.5'), 0.5); assert.ok(Number.isNaN(bacaAngka('abc'))); assert.ok(Number.isNaN(bacaAngka('')));
