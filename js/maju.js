@@ -32,8 +32,8 @@ export function lanjutan() {
 }
 /** Daftar topik yang pernah dikerjakan. Topik yang muncul di beberapa kelas dicatat pada kelas anak, atau kelas yang paling dekat.
  *  Bentuknya { kunci, resep, p, judul, mapel, kelas, b, s, persen, belok }. */
-export function daftarTopik() {
-  const T = data().topik, peta = new Map(), k0 = profil().kelas ?? lanjutan()?.bab.kelas ?? 0, urut = [...BAB].sort((a, b) => Math.abs(a.kelas - k0) - Math.abs(b.kelas - k0));
+export function daftarTopik(T = data().topik, k0 = profil().kelas ?? lanjutan()?.bab.kelas ?? 0) {
+  const peta = new Map(), urut = [...BAB].sort((a, b) => Math.abs(a.kelas - k0) - Math.abs(b.kelas - k0));
   for (const bab of urut) for (const [r, p] of bab.isi) { const k = kunciTopik(r, p); if (T[k] && !peta.has(k)) { const { b, s, belok } = T[k]; if (b + s) peta.set(k, { kunci: k, resep: r, p: p || {}, judul: judulMisi(r, p), mapel: bab.mapel, kelas: bab.kelas, bab: bab.id, b, s, persen: Math.round((b / (b + s)) * 100), belok }); } }
   return [...peta.values()];
 }

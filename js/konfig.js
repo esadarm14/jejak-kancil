@@ -6,6 +6,7 @@ function ujiCoba() {
 }
 export const KONFIG = {
   nama: 'Jejak Kancil',
+  situs: 'https://esadarm14.github.io/jejak-kancil/', // alamat situs, dipakai di tautan rapor
   pemilik: 'Bangku Depan', // nama sekolah atau lembaga, tampil di kaki halaman dan lembar cetak
   kontak: '',             // email atau nomor yang boleh dihubungi, kosong = tidak ditampilkan
   whatsapp: '088805809996', // nomor WhatsApp lembaga, tampil sebagai tautan di kaki halaman, kosong = tidak ditampilkan

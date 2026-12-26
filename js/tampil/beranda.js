@@ -14,6 +14,7 @@ import { profil } from '../simpan.js';
 import { lanjutan, kemajuanBab } from '../maju.js';
 import { LAB, kartuLab } from '../lab/semua.js';
 import { berakun, aksesBerlaku } from '../akun.js';
+import { papanTujuan } from './tujuan.js';
 import { isiLembar } from './lembar.js';
 
 const TANYA = [
@@ -33,14 +34,15 @@ export function beranda() {
   const html = `
 <section class="pembuka">${htmlDongeng()}<div class="kata"><h1>Jawaban salah? Kita cari belokannya.</h1><p>Latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu langkah yang salah belok.</p><div class="baris">${utama}</div></div>${bisaBergerak() ? '<button type="button" class="tb-jeda" data-jeda></button>' : ''}</section>
 <section class="pita buih coba" id="coba">${ombak('var(--buih)')}<div class="kepala"><h2>Coba jawab satu soal</h2><p>Pilih jawaban yang menurutmu benar. Kalau keliru, lihat di mana jalannya mulai berbeda.</p>${kancil('pikir')}</div><div data-demo></div></section>
-<section class="pita putih">${ombak('#fff')}<div class="kepala"><h2>Satu bab, empat perhentian</h2></div>${htmlPeragaan()}</section>
+<section class="pita putih">${ombak('#fff')}<div class="kepala"><h2>Ada yang mendesak?</h2><p>Pilih tujuannya. Langkahnya sudah kami urutkan dari dasarnya.</p></div>${papanTujuan()}</section>
+<section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Satu bab, empat perhentian</h2></div>${htmlPeragaan()}</section>
 <section class="pita laut peta">${ombak('var(--laut)')}<div class="kepala"><h2>Pilih pulau kelasmu</h2><p>Jalurnya dari TK sampai kelas 9.</p></div>${jalurKelas(kelas)}
 <div class="angka-besar"><div><b>${BAB.length}</b> bab</div><div><b>${JUMLAH_MISI}</b> misi</div><div><b>${LAB.length}</b> lab</div></div></section>
 <section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Lab untuk mencoba langsung</h2><p>Setiap lab punya beberapa tantangan kecil, dan boleh juga dimainkan bebas.</p></div><div class="galeri-lab">${['blok', 'jam', 'listrik', 'bumi'].map((id) => LAB.find((x) => x.id === id)).filter(Boolean).map(kartuLab).join('')}</div><p style="margin-top:24px"><a class="tb kedua" href="#lab">Lihat semua lab</a></p></section>
 <section class="pita dalam malam">${langitMalam()}${ombak('var(--laut-dalam)')}<div class="kepala"><h2>Untuk orang tua dan guru</h2></div><div class="guru">
 <article><div class="contoh" aria-hidden="true" inert>${isiLembar(BAB.find((x) => x.kelas === 3 && x.mapel === 'mtk' && x.isi.some(([r]) => r === 'kurangSusun')) || BAB[20], { jumlah: 4, benih: 11, kunci: false, ringkas: true })}</div><h3>Lembar latihan siap cetak</h3><p>Pilih bab dan jumlah soal. Angkanya selalu baru, dan kuncinya ada di halaman terpisah.</p></article>
 <article><div class="contoh" aria-hidden="true" inert>${contohUjian()}</div><h3>Latihan STS, SAS, dan TKA</h3><p>Soal gabungan per semester, dan <a href="#tka">latihan TKA</a> untuk kelas 6 dan 9. Ada penghitung waktu, nomor yang bisa dilompati, dan tanda ragu-ragu.</p></article>
-<article><div class="contoh" aria-hidden="true" inert>${contohRapor()}</div><h3>Rapor per topik</h3><p>Terlihat topik mana yang sering keliru dan di langkah ke berapa, dengan tombol untuk melatihnya lagi.</p></article></div><p style="margin-top:30px"><a class="tb" href="#pendamping">Buka halaman orang tua dan guru</a></p></section>
+<article><div class="contoh" aria-hidden="true" inert>${contohRapor()}</div><h3>Rapor terbuka di HP orang tua</h3><p>Anak menekan satu tombol, orang tua menerima tautannya di WhatsApp. Terlihat topik yang sering keliru dan di langkah ke berapa. <a href="#rapor">Buka rapor</a></p></article></div><p style="margin-top:30px"><a class="tb" href="#pendamping">Buka halaman orang tua dan guru</a></p></section>
 ${berakun && !aksesBerlaku() ? `<section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Akses Keluarga</h2><p>Bab 1 di setiap mata pelajaran gratis. Buka semuanya untuk satu keluarga.</p></div><div class="daftar-paket">${KONFIG.paket.map((p) => `<a class="paket" href="#akses"><b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${p.bulan > 1 ? `Sekitar ${rp(Math.round(p.harga / p.bulan))} per bulan` : 'Untuk mencoba sebulan'}</span></a>`).join('')}</div></section>` : ''}<section class="pita putih">${ombak('#fff')}<div class="kepala"><h2>Yang sering ditanyakan</h2></div><div>${TANYA.map(([t, j]) => `<details class="tanya-jawab"><summary>${t}</summary><p>${j}</p></details>`).join('')}</div></section>`;
   return { judul: KONFIG.nama, html, pasang(el) {
     $('[data-ke=coba]', el)?.addEventListener('click', () => $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }));

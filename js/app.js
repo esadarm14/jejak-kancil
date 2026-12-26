@@ -18,7 +18,8 @@ import { ringkasan } from './tampil/ringkasan.js';
 import { misi, latihan } from './tampil/misi.js';
 import { prKancil } from './tampil/pr.js';
 import { ujianBab, sumatif, tka } from './tampil/ujian.js';
-import { rapor } from './tampil/rapor.js';
+import { rapor, raporKiriman } from './tampil/rapor.js';
+import { daftarTujuan, halamanTujuan, halamanSas } from './tampil/tujuan.js';
 import { paspor } from './tampil/paspor.js';
 import { galeriLab, halamanLab } from './tampil/lab.js';
 import { lembar } from './tampil/lembar.js';
@@ -33,7 +34,7 @@ const RUTE = [
   [/^bab-(\d-[a-z]+-\d+)$/, halamanBab], [/^ringkasan-(\d-[a-z]+-\d+)$/, jaga(ringkasan)], [/^misi-(\d-[a-z]+-\d+)-(\d+)$/, jaga((b, n) => misi(b, +n))], [/^latihan$/, latihan],
   [/^pr-(\d-[a-z]+-\d+)$/, jaga(prKancil)], [/^ujian-(\d-[a-z]+-\d+)$/, jaga(ujianBab)], [/^sumatif-(\d)-([a-z]+)-(sts|sas)(?:-([12]))?$/, jagaUjian('Latihan ujian', (k, m) => `#mapel-${k}-${m}`, (k, m, j, s) => sumatif(+k, m, j, +(s || 0)))],
   [/^tka$/, halamanTka], [/^tka-([69])-(mtk|bindo)$/, jagaUjian('Latihan TKA', () => '#tka', (k, m) => tka(+k, m))],
-  [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, jaga(lembar)],
+  [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^rapor-([\w-]+)$/, raporKiriman], [/^tujuan$/, daftarTujuan], [/^tujuan-([a-z-]+)$/, halamanTujuan], [/^siap-sas-([1-9])(?:-([12]))?$/, (k, s) => halamanSas(+k, s ? +s : undefined)], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, jaga(lembar)],
   [/^pendamping$/, pendamping], [/^bantuan$/, bantuan], [/^privasi$/, privasi], [/^syarat$/, syarat],
   [/^akses$/, akses], [/^bayar-(1b|6b|12b)$/, bayar], [/^akun$/, akun], [/^pengelola$/, pengelola],
 ];
