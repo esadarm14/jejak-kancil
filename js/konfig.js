@@ -14,10 +14,10 @@ export const KONFIG = {
   ],
   bayar: [ // atasNama tampil di bawah nomor supaya orang tua bisa mencocokkan sebelum mengirim uang
     { id: 'midtrans', nama: 'Otomatis' }, // QRIS, e-wallet, dan virtual account lewat Midtrans
-    { id: 'bca', nama: 'BCA', nomor: '0901781027', atasNama: '' },
-    { id: 'bri', nama: 'BRI', nomor: '615901036588536', atasNama: '' },
-    { id: 'seabank', nama: 'SeaBank', nomor: '901000529918', atasNama: '' },
-    { id: 'superbank', nama: 'Superbank', nomor: '000006377964', atasNama: '' },
+    { id: 'bca', nama: 'BCA', nomor: '0901781027', atasNama: 'MUHAMMAD ESA DARMAWAN' },
+    { id: 'bri', nama: 'BRI', nomor: '615901036588536', atasNama: 'MUHAMMAD ESA DARMAWAN' },
+    { id: 'seabank', nama: 'SeaBank', nomor: '901000529918', atasNama: 'MUHAMMAD ESA DARMAWAN' },
+    { id: 'superbank', nama: 'Superbank', nomor: '000006377964', atasNama: 'MUHAMMAD ESA DARMAWAN' },
   ],
   soalPerMisi: 5,
   soalPerUjian: 10,
