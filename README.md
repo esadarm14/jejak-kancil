@@ -77,7 +77,7 @@ Selama `akun` di `js/konfig.js` kosong, semua bab terbuka dan halaman login sert
 3. Buat akun pengelola lewat situs, lalu tambahkan ke tabel `pengelola` di SQL Editor: `insert into public.pengelola select id from auth.users where email = 'EMAIL_PENGELOLA';`
 4. Isi `akun.url` dan `akun.kunci` (publishable key) di `js/konfig.js`. Jangan pernah menaruh secret key di repo.
 
-5. Pasang dua Edge Function dari `server/fungsi`: `bayar` dan `midtrans-notif`, keduanya dengan `verify_jwt` mati karena pemeriksaannya ada di dalam. Isi secret `MIDTRANS_SERVER_KEY`. Setelah uji coba selesai, ganti dengan kunci produksi dan isi `MIDTRANS_MODE` dengan `produksi`.
+5. Pasang dua Edge Function dari `server/fungsi`: `bayar` dan `midtrans-notif`, keduanya dengan `verify_jwt` mati karena pemeriksaannya ada di dalam. Isi secret `MIDTRANS_SERVER_KEY`. Kalau Signature Secret Key di dashboard Midtrans berbeda dari Server Key, isi juga `MIDTRANS_SIGNATURE_KEY`. Setelah uji coba selesai, ganti dengan kunci produksi dan isi `MIDTRANS_MODE` dengan `produksi`.
 6. Di dashboard Midtrans, isi Payment Notification URL dengan `https://PROYEK.supabase.co/functions/v1/midtrans-notif`.
 
 Jangan membuka penjualan saat Midtrans masih mode sandbox: pembayaran percobaan ikut membuka akses. Pesanan Midtrans aktif sendiri. Pesanan transfer yang menunggu muncul di `#pengelola`. Cocokkan uangnya, lalu tekan Aktifkan. Masa akses dijaga di server, tetapi soalnya sendiri ada di berkas situs, jadi orang yang paham teknis masih bisa membukanya tanpa membayar.
