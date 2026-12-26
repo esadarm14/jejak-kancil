@@ -1,21 +1,25 @@
 // Memilih kelas, lalu memilih mata pelajaran dan bab.
+import { KONFIG } from '../konfig.js';
 import { $, $$ } from '../alat.js';
 import { pulau, ikon } from '../gambar.js';
 import { perahuMapel } from '../adegan.js';
-import { KELAS, namaMapel, mapelKelas, babKelas, misiBab } from '../kurikulum.js';
+import { KELAS, namaMapel, mapelKelas, babKelas, misiBab, babSumatif, babTka } from '../kurikulum.js';
 import { ombak, pasangJalur, remah } from '../ui.js';
 import { profil, data } from '../simpan.js';
 import { kemajuanBab, lanjutan } from '../maju.js';
+import { berakun, babTerbuka } from '../akun.js';
 import { jalurKelas } from './beranda.js';
 
 export function petaKelas() {
   return { judul: 'Pilih kelas', html: `<section class="pita laut peta"><div class="kepala"><h1>Kamu kelas berapa?</h1><p>Ketuk pulaunya. Boleh juga mampir ke kelas lain untuk mengulang.</p></div>${jalurKelas(profil().kelas)}</section>`, pasang: (el) => pasangJalur($('.jalur', el)) };
 }
-const kartuBab = (b) => { const k = kemajuanBab(b); return `<a class="kartu-bab" href="#bab-${b.id}"><h3>${b.judul}</h3><p>${b.ket}</p><div class="kaki-kartu">${k.selesai ? `<div class="bilah" role="img" aria-label="${k.persen} persen selesai"><i style="width:${k.persen}%"></i></div>` : ''}<span>${k.selesai ? `${k.selesai} dari ${k.total} misi` : `${k.total} misi`}</span></div></a>`; };
+const kartuBab = (b) => { const k = kemajuanBab(b); return `<a class="kartu-bab" href="#bab-${b.id}"><h3>${b.judul}</h3>${!berakun ? '' : b.urut === 1 ? '<span class="cap-gratis">Gratis</span>' : babTerbuka(b) ? '' : `<span class="cap-kunci">${ikon('gembok', 16)}Akses Keluarga</span>`}<p>${b.ket}</p><div class="kaki-kartu">${k.selesai ? `<div class="bilah" role="img" aria-label="${k.persen} persen selesai"><i style="width:${k.persen}%"></i></div>` : ''}<span>${k.selesai ? `${k.selesai} dari ${k.total} misi` : `${k.total} misi`}</span></div></a>`; };
 function isiMapel(kelas, m) {
   const b = babKelas(kelas, m), nama = namaMapel(m, kelas), U = data().ujian;
-  const s = (j) => { const u = U[`s-${kelas}-${m}-${j}`]; return u?.length ? `Nilai terbaik ${Math.max(...u.map((x) => x.nilai))}` : `${j === 'sts' ? `${Math.ceil(b.length / 2)} bab pertama` : `Semua ${b.length} bab`}`; };
-  const tes = kelas > 0 && b.length > 1 ? `<h2 style="margin-top:44px">Latihan ujian ${nama}</h2><div class="sumatif">${[['sts', 'Tengah semester (STS)'], ['sas', 'Akhir semester (SAS)']].map(([j, t]) => `<a href="#sumatif-${kelas}-${m}-${j}"><h3>${t}</h3><p>${s(j)}</p>${ikon('lanjut', 28)}</a>`).join('')}</div>` : '';
+  const nilai = (id, lain) => (U[id]?.length ? `Nilai terbaik ${Math.max(...U[id].map((x) => x.nilai))}` : lain);
+  const kartu = [1, 2].flatMap((sem) => [['sts', 'Tengah semester'], ['sas', 'Akhir semester']].map(([j, t]) => { const l = babSumatif(kelas, m, j, sem); return l.length ? `<a href="#sumatif-${kelas}-${m}-${j}-${sem}"><h3>${t} ${sem} (${j.toUpperCase()})</h3><p>${nilai(`s-${kelas}-${m}-${j}-${sem}`, l.map((x) => x.judul).join(', '))}</p>${ikon('lanjut', 28)}</a>` : ''; }));
+  if (babTka(kelas, m).length) kartu.push(`<a href="#tka-${kelas}-${m}"><h3>Latihan TKA</h3><p>${nilai(`t-${kelas}-${m}`, `Soal campuran ${KELAS[kelas - 2].nama} sampai ${KELAS[kelas].nama}`)}</p>${ikon('lanjut', 28)}</a>`);
+  const tes = kartu.some(Boolean) ? `<h2 style="margin-top:44px">Latihan ujian ${nama}</h2><p style="margin-top:8px">Urutan bab di sekolah bisa berbeda. Cocokkan topiknya sebelum mulai.</p><div class="sumatif">${kartu.join('')}</div>` : '';
   return `<h2 class="tersembunyi">Bab ${nama}</h2><div class="daftar-bab">${b.map(kartuBab).join('')}</div>${tes}`;
 }
 export function halamanKelas(kelas, mapel) {
@@ -30,4 +34,9 @@ export function halamanKelas(kelas, mapel) {
     tab.forEach((t, i) => { t.addEventListener('click', () => pilih(t)); t.addEventListener('keydown', (e) => { const g = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (g) { e.preventDefault(); pilih(tab[(i + g + tab.length) % tab.length], true); } }); });
     const a = $('[aria-selected=true]', el); if (a && a.parentElement.scrollWidth > a.parentElement.clientWidth) a.parentElement.scrollLeft = a.offsetLeft - 24;
   } };
+}
+
+export function halamanTka() {
+  const U = data().ujian;
+  return { judul: 'Latihan TKA', html: `<section class="panji"><div><h1>Latihan TKA</h1><p>Untuk kelas 6 dan kelas 9. Soalnya buatan kami, bukan soal resmi.</p></div></section><section class="pita putih">${ombak('#fff')}${[6, 9].map((k) => `<h2${k === 9 ? ' style="margin-top:44px"' : ''}>${KELAS[k].nama}</h2><div class="sumatif">${['mtk', 'bindo'].map((m) => { const u = U[`t-${k}-${m}`]; return `<a data-mapel="${m}" href="#tka-${k}-${m}"><h3>${namaMapel(m, k)}</h3><p>${u?.length ? `Nilai terbaik ${Math.max(...u.map((x) => x.nilai))}` : `${KONFIG.soalTka} soal, ${KONFIG.menitTka} menit atau santai`}</p>${ikon('lanjut', 28)}</a>`; }).join('')}</div>`).join('')}</section>` };
 }

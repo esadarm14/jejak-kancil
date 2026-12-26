@@ -10,8 +10,8 @@ import { daftarTopik } from '../maju.js';
 import { simpanSesi, hapusSesi } from '../sesi.js';
 
 const URUT = ['pertama', 'kedua', 'ketiga', 'keempat', 'kelima'];
-const namaUjian = (id) => { const s = id.match(/^s-(\d)-([a-z]+)-(sts|sas)$/); if (s) return babKelas(+s[1], s[2]).length ? `${s[3].toUpperCase()} ${namaMapel(s[2], +s[1])}, ${KELAS[s[1]].nama}` : null; const b = cariBab(id); return b ? `${b.judul}, ${KELAS[b.kelas].nama}` : null; };
-const tautUjian = (id) => (id.startsWith('s-') ? `#sumatif-${id.slice(2)}` : `#ujian-${id}`);
+const namaUjian = (id) => { const s = id.match(/^s-(\d)-([a-z]+)-(sts|sas)(?:-([12]))?$/), t = id.match(/^t-([69])-([a-z]+)$/); if (t) return `TKA ${namaMapel(t[2], +t[1])}, ${KELAS[t[1]].nama}`; if (s) return babKelas(+s[1], s[2]).length ? `${s[3].toUpperCase()}${s[4] ? ` semester ${s[4]}` : ''} ${namaMapel(s[2], +s[1])}, ${KELAS[s[1]].nama}` : null; const b = cariBab(id); return b ? `${b.judul}, ${KELAS[b.kelas].nama}` : null; };
+const tautUjian = (id) => (id.startsWith('s-') ? `#sumatif-${id.slice(2)}` : id.startsWith('t-') ? `#tka-${id.slice(2)}` : `#ujian-${id}`);
 
 export function rapor() {
   const p = profil(), d = data(), T = daftarTopik(), total = T.reduce((a, t) => a + t.b + t.s, 0), benar = T.reduce((a, t) => a + t.b, 0), hari = runtun();

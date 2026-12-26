@@ -1,6 +1,6 @@
 // Beranda: satu gambar besar yang menunjukkan gagasannya, lalu satu soal yang langsung bisa dicoba.
 import { KONFIG } from '../konfig.js';
-import { $, aman } from '../alat.js';
+import { $, aman, rp } from '../alat.js';
 import { kancil, pulau, ikon } from '../gambar.js';
 import { htmlDongeng, pasangDongeng } from '../dongeng.js';
 import { htmlPeragaan, pasangPeragaan } from '../peragaan.js';
@@ -13,11 +13,12 @@ import { bunyi } from '../suara.js';
 import { profil } from '../simpan.js';
 import { lanjutan, kemajuanBab } from '../maju.js';
 import { LAB, kartuLab } from '../lab/semua.js';
+import { berakun, aksesBerlaku } from '../akun.js';
 import { isiLembar } from './lembar.js';
 
 const TANYA = [
-  ['Apakah harus membuat akun?', 'Tidak. Langsung pilih kelas dan mulai. Nama anak boleh diisi supaya beberapa anak bisa memakai perangkat yang sama tanpa tercampur.'],
-  ['Kalau pindah perangkat, apakah kemajuannya ikut?', 'Tidak otomatis, karena kemajuan hanya disimpan di perangkat ini. Di halaman Orang tua dan guru ada tombol untuk menyimpan cadangan, lalu memulihkannya di perangkat lain.'],
+  ['Apakah harus membuat akun?', berakun ? 'Untuk mencoba, tidak. Bab 1 di setiap mata pelajaran dan semua lab bisa langsung dipakai. Akun orang tua diperlukan untuk membuka bab lain dan menyimpan kemajuan.' : 'Tidak. Langsung pilih kelas dan mulai. Nama anak boleh diisi supaya beberapa anak bisa memakai perangkat yang sama tanpa tercampur.'],
+  ['Kalau pindah perangkat, apakah kemajuannya ikut?', berakun ? 'Ikut, kalau masuk dengan akun orang tua yang sama di kedua perangkat. Tanpa akun, kemajuannya tetap di perangkat pertama.' : 'Tidak otomatis, karena kemajuan hanya disimpan di perangkat ini. Di halaman Orang tua dan guru ada tombol untuk menyimpan cadangan, lalu memulihkannya di perangkat lain.'],
   ['Apakah soalnya akan habis?', 'Soal matematika dibuat dengan angka baru setiap kali misi dibuka. Soal kosakata, kalimat, dan pengetahuan diambil dari kumpulan yang diacak, jadi sesekali bisa bertemu lagi.'],
   ['Apakah isinya mengikuti buku sekolah tertentu?', 'Tidak mengikuti satu buku tertentu. Babnya disusun per kelas dari topik yang umum diajarkan, jadi urutannya bisa berbeda dengan yang dipakai di sekolah.'],
   ['Anak saya belum lancar membaca. Bagaimana?', 'Setiap soal punya tombol Dengarkan. Perangkat akan membacakan soalnya, dan ada pilihan Pelan-pelan. Suaranya memakai suara bawaan perangkat.'],
@@ -38,9 +39,9 @@ export function beranda() {
 <section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Lab untuk mencoba langsung</h2><p>Setiap lab punya beberapa tantangan kecil, dan boleh juga dimainkan bebas.</p></div><div class="galeri-lab">${['blok', 'jam', 'listrik', 'bumi'].map((id) => LAB.find((x) => x.id === id)).filter(Boolean).map(kartuLab).join('')}</div><p style="margin-top:24px"><a class="tb kedua" href="#lab">Lihat semua lab</a></p></section>
 <section class="pita dalam malam">${langitMalam()}${ombak('var(--laut-dalam)')}<div class="kepala"><h2>Untuk orang tua dan guru</h2></div><div class="guru">
 <article><div class="contoh" aria-hidden="true" inert>${isiLembar(BAB.find((x) => x.kelas === 3 && x.mapel === 'mtk' && x.isi.some(([r]) => r === 'kurangSusun')) || BAB[20], { jumlah: 4, benih: 11, kunci: false, ringkas: true })}</div><h3>Lembar latihan siap cetak</h3><p>Pilih bab dan jumlah soal. Angkanya selalu baru, dan kuncinya ada di halaman terpisah.</p></article>
-<article><div class="contoh" aria-hidden="true" inert>${contohUjian()}</div><h3>Latihan STS dan SAS</h3><p>Soal gabungan satu mata pelajaran. Ada penghitung waktu, nomor yang bisa dilompati, dan tanda ragu-ragu.</p></article>
+<article><div class="contoh" aria-hidden="true" inert>${contohUjian()}</div><h3>Latihan STS, SAS, dan TKA</h3><p>Soal gabungan per semester, dan <a href="#tka">latihan TKA</a> untuk kelas 6 dan 9. Ada penghitung waktu, nomor yang bisa dilompati, dan tanda ragu-ragu.</p></article>
 <article><div class="contoh" aria-hidden="true" inert>${contohRapor()}</div><h3>Rapor per topik</h3><p>Terlihat topik mana yang sering keliru dan di langkah ke berapa, dengan tombol untuk melatihnya lagi.</p></article></div><p style="margin-top:30px"><a class="tb" href="#pendamping">Buka halaman orang tua dan guru</a></p></section>
-<section class="pita putih">${ombak('#fff')}<div class="kepala"><h2>Yang sering ditanyakan</h2></div><div>${TANYA.map(([t, j]) => `<details class="tanya-jawab"><summary>${t}</summary><p>${j}</p></details>`).join('')}</div></section>`;
+${berakun && !aksesBerlaku() ? `<section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Akses Keluarga</h2><p>Bab 1 di setiap mata pelajaran gratis. Buka semuanya untuk satu keluarga.</p></div><div class="daftar-paket">${KONFIG.paket.map((p) => `<a class="paket" href="#akses"><b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${p.bulan > 1 ? `Sekitar ${rp(Math.round(p.harga / p.bulan))} per bulan` : 'Untuk mencoba sebulan'}</span></a>`).join('')}</div></section>` : ''}<section class="pita putih">${ombak('#fff')}<div class="kepala"><h2>Yang sering ditanyakan</h2></div><div>${TANYA.map(([t, j]) => `<details class="tanya-jawab"><summary>${t}</summary><p>${j}</p></details>`).join('')}</div></section>`;
   return { judul: KONFIG.nama, html, pasang(el) {
     $('[data-ke=coba]', el)?.addEventListener('click', () => $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }));
     const jeda = $('[data-jeda]', el), tulisJeda = () => { if (jeda) jeda.innerHTML = `${ikon(diamSaja() ? 'putar' : 'jeda', 20)}<span>${diamSaja() ? 'Putar gerak' : 'Jeda gerak'}</span>`; }; tulisJeda();

@@ -8,31 +8,40 @@ import { hidupkan } from './hidup.js';
 import { sapu } from './gerak.js';
 import { semuaSesi, isiSesi } from './sesi.js';
 import { beranda } from './tampil/beranda.js';
-import { petaKelas, halamanKelas } from './tampil/kelas.js';
+import { berakun, pengguna, aksesBerlaku, babTerbuka, ujianTerbuka, perbarui, terimaTautan } from './akun.js';
+import { cariBab } from './kurikulum.js';
+import { akses, bayar, akun, pengelola, terkunci, aturTautan } from './tampil/akun.js';
+import { dialog, pesan } from './ui.js';
+import { petaKelas, halamanKelas, halamanTka } from './tampil/kelas.js';
 import { halamanBab } from './tampil/bab.js';
 import { ringkasan } from './tampil/ringkasan.js';
 import { misi, latihan } from './tampil/misi.js';
 import { prKancil } from './tampil/pr.js';
-import { ujianBab, sumatif } from './tampil/ujian.js';
+import { ujianBab, sumatif, tka } from './tampil/ujian.js';
 import { rapor } from './tampil/rapor.js';
 import { paspor } from './tampil/paspor.js';
 import { galeriLab, halamanLab } from './tampil/lab.js';
 import { lembar } from './tampil/lembar.js';
-import { pendamping, bantuan, privasi } from './tampil/info.js';
+import { pendamping, bantuan, privasi, syarat } from './tampil/info.js';
 import { bukaProfil } from './tampil/profil.js';
 
+/** Bab 1 tiap mata pelajaran terbuka untuk semua. Sisanya butuh akses bila situs ini memakai akun. */
+const jaga = (f) => (id, ...x) => { const b = cariBab(id); return b && !babTerbuka(b) ? terkunci(b.judul, `#bab-${id}`) : f(id, ...x); };
+const jagaUjian = (judul, pulang, f) => (...x) => (ujianTerbuka() ? f(...x) : terkunci(judul, pulang(...x)));
 const RUTE = [
   [/^(?:beranda)?$/, beranda], [/^kelas$/, petaKelas], [/^kelas-(\d)$/, (k) => halamanKelas(+k)], [/^mapel-(\d)-([a-z]+)$/, (k, m) => halamanKelas(+k, m)],
-  [/^bab-(\d-[a-z]+-\d+)$/, halamanBab], [/^ringkasan-(\d-[a-z]+-\d+)$/, ringkasan], [/^misi-(\d-[a-z]+-\d+)-(\d+)$/, (b, n) => misi(b, +n)], [/^latihan$/, latihan],
-  [/^pr-(\d-[a-z]+-\d+)$/, prKancil], [/^ujian-(\d-[a-z]+-\d+)$/, ujianBab], [/^sumatif-(\d)-([a-z]+)-(sts|sas)$/, (k, m, j) => sumatif(+k, m, j)],
-  [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, lembar],
-  [/^pendamping$/, pendamping], [/^bantuan$/, bantuan], [/^privasi$/, privasi],
+  [/^bab-(\d-[a-z]+-\d+)$/, halamanBab], [/^ringkasan-(\d-[a-z]+-\d+)$/, jaga(ringkasan)], [/^misi-(\d-[a-z]+-\d+)-(\d+)$/, jaga((b, n) => misi(b, +n))], [/^latihan$/, latihan],
+  [/^pr-(\d-[a-z]+-\d+)$/, jaga(prKancil)], [/^ujian-(\d-[a-z]+-\d+)$/, jaga(ujianBab)], [/^sumatif-(\d)-([a-z]+)-(sts|sas)(?:-([12]))?$/, jagaUjian('Latihan ujian', (k, m) => `#mapel-${k}-${m}`, (k, m, j, s) => sumatif(+k, m, j, +(s || 0)))],
+  [/^tka$/, halamanTka], [/^tka-([69])-(mtk|bindo)$/, jagaUjian('Latihan TKA', () => '#tka', (k, m) => tka(+k, m))],
+  [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, jaga(lembar)],
+  [/^pendamping$/, pendamping], [/^bantuan$/, bantuan], [/^privasi$/, privasi], [/^syarat$/, syarat],
+  [/^akses$/, akses], [/^bayar-(1b|6b|12b)$/, bayar], [/^akun$/, akun], [/^pengelola$/, pengelola],
 ];
 const hilang = () => ({ judul: 'Halaman tidak ditemukan', html: `<section class="pita buih"><div class="hasil">${kancil('pikir')}<h1>Jejaknya hilang di sini</h1><p>Halaman yang kamu cari tidak ada. Mungkin alamatnya salah ketik.</p><p class="baris"><a class="tb" href="#kelas">Pilih kelas</a><a class="tb kedua" href="#beranda">Ke beranda</a></p></div></section>` });
 
-const utama = $('main'), NAV = [['kelas', 'Pilih kelas', /^(kelas|mapel|bab|ringkasan|lembar)/], ['lab', 'Lab', /^lab/], ['paspor', 'Paspor', /^paspor/], ['rapor', 'Rapor', /^rapor/], ['pendamping', 'Orang tua dan guru', /^pendamping/]];
+const utama = $('main'), NAV = [['kelas', 'Pilih kelas', /^(kelas|mapel|bab|ringkasan|lembar|tka)/], ['lab', 'Lab', /^lab/], ['paspor', 'Paspor', /^paspor/], ['rapor', 'Rapor', /^rapor/], ['pendamping', 'Orang tua dan guru', /^pendamping/], ...(berakun ? [['akses', 'Akses', /^(akses|bayar)/], ['akun', 'Akun', /^(akun|pengelola)/]] : [])];
 $('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a><nav id="nav" aria-label="Menu utama">${NAV.map(([u, t]) => `<a href="#${u}">${t}</a>`).join('')}</nav><button class="siapa" type="button"></button><button class="tombol-menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Buka menu">${ikon('menu', 26)}</button>`;
-$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}Kemajuan belajar disimpan di perangkat ini saja.${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.whatsapp ? ` <a href="https://wa.me/${KONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '62')}" target="_blank" rel="noopener">WhatsApp ${aman(KONFIG.whatsapp.replace(/(\d{4})(?=\d)/g, '$1-'))}</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a><a href="#pendamping">Orang tua dan guru</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
+$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berakun ? '' : 'Kemajuan belajar disimpan di perangkat ini saja.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.whatsapp ? ` <a href="https://wa.me/${KONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '62')}" target="_blank" rel="noopener">WhatsApp ${aman(KONFIG.whatsapp.replace(/(\d{4})(?=\d)/g, '$1-'))}</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#pendamping">Orang tua dan guru</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
 
 const tombolMenu = $('.tombol-menu'), nav = $('#nav');
 const tutupMenu = () => { nav.classList.remove('buka'); tombolMenu.setAttribute('aria-expanded', 'false'); };
@@ -64,7 +73,12 @@ export function tampil() {
 window.addEventListener('hashchange', tampil);
 document.addEventListener('jk:ulang', tampil);
 
-const mulai = (d) => { if (d?.sesi) isiSesi(d.sesi); tampil(); };
+/** Masa akses diperiksa ulang saat situs dibuka. Halaman hanya digambar lagi bila statusnya berubah. */
+const segarkan = () => { if (!berakun || !pengguna()) return; const l = aksesBerlaku(); perbarui().then(() => { if (aksesBerlaku() !== l) tampil(); }).catch(() => {}); };
+const tautan = terimaTautan((email) => dialog({ judul: 'Masuk ke akun ini?', isi: `<p>Tautan ini untuk akun <b>${aman(email)}</b>. Lanjutkan hanya kalau itu emailmu.</p>`, tombol: [{ teks: 'Ya, ini emailku', nilai: true }, { teks: 'Bukan', nilai: null }] }));
+if (tautan?.galat) aturTautan(tautan);
+tautan?.jadi?.then((ya) => { if (!ya) return; aturTautan(tautan); pesan('Kamu sudah masuk.'); if (location.hash === '#akun') tampil(); else location.hash = '#akun'; }).catch((e) => pesan(e.message));
+const mulai = (d) => { if (d?.sesi) isiSesi(d.sesi); tampil(); if (!tautan) segarkan(); };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ sesi: semuaSesi() }));
 if (hot?.ready) hot.ready(mulai); else mulai(hot?.data ?? {});

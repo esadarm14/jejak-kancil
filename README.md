@@ -2,7 +2,7 @@
 
 Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
 
-Isinya 128 bab, 459 misi, dan 19 lab interaktif, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS dan SAS, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+Isinya 128 bab, 459 misi, dan 19 lab interaktif, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
 
 ## Menjalankan
 
@@ -68,11 +68,22 @@ Membuat ulang versi satu berkas (mengunduh esbuild dari npm pada pemakaian perta
 npm run satukan
 ```
 
+## Menyalakan login dan Akses Keluarga
+
+Selama `akun` di `js/konfig.js` kosong, semua bab terbuka dan halaman login serta pembayaran tidak muncul. Untuk menyalakannya:
+
+1. Buat proyek di Supabase, lalu jalankan `server/skema.sql` di SQL Editor.
+2. Di Authentication, isi Site URL dan Redirect URL dengan alamat situs ini, dan pakai kata sandi minimal 8 huruf. Pasang SMTP sendiri, karena email bawaan Supabase sangat dibatasi.
+3. Buat akun pengelola lewat situs, lalu tambahkan ke tabel `pengelola` di SQL Editor: `insert into public.pengelola select id from auth.users where email = 'EMAIL_PENGELOLA';`
+4. Isi `akun.url` dan `akun.kunci` (publishable key) di `js/konfig.js`. Jangan pernah menaruh secret key di repo.
+
+Pesanan yang menunggu muncul di `#pengelola`. Cocokkan uangnya, lalu tekan Aktifkan. Masa akses dijaga di server, tetapi soalnya sendiri ada di berkas situs, jadi orang yang paham teknis masih bisa membukanya tanpa membayar.
+
 ## Yang perlu diketahui
 
-- Kemajuan disimpan di peramban pada perangkat yang dipakai. Tidak ada akun dan tidak ada sinkronisasi. Cadangan bisa disimpan dan dipulihkan dari halaman Orang tua dan guru.
+- Kemajuan disimpan di peramban pada perangkat yang dipakai. Akun, sinkronisasi, dan Akses Keluarga baru hidup setelah server akunnya diisi (lihat di bawah). Cadangan bisa disimpan dan dipulihkan dari halaman Orang tua dan guru.
 - Urutan babnya disusun dari topik yang umum diajarkan per kelas, tidak mengikuti satu buku resmi. Minta guru memeriksanya sebelum dipakai sebagai bahan ajar utama.
-- Matematika paling lengkap (42 bab). IPAS 14 bab, Bahasa Indonesia 16, Bahasa Inggris 12, Pendidikan Pancasila 9.
+- Matematika paling lengkap (46 bab). IPAS 23 bab, Bahasa Indonesia 26, Bahasa Inggris 17, Pendidikan Pancasila 16.
 - Suara pembaca memakai suara bawaan perangkat, jadi mutunya berbeda-beda.
 
 Huruf Grandstander dan Andika memakai SIL Open Font License. Lisensinya ada di `font/LISENSI-OFL.txt`.

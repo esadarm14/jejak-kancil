@@ -191,3 +191,13 @@ export function misiBab(bab) {
   return m.map((x, i) => ({ ...x, no: i + 1 }));
 }
 export const JUMLAH_MISI = BAB.reduce((s, x) => s + misiBab(x).length, 0);
+
+/** Bab untuk latihan STS dan SAS. Paruh pertama daftar bab dipakai untuk semester 1, sisanya untuk semester 2.
+ *  sem kosong = bentuk lama (setengah atau seluruh tahun), dipertahankan supaya nilai yang sudah tersimpan tetap bisa dibuka. */
+export function babSumatif(kelas, m, jenis, sem) {
+  const B = mapelKelas(kelas).includes(m) ? babKelas(kelas, m) : []; if (kelas < 1 || !B.length || (sem && B.length < 2)) return [];
+  const t = Math.ceil(B.length / 2), S = sem ? (sem === 1 ? B.slice(0, t) : B.slice(t)) : B;
+  if (jenis === 'sas') return S; return S.length > 1 ? S.slice(0, Math.ceil(S.length / 2)) : [];
+}
+/** Bab untuk latihan TKA: tiga kelas terakhir di jenjangnya. */
+export const babTka = (kelas, m) => ([6, 9].includes(kelas) && ['mtk', 'bindo'].includes(m) ? [2, 1, 0].flatMap((x) => babKelas(kelas - x, m)) : []);

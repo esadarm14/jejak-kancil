@@ -1,4 +1,4 @@
-// Penyimpanan kemajuan di perangkat ini saja (localStorage). Tidak ada server, tidak ada akun.
+// Penyimpanan kemajuan di perangkat ini (localStorage). Salinan di akun, bila dipakai, diurus oleh akun.js.
 import { KONFIG } from './konfig.js';
 
 let gudang = null;
@@ -32,7 +32,8 @@ export function rapikan(x) {
     return { id: typeof p.id === 'string' && /^\w{1,24}$/.test(p.id) ? p.id : 'p' + i, nama: String(p.nama ?? '').slice(0, 24), kelas, data: hasil };
   });
   if (!profil.length) return null;
-  return { v: 1, aktif: profil.some((p) => p.id === x.aktif) ? x.aktif : profil[0].id, suara: x.suara !== false, profil };
+  const hapus = (Array.isArray(x.hapus) ? x.hapus : []).filter((i) => typeof i === 'string' && /^\w{1,24}$/.test(i)).slice(-100);
+  return { v: 1, ...(hapus.length ? { hapus } : {}), aktif: profil.some((p) => p.id === x.aktif) ? x.aktif : profil[0].id, suara: x.suara !== false, profil };
 }
 function muat() {
   if (isi) return isi;
@@ -54,7 +55,7 @@ export function tambahProfil(nama, kelas) {
 }
 export function ubahProfil(id, ubahan) { const p = muat().profil.find((x) => x.id === id); if (p) { Object.assign(p, ubahan); tulis(); } }
 export function pilihProfil(id) { const m = muat(); if (m.profil.some((p) => p.id === id)) { m.aktif = id; tulis(); } }
-export function hapusProfil(id) { const m = muat(); m.profil = m.profil.filter((p) => p.id !== id); if (!m.profil.length) m.profil.push(profilBaru()); if (!m.profil.some((p) => p.id === m.aktif)) m.aktif = m.profil[0].id; tulis(); }
+export function hapusProfil(id) { const m = muat(); m.hapus = [...(m.hapus || []), id]; m.profil = m.profil.filter((p) => p.id !== id); if (!m.profil.length) m.profil.push(profilBaru()); if (!m.profil.some((p) => p.id === m.aktif)) m.aktif = m.profil[0].id; tulis(); }
 export const suaraNyala = () => muat().suara;
 export function aturSuara(nyala) { muat().suara = nyala; tulis(); }
 
@@ -85,4 +86,25 @@ export function runtun(hari = data().hari, sekarang = new Date()) {
 // ---------- Cadangan ----------
 export const cadangan = () => JSON.stringify({ aplikasi: KONFIG.nama, dibuat: new Date().toISOString(), ...muat() }, null, 1);
 export function pulihkan(teks) { let x = null; try { x = rapikan(JSON.parse(teks)); } catch { /* bukan JSON */ } if (!x) return false; isi = x; tulis(); return true; }
-export function kosongkan() { const p = profilBaru(); isi = { v: 1, aktif: p.id, suara: true, profil: [p] }; tulis(); }
+export function kosongkan() { const p = profilBaru(), hapus = [...(muat().hapus || []), ...muat().profil.map((x) => x.id)].slice(-100); isi = { hapus, v: 1, aktif: p.id, suara: true, profil: [p] }; tulis(); }
+
+// ---------- Kemajuan di akun ----------
+export const semuaIsi = () => muat();
+/** Memasang isi dari akun ke perangkat ini. */
+export function pasangIsi(x) { const y = rapikan(x); if (y) { isi = y; tulis(); } }
+/** Mengosongkan perangkat saat keluar dari akun, tanpa menandai profilnya sebagai dihapus. */
+export function lepasIsi() { const p = profilBaru(); isi = { v: 1, aktif: p.id, suara: muat().suara, profil: [p] }; tulis(); }
+/** Menggabungkan kemajuan dua perangkat. Yang lebih maju dipakai, profil yang pernah dihapus tidak hidup lagi. */
+export function gabung(a, b) {
+  const hapus = [...new Set([...(a.hapus || []), ...(b.hapus || [])])].slice(-100), peta = new Map();
+  for (const p of [...a.profil, ...b.profil]) { if (hapus.includes(p.id)) continue; const l = peta.get(p.id); peta.set(p.id, l ? { ...l, nama: l.nama || p.nama, kelas: l.kelas ?? p.kelas, data: gabungData(l.data, p.data) } : p); }
+  const berisi = (p) => p.nama || p.data.hari.length; let profil = [...peta.values()]; if (profil.some(berisi)) profil = profil.filter(berisi);
+  return rapikan({ v: 1, hapus, aktif: a.aktif, suara: a.suara, profil: profil.length ? profil : [profilBaru()] });
+}
+function gabungData(a, b) {
+  const h = kosong(), dua = (k, f) => { for (const x of new Set([...Object.keys(a[k]), ...Object.keys(b[k])])) h[k][x] = !(x in a[k]) ? b[k][x] : !(x in b[k]) ? a[k][x] : f(a[k][x], b[k][x]); };
+  const unik = (l) => [...new Map(l.map((x) => [x.ts + '|' + (x.benih ?? x.nilai), x])).values()].sort((x, y) => x.ts - y.ts);
+  dua('misi', (x, y) => ({ timun: Math.max(x.timun, y.timun), kali: Math.max(x.kali, y.kali), ts: Math.max(x.ts, y.ts) }));
+  dua('topik', (x, y) => (x.b + x.s >= y.b + y.s ? x : y)); dua('ujian', (x, y) => unik([...x, ...y]).slice(-20)); dua('pr', Math.max); dua('lab', Math.max); dua('cap', (x, y) => (x < y ? x : y));
+  h.salah = unik([...a.salah, ...b.salah]).slice(-MAKS_SALAH); h.hari = [...new Set([...a.hari, ...b.hari])].sort().slice(-400); return h;
+}
