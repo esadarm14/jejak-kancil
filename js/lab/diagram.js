@@ -1,0 +1,22 @@
+import { $ } from '../alat.js';
+import { svg, tajuk, teks, T, CABAI } from './alat-lab.js';
+
+const NAMA = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'], W = ['#3B4BA8', '#1F7A43', '#B52B62', '#6F3A8E', '#A9561E'];
+export default {
+  id: 'diagram', judul: 'Diagram dan rata-rata', mapel: 'mtk', untuk: 'Kelas 4 sampai 8', ket: 'Tarik batangnya dan lihat rata-ratanya ikut bergerak.', bantu: 'Ketuk tinggi batang yang kamu mau, atau pakai tombol tambah dan kurang.',
+  gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${[70, 110, 56, 128, 90].map((h, i) => `<rect x="${36 + i * 52}" y="${156 - h}" width="38" height="${h}" rx="4" fill="${W[i]}"/>`).join('')}<path d="M24 65H296" stroke="${CABAI}" stroke-width="5" stroke-dasharray="11 8"/><path d="M24 156H296" stroke="${T}" stroke-width="5" stroke-linecap="round"/>`),
+  pasang(p) {
+    const v = [3, 5, 2, 6, 4], Y = (x) => 270 - x * 23;
+    p.innerHTML = `<p style="font:700 19px/1.3 var(--judul);text-align:center;margin-bottom:8px">Buku yang dipinjam tiap hari</p><div data-g1></div><p class="bacaan" aria-live="polite"></p><div class="setel">${NAMA.map((x, i) => `<span class="hitungan" role="group" aria-label="${x}"><span>${x}</span><button type="button" data-i="${i}" data-d="-1" aria-label="Kurangi ${x}">−</button><button type="button" data-i="${i}" data-d="1" aria-label="Tambah ${x}">+</button></span>`).join('')}</div>`;
+    const jml = () => v.reduce((a, b) => a + b, 0), rata = () => jml() / 5;
+    const gbr = () => { const r = rata(); $('[data-g1]', p).innerHTML = svg(600, 312, `<rect width="600" height="312" rx="18" fill="#F1FAF9"/>${Array.from({ length: 6 }, (_, i) => `<path d="M46 ${Y(i * 2)}H586" stroke="#CFE3E5" stroke-width="2"/>${teks(34, Y(i * 2) + 6, i * 2, { u: 16, a: 'end' })}`).join('')}${v.map((x, i) => `<g data-b="${i}" style="cursor:pointer"><rect x="${58 + i * 106}" y="40" width="92" height="230" fill="transparent"/><rect x="${68 + i * 106}" y="${Y(x)}" width="72" height="${270 - Y(x)}" rx="5" fill="${W[i]}"/></g>${teks(104 + i * 106, 298, NAMA[i], { u: 17 })}`).join('')}<path d="M46 270H586" stroke="${T}" stroke-width="4" stroke-linecap="round"/><path d="M46 ${Y(r)}H586" stroke="${CABAI}" stroke-width="4" stroke-dasharray="10 8"/><g pointer-events="none" stroke="#F1FAF9" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${v.map((x, i) => teks(104 + i * 106, x ? Y(x) - 8 : 262, x, { u: 19 })).join('')}</g>`, `Diagram batang. ${NAMA.map((x, i) => `${x} ${v[i]}`).join(', ')}. Rata-rata ${String(r).replace('.', ',')}.`); $('.bacaan', p).innerHTML = `Rata-rata ${String(r).replace('.', ',')}<small>${v.join(' + ')} = ${jml()}, lalu ${jml()} ÷ 5</small>`; };
+    p.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'), g = e.target.closest('[data-b]'); if (b) { const i = b.dataset.i; v[i] = Math.max(0, Math.min(10, v[i] + Number(b.dataset.d))); gbr(); } else if (g) { const s = $('svg', p), q = s.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; const y = q.matrixTransform(s.getScreenCTM().inverse()).y; v[g.dataset.b] = Math.max(0, Math.min(10, Math.round((270 - y) / 23))); gbr(); } });
+    gbr(); const D = [4, 7, 5, 2, 7];
+    return { tugas: [
+      { teks: `Buat diagram untuk data ini: ${NAMA.map((x, i) => `${x} ${D[i]}`).join(', ')}.`, cek: () => { const i = v.findIndex((x, k) => x !== D[k]); return i < 0 ? true : `Batang ${NAMA[i]} masih ${v[i]}, seharusnya ${D[i]}.`; } },
+      { teks: 'Buat jumlah semuanya tepat 20.', cek: () => (jml() === 20 ? { kata: 'Tepat. Jumlah 20 berarti rata-ratanya 4.' } : `Jumlahnya sekarang ${jml()}.`) },
+      { teks: 'Buat rata-ratanya 6, tetapi tidak ada batang yang tingginya 6.', cek: () => (rata() !== 6 ? `Rata-ratanya sekarang ${String(rata()).replace('.', ',')}. Jumlahnya harus 30.` : v.includes(6) ? 'Rata-ratanya sudah 6. Masih ada batang yang tingginya 6.' : { kata: 'Tepat. Rata-rata tidak harus ada di dalam datanya.' }) },
+      { teks: 'Buat modusnya 3: angka 3 harus paling sering muncul.', cek: () => { const c = {}; v.forEach((x) => { c[x] = (c[x] || 0) + 1; }); const m = Math.max(...Object.values(c)); return c[3] === m && Object.values(c).filter((x) => x === m).length === 1 ? true : 'Buat angka 3 muncul lebih sering daripada angka lain.'; } },
+      { teks: 'Buat mediannya 5. Urutkan datanya, lalu lihat yang di tengah.', cek: () => { const u = [...v].sort((a, b) => a - b); return u[2] === 5 ? { kata: `Urutannya ${u.join(', ')}. Yang di tengah 5.` } : `Urutannya ${u.join(', ')}. Yang di tengah masih ${u[2]}.`; } }] };
+  },
+};

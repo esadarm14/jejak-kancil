@@ -1,0 +1,12 @@
+{
+  "name": "jejak-kancil",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Latihan soal interaktif TK sampai kelas 9 yang menelusuri letak salahnya.",
+  "scripts": {
+    "mulai": "node alat/server.mjs",
+    "uji": "node --test \"uji/*.test.js\"",
+    "satukan": "node alat/satukan.mjs"
+  }
+}

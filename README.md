@@ -1,1 +1,73 @@
-# jejak-kancil
+# Jejak Kancil
+
+Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
+
+Isinya 93 bab, 347 misi, dan 19 lab interaktif, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS dan SAS, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+
+## Menjalankan
+
+Cara termudah: buka `rilis/jejak-kancil.html` di peramban. Satu berkas itu memuat semuanya dan jalan tanpa internet.
+
+Untuk mengubah isinya, pakai Node.js 22 atau lebih baru:
+
+```bash
+npm run mulai
+```
+
+Lalu buka http://localhost:4173.
+
+Untuk memasangnya di internet, unggah `index.html`, `manifest.webmanifest`, `sw.js`, serta folder `css`, `font`, `gambar`, dan `js` ke hosting statis mana pun. Tidak ada tahap build, basis data, atau server.
+
+## Mengganti nama dan identitas
+
+1. `js/konfig.js`: nama situs, nama sekolah atau lembaga, kontak, jumlah soal, dan lama ujian.
+2. `index.html` dan `manifest.webmanifest`: judul tab, deskripsi, dan nama saat dipasang di ponsel.
+3. `js/gambar.js`: gambar Kancil dan pulau. `css/gaya.css` baris atas: warna dan huruf.
+
+Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena kemajuan lama tidak akan terbaca.
+
+## Letak isinya
+
+| Bagian | Berkas |
+| --- | --- |
+| Daftar kelas, bab, dan misi | `js/kurikulum.js` |
+| Pembuat soal matematika | `js/soal/mtk-sd.js`, `js/soal/mtk-smp.js` |
+| Kumpulan soal IPAS, bahasa, dan Pancasila | `js/soal/data.js` |
+| Ringkasan tiap topik | `js/kartu.js` |
+| Lab interaktif | `js/lab/` |
+| Halaman | `js/tampil/` |
+| Penyimpanan kemajuan | `js/simpan.js` |
+
+Contoh satu soal di `js/soal/data.js`. Setiap pilihan yang salah membawa alasannya, dan `l` berisi langkah berpikirnya:
+
+```js
+{ t: 'Saat guru menjelaskan, kita …',
+  b: 'mendengarkan dengan tenang',
+  s: [['mengobrol dengan teman', 'Teman lain jadi terganggu.'],
+      ['berlari di kelas', 'Berlari di kelas bisa berbahaya.'],
+      ['makan jajanan', 'Makan ada waktunya, yaitu saat istirahat.']],
+  l: ['Ingat aturan di kelas.', 'Kalau tenang, semua bisa mendengar.', 'Jadi kita <b>mendengarkan dengan tenang</b>.'] }
+```
+
+## Memeriksa dan merilis
+
+Jalankan setelah mengubah soal. Ujinya menghitung ulang kunci jawaban dan memeriksa setiap bab:
+
+```bash
+npm run uji
+```
+
+Membuat ulang versi satu berkas (mengunduh esbuild dari npm pada pemakaian pertama):
+
+```bash
+npm run satukan
+```
+
+## Yang perlu diketahui
+
+- Kemajuan disimpan di peramban pada perangkat yang dipakai. Tidak ada akun dan tidak ada sinkronisasi. Cadangan bisa disimpan dan dipulihkan dari halaman Orang tua dan guru.
+- Urutan babnya disusun dari topik yang umum diajarkan per kelas, tidak mengikuti satu buku resmi. Minta guru memeriksanya sebelum dipakai sebagai bahan ajar utama.
+- Matematika paling lengkap (42 bab). IPAS 14 bab, Bahasa Indonesia 16, Bahasa Inggris 12, Pendidikan Pancasila 9.
+- Suara pembaca memakai suara bawaan perangkat, jadi mutunya berbeda-beda.
+
+Huruf Grandstander dan Andika memakai SIL Open Font License. Lisensinya ada di `font/LISENSI-OFL.txt`.

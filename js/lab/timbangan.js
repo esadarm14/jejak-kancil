@@ -1,0 +1,24 @@
+import { $ } from '../alat.js';
+import { svg, tajuk, teks, T, LAUT, KUNYIT, BUIH } from './alat-lab.js';
+
+const kotakX = (x, y, u = 34) => `<rect x="${x}" y="${y}" width="${u}" height="${u}" rx="6" fill="${LAUT}"/>${teks(x + u / 2, y + u * 0.72, 'x', { u: u * 0.68, w: '#fff' })}`;
+const satu = (x, y, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${KUNYIT}" stroke="#C98D00" stroke-width="2.500"/>${teks(x, y + 5.500, 1, { u: 15, hias: true })}`;
+const lengan = (m) => `<g transform="rotate(${m} 300 74)"><path d="M112 74H488" stroke="${T}" stroke-width="10" stroke-linecap="round"/></g><path d="M300 74V286" stroke="${T}" stroke-width="12"/><path d="M226 296Q300 262 374 296z" fill="${T}"/><circle cx="300" cy="74" r="13" fill="${KUNYIT}" stroke="${T}" stroke-width="5"/>`;
+const piring = (cx, cy, xs, us) => { let isi = ''; const kol = 5, lebar = 168; xs = Math.max(0, xs); for (let i = 0; i < xs; i++) isi += kotakX(cx - 78 + (i % 4) * 39, cy - 36 - Math.floor(i / 4) * 38); const dasar = cy - (xs ? 38 * Math.ceil(xs / 4) : 0) - 14; for (let i = 0; i < us; i++) isi += satu(cx - 60 + (i % kol) * 30, dasar - Math.floor(i / kol) * 25); return `<path d="M${cx - lebar / 2} ${cy}h${lebar}q-14 24-50 24h-68q-36 0-50-24z" fill="#A46A34"/>${isi}`; };
+/** [x kiri, satuan kiri, x kanan, satuan kanan, nilai x] */
+const S = [[1, 3, 0, 8, 5], [2, 0, 0, 10, 5], [2, 3, 0, 11, 4], [3, 2, 1, 10, 4], [3, 1, 0, 13, 4]];
+const sisi = (x, u) => [x && (x > 1 ? `${x}x` : 'x'), (u || !x) && u].filter((v) => v !== 0 && v !== false && v !== '').join(' + ') || '0';
+export default {
+  id: 'timbangan', judul: 'Timbangan persamaan', mapel: 'mtk', untuk: 'Kelas 7 dan 8', ket: 'Cari nilai x tanpa membuat timbangannya miring.', bantu: 'Yang dilakukan di sisi kiri harus dilakukan juga di sisi kanan. Sisakan satu kotak x saja.',
+  gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/><g transform="translate(10 6) scale(.5 .56)">${lengan(0)}${piring(112, 210, 2, 3)}${piring(488, 210, 0, 9)}<path d="M112 74L34 210M112 74L190 210M488 74L410 210M488 74L566 210" stroke="${T}" stroke-width="4"/></g>`),
+  pasang(p) {
+    let k = 0, a, b, c, d, x;
+    p.innerHTML = `<p class="bacaan" data-s style="margin:0 0 6px" aria-live="polite"></p><div data-g1></div><p class="bacaan" data-i style="font-size:20px" role="status"></p><div class="setel"><b>Kiri</b><button type="button" class="tb kedua kecil" data-a="ki1">Ambil 1</button><button type="button" class="tb kedua kecil" data-a="kix">Ambil x</button></div><div class="setel"><b>Kanan</b><button type="button" class="tb kedua kecil" data-a="ka1">Ambil 1</button><button type="button" class="tb kedua kecil" data-a="kax">Ambil x</button></div><div class="setel"><b>Kedua sisi</b><button type="button" class="tb kedua kecil" data-a="b2">Bagi 2</button><button type="button" class="tb kedua kecil" data-a="b3">Bagi 3</button><button type="button" class="tb kedua kecil" data-a="ulang">Ulang</button></div>`;
+    const beda = () => a * x + b - c * x - d;
+    const gbr = (kata = '') => { const m = Math.max(-9, Math.min(9, -beda() * 1.6)), dy = Math.sin(m * Math.PI / 180) * 188, y1 = 74 - dy, y2 = 74 + dy; $('[data-g1]', p).innerHTML = svg(600, 306, `<rect width="600" height="306" rx="18" fill="${BUIH}"/>${lengan(m)}<path d="M112 ${y1}L30 ${y1 + 136}M112 ${y1}L194 ${y1 + 136}M488 ${y2}L406 ${y2 + 136}M488 ${y2}L570 ${y2 + 136}" stroke="${T}" stroke-width="3"/>${piring(112, y1 + 136, a, b)}${piring(488, y2 + 136, c, d)}`, `Timbangan. Kiri ${sisi(a, b)}, kanan ${sisi(c, d)}`); $('[data-s]', p).textContent = `${sisi(a, b)} ${beda() ? '≠' : '='} ${sisi(c, d)}`; $('[data-i]', p).textContent = kata || (beda() ? 'Miring. Lakukan hal yang sama di sisi yang lain.' : 'Seimbang.'); };
+    const mulai = (i) => { k = i; [a, b, c, d, x] = S[i]; gbr(); };
+    p.addEventListener('click', (e) => { const t = e.target.closest('[data-a]')?.dataset.a; if (!t) return; if (t === 'ulang') return mulai(k); if (t === 'ki1') { if (!b) return gbr('Tidak ada satuan lagi di kiri.'); b--; } if (t === 'kix') { if (!a) return gbr('Tidak ada x lagi di kiri.'); a--; } if (t === 'ka1') { if (!d) return gbr('Tidak ada satuan lagi di kanan.'); d--; } if (t === 'kax') { if (!c) return gbr('Tidak ada x lagi di kanan.'); c--; } if (t[0] === 'b') { const q = Number(t[1]); if ([a, b, c, d].some((v) => v % q)) return gbr(`Belum bisa dibagi ${q} dengan rata.`); a /= q; b /= q; c /= q; d /= q; } gbr(); });
+    mulai(0);
+    return { tugas: S.map(([q, r, s, u, v], i) => ({ teks: `Selesaikan ${sisi(q, r)} = ${sisi(s, u)}.`, siap: () => mulai(i), cek: () => (beda() ? 'Timbangannya masih miring.' : a === 1 && !b && !c ? { kata: `x = ${v}. Coba masukkan: ${q > 1 ? `${q} × ${v}` : v}${r ? ` + ${r}` : ''} = ${q * v + r}.` } : 'Sisakan satu x di kiri dan satuan saja di kanan.') })) };
+  },
+};
