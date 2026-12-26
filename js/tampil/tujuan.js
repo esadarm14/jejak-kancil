@@ -5,7 +5,7 @@ import { ombak, remah } from '../ui.js';
 import { profil } from '../simpan.js';
 import { TUJUAN, LULUS, cariTujuan, langkahTujuan, siapSas, semesterKini } from '../tujuan.js';
 
-const pilihKelas = () => { const k = profil().kelas; return `<ul class="pilih-sas">${KELAS.filter((x) => x.no > 0).map((x) => `<li><a href="#siap-sas-${x.no}"${x.no === k ? ' class="kini"' : ''} aria-label="Siap SAS ${x.nama}">${x.no}</a></li>`).join('')}</ul>`; };
+export const pilihKelas = () => { const k = profil().kelas; return `<ul class="pilih-sas">${KELAS.filter((x) => x.no > 0).map((x) => `<li><a href="#siap-sas-${x.no}"${x.no === k ? ' class="kini"' : ''} aria-label="Siap SAS ${x.nama}">${x.no}</a></li>`).join('')}</ul>`; };
 /** Dipakai di beranda dan halaman daftar tujuan. */
 export const papanTujuan = (h = 'h3') => `<div class="mendesak"><div class="sas"><${h}>Siap SAS</${h}><p>Latihan akhir semester untuk tiap mata pelajaran, dengan penghitung waktu. Terlihat mana yang sudah siap dan mana yang belum.</p><p><b>Anakmu kelas berapa?</b></p>${pilihKelas()}</div><ul class="janji">${TUJUAN.map((t) => `<li><a href="#tujuan-${t.id}"><b>${t.judul}</b><span>${KELAS[t.kelas].nama}, ${t.langkah.length + 1} langkah</span>${ikon('lanjut', 24)}</a></li>`).join('')}</ul></div>`;
 const ukuran = `Tandanya siap: nilai ${LULUS} ke atas. Ini ukuran latihan di sini, bukan jaminan nilai di sekolah.`;

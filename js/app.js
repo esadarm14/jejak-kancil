@@ -40,15 +40,14 @@ const RUTE = [
 ];
 const hilang = () => ({ judul: 'Halaman tidak ditemukan', html: `<section class="pita buih"><div class="hasil">${kancil('pikir')}<h1>Jejaknya hilang di sini</h1><p>Halaman yang kamu cari tidak ada. Mungkin alamatnya salah ketik.</p><p class="baris"><a class="tb" href="#kelas">Pilih kelas</a><a class="tb kedua" href="#beranda">Ke beranda</a></p></div></section>` });
 
-const utama = $('main'), NAV = [['kelas', 'Pilih kelas', /^(kelas|mapel|bab|ringkasan|lembar|tka)/], ['lab', 'Lab', /^lab/], ['paspor', 'Paspor', /^paspor/], ['rapor', 'Rapor', /^rapor/], ['pendamping', 'Orang tua dan guru', /^pendamping/], ...(berakun ? [['akses', 'Akses', /^(akses|bayar)/], ['akun', 'Akun', /^(akun|pengelola)/]] : [])];
-$('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a><nav id="nav" aria-label="Menu utama">${NAV.map(([u, t]) => `<a href="#${u}">${t}</a>`).join('')}</nav><button class="siapa" type="button"></button><button class="tombol-menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Buka menu">${ikon('menu', 26)}</button>`;
+const utama = $('main'), NAV = [['kelas', 'Belajar', /^(kelas|mapel|bab|ringkasan|lembar|tka|lab|paspor|tujuan|siap)/, 'buku'], ['rapor', 'Rapor', /^rapor/, 'rapor'], ['pendamping', 'Orang tua', /^pendamping/, 'orang'], ...(berakun ? [['akses', 'Akses', /^(akses|bayar|akun|pengelola)/, 'gembok']] : [])];
+$('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a><nav id="nav" aria-label="Menu utama">${NAV.map(([u, t, , g]) => `<a href="#${u}">${ikon(g, 24)}<span>${t}</span></a>`).join('')}</nav><button class="siapa" type="button"></button>`;
 $('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berakun ? '' : 'Kemajuan belajar disimpan di perangkat ini saja.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.whatsapp ? ` <a href="https://wa.me/${KONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '62')}" target="_blank" rel="noopener">WhatsApp ${aman(KONFIG.whatsapp.replace(/(\d{4})(?=\d)/g, '$1-'))}</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#pendamping">Orang tua dan guru</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
 
-const tombolMenu = $('.tombol-menu'), nav = $('#nav');
-const tutupMenu = () => { nav.classList.remove('buka'); tombolMenu.setAttribute('aria-expanded', 'false'); };
-tombolMenu.addEventListener('click', () => { const b = nav.classList.toggle('buka'); tombolMenu.setAttribute('aria-expanded', String(b)); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('buka')) { tutupMenu(); tombolMenu.focus(); } });
-document.addEventListener('click', (e) => { if (!e.target.closest('.situs')) tutupMenu(); if (e.target.closest('[data-lompat]')) { e.preventDefault(); utama.focus(); } });
+const nav = $('#nav');
+/** Yang sudah masuk melihat Akun, yang belum melihat tawaran Akses Keluarga. */
+const tulisAkses = () => { if (!berakun) return; const a = nav.lastElementChild, u = pengguna(); a.href = u ? '#akun' : '#akses'; a.lastElementChild.textContent = u ? 'Akun' : 'Akses'; a.classList.toggle('tawaran', !u); };
+document.addEventListener('click', (e) => { if (e.target.closest('[data-lompat]')) { e.preventDefault(); utama.focus(); } });
 const gambarSiapa = () => { const p = profil(); $('.siapa').innerHTML = `<span class="muka">${kancil('halo')}</span><span>${p.nama ? aman(p.nama) : 'Isi nama'}</span>`; $('.siapa').setAttribute('aria-label', p.nama ? `Profil: ${p.nama}. Ganti atau tambah profil` : 'Isi nama dan kelas'); };
 $('.siapa').addEventListener('click', async () => { if (await bukaProfil()) tampil(); });
 saatBerubah(gambarSiapa); gambarSiapa();
@@ -58,7 +57,7 @@ const namaRute = () => { try { return decodeURIComponent(location.hash.slice(1))
 export function tampil() {
   const nama = namaRute().replace(/[?&].*$/, ''); // Midtrans menempelkan keterangan di belakang alamat saat kembali
   if (/^comment-/.test(nama)) return;
-  if (typeof bersihkan === 'function') bersihkan(); bersihkan = null; diam(); tutupMenu();
+  if (typeof bersihkan === 'function') bersihkan(); bersihkan = null; diam(); tulisAkses();
   let v = null; for (const [pola, buat] of RUTE) { const c = nama.match(pola); if (c) { v = buat(...c.slice(1)); break; } }
   if (v?.pindah !== undefined) { location.replace('#' + v.pindah); return; }
   v ||= hilang();
