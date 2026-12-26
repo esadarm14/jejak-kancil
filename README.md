@@ -37,6 +37,10 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Lab interaktif | `js/lab/` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
+| Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |
+| Peragaan empat perhentian di beranda | `js/peragaan.js` |
+| Laut yang bergerak (WebGL) | `js/laut.js` |
+| Jeda gerak, sapuan ombak, percikan | `js/gerak.js`, `js/hidup.js`, bagian "Gerak" di `css/gaya.css` |
 
 Contoh satu soal di `js/soal/data.js`. Setiap pilihan yang salah membawa alasannya, dan `l` berisi langkah berpikirnya:
 

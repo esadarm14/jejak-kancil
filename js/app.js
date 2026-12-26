@@ -4,6 +4,8 @@ import { $, $$, aman } from './alat.js';
 import { ikon, jejak, kancil } from './gambar.js';
 import { profil, saatBerubah } from './simpan.js';
 import { diam } from './suara.js';
+import { hidupkan } from './hidup.js';
+import { sapu } from './gerak.js';
 import { semuaSesi, isiSesi } from './sesi.js';
 import { beranda } from './tampil/beranda.js';
 import { petaKelas, halamanKelas } from './tampil/kelas.js';
@@ -54,7 +56,8 @@ export function tampil() {
   document.body.classList.toggle('fokus', Boolean(v.fokus)); if (v.mapel) utama.dataset.mapel = v.mapel; else delete utama.dataset.mapel;
   $$('a', nav).forEach((a, i) => { if (NAV[i][2].test(nama)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   utama.innerHTML = v.html; window.scrollTo(0, 0);
-  bersihkan = v.pasang?.(utama) || null;
+  const lepasHalaman = v.pasang?.(utama), tidurkan = hidupkan(utama); bersihkan = () => { lepasHalaman?.(); tidurkan(); };
+  if (!pertama) sapu();
   if (!pertama) { const j = $('h1', utama); if (j && !v.fokusSendiri) { j.tabIndex = -1; j.focus({ preventScroll: true }); } }
   pertama = false;
 }

@@ -9,7 +9,7 @@ const langit = (jam) => (jam < 5 || jam >= 19 ? ['#0B2A45', '#123B5C'] : jam < 7
 const nama = (j) => (j === 0 || j === 24 ? 'Tengah malam' : j < 5 ? 'Malam' : j < 7 ? 'Matahari terbit' : j < 11 ? 'Pagi' : j < 14 ? (j === 12 ? 'Tengah hari' : 'Siang') : j < 17 ? 'Sore' : j < 19 ? 'Matahari terbenam' : 'Malam');
 export default {
   id: 'bumi', judul: 'Siang dan malam', mapel: 'ipas', untuk: 'Kelas 6 dan 7', ket: 'Putar Bumi dan lihat kapan Indonesia terang.', bantu: 'Titik merah adalah Indonesia. Bumi dilihat dari atas Kutub Utara.',
-  gambar: tajuk(`<rect width="320" height="180" fill="#0B2A45"/>${[[40, 26], [130, 30], [292, 24], [300, 150], [150, 156], [184, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.500" fill="#fff"/>`).join('')}${matahari(60, 92, 34)}${bumi(9, 222, 92, 66)}`),
+  gambar: tajuk(`<rect width="320" height="180" fill="#0B2A45"/>${[[40, 26], [130, 30], [292, 24], [300, 150], [150, 156], [184, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.500" fill="#fff"/>`).join('')}<g class="l-surya">${matahari(60, 92, 34)}</g><g class="l-bumi">${bumi(9, 222, 92, 66)}</g>`),
   pasang(p) {
     const N = { j: 9 };
     p.innerHTML = `<div data-g1></div><p class="bacaan" aria-live="polite"></p><div class="setel">${geser('j', 'Putar Bumi', 0, 24, 9)}</div>`;

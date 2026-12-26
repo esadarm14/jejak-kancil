@@ -1,11 +1,12 @@
 // Bagian antarmuka yang dipakai banyak halaman: elemen dari teks, dialog, pesan singkat, dan jalur jejak.
 import { ikon, jejak } from './gambar.js';
 import { $, $$, aman } from './alat.js';
+import { diamSaja } from './gerak.js';
 
 export const dalamBingkai = (() => { try { return window.self !== window.top; } catch { return true; } })();
-export const tenang = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const tenang = diamSaja;
 export const h = (s) => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstElementChild; };
-export const ombak = (warna, balik = false) => `<svg class="ombak${balik ? ' balik' : ''}" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true"><path fill="${warna}" d="M0 18Q50 0 100 18T200 18 300 18 400 18 500 18 600 18 700 18 800 18 900 18 1000 18 1100 18 1200 18V37H0z"/></svg>`;
+export const ombak = (warna, balik = false) => `<svg class="ombak${balik ? ' balik' : ''}" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true"><path class="o-jauh" fill="${warna}" opacity=".45" d="M-200 12Q-150-4-100 12T0 12 100 12 200 12 300 12 400 12 500 12 600 12 700 12 800 12 900 12 1000 12 1100 12 1200 12 1300 12 1400 12V37H-200z"/><path class="o-dekat" fill="${warna}" d="M-200 18Q-150 0-100 18T0 18 100 18 200 18 300 18 400 18 500 18 600 18 700 18 800 18 900 18 1000 18 1100 18 1200 18 1300 18 1400 18V37H-200z"/></svg>`;
 
 /** Dialog sendiri (alert/confirm bawaan tidak jalan di dalam bingkai). Kembali nilai tombol, atau null bila ditutup. */
 export function dialog({ judul, isi = '', tombol = [{ teks: 'Tutup', nilai: null }], kelas = '', pasang }) {
@@ -38,19 +39,20 @@ function kurva(t) {
  */
 export function pasangJalur(el) {
   const svg = h('<svg class="jejak-jalur" aria-hidden="true"></svg>'); el.prepend(svg);
+  const perahu = el.closest('.peta') ? el.appendChild(h('<span class="perahu-jalur" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M38 60V8" stroke="#5E2F10" stroke-width="3.500"/><path d="M35 12Q14 34 14 54 26 50 35 53z" fill="#fff"/><path d="M41 8Q70 30 68 54 54 49 41 53z" fill="#FFC62E"/><path d="M6 58Q40 68 74 56 70 72 60 74H20Q9 72 6 58z" fill="#8A4B20"/><path d="M2 74q7-6 14 0t14 0 14 0 14 0 14 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>')) : null;
   const henti = $$('.henti', el), lewat = Number(el.dataset.lewat || 0);
   const susun = () => {
     const L = el.clientWidth; if (!L) return;
     const kol = Math.max(2, Math.min(Number(el.dataset.kol || 5), Math.floor(L / Number(el.dataset.lebar || 190)))); el.style.setProperty('--kol', kol);
-    henti.forEach((x, i) => { const b = Math.floor(i / kol), k = i % kol; x.style.gridRow = b + 1; x.style.gridColumn = b % 2 ? kol - k : k + 1; x.style.setProperty('--geser', `${(i % 2 ? 1 : -1) * (kol > 2 ? 14 : 8)}px`); });
+    henti.forEach((x, i) => { x.style.setProperty('--i', i); const b = Math.floor(i / kol), k = i % kol; x.style.gridRow = b + 1; x.style.gridColumn = b % 2 ? kol - k : k + 1; x.style.setProperty('--geser', `${(i % 2 ? 1 : -1) * (kol > 2 ? 14 : 8)}px`); });
     const kotak = el.getBoundingClientRect(), titik = henti.map((x) => { const p = $('.pijak', x).getBoundingClientRect(); return [p.left - kotak.left + p.width / 2, p.top - kotak.top + p.height * 0.62]; });
     svg.setAttribute('viewBox', `0 0 ${kotak.width} ${kotak.height}`); svg.setAttribute('width', kotak.width); svg.setAttribute('height', kotak.height);
-    const ns = 'http://www.w3.org/2000/svg', jalan = document.createElementNS(ns, 'path'); jalan.setAttribute('d', kurva(titik)); jalan.setAttribute('fill', 'none'); svg.replaceChildren(jalan);
+    const ns = 'http://www.w3.org/2000/svg', jalan = document.createElementNS(ns, 'path'); jalan.setAttribute('d', kurva(titik)); jalan.setAttribute('fill', 'none'); svg.replaceChildren(jalan); if (perahu) perahu.style.offsetPath = `path('${kurva(titik.map(([x, y]) => [x, y + 26]))}')`;
     const total = jalan.getTotalLength(), jarak = 25; let batas = 0;
     if (lewat > 1) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', kurva(titik.slice(0, lewat))); batas = Math.min(total, p.getTotalLength()); }
     let out = '';
-    for (let s = jarak / 2, i = 0; s < total; s += jarak, i++) { const a = jalan.getPointAtLength(s), b2 = jalan.getPointAtLength(Math.min(total, s + 2)), sudut = Math.atan2(b2.y - a.y, b2.x - a.x) * 180 / Math.PI, sisi = i % 2 ? 4 : -4; out += `<g transform="translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(sudut + 90).toFixed(1)}) translate(${sisi} 0) scale(.5) translate(-16 -16)" class="${s < batas ? 'sudah' : ''}"><path d="M14.5 3C8 6 4.5 14 6 22.5 7 28 13 29 14.3 24.5 15.5 19 15.5 9 14.5 3zM17.5 3C24 6 27.5 14 26 22.5 25 28 19 29 17.7 24.500 16.500 19 16.500 9 17.500 3z"/></g>`; }
-    svg.innerHTML = out;
+    for (let s = jarak / 2, i = 0; s < total; s += jarak, i++) { const a = jalan.getPointAtLength(s), b2 = jalan.getPointAtLength(Math.min(total, s + 2)), sudut = Math.atan2(b2.y - a.y, b2.x - a.x) * 180 / Math.PI, sisi = i % 2 ? 4 : -4; out += `<g transform="translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(sudut + 90).toFixed(1)}) translate(${sisi} 0) scale(.5) translate(-16 -16)" class="${s < batas ? 'sudah' : ''}"><path style="--l:${(i * 0.022).toFixed(2)}s" d="M14.5 3C8 6 4.5 14 6 22.5 7 28 13 29 14.3 24.5 15.5 19 15.5 9 14.5 3zM17.5 3C24 6 27.5 14 26 22.5 25 28 19 29 17.7 24.500 16.500 19 16.500 9 17.500 3z"/></g>`; }
+    if (svg.dataset.isi !== out) { svg.dataset.isi = out; svg.innerHTML = out; }
   };
   susun(); const ro = new ResizeObserver(susun); ro.observe(el); document.fonts?.ready.then(susun); return () => ro.disconnect();
 }

@@ -9,6 +9,7 @@ import { buatMisi, buatSoal, periksa } from '../soal/mesin.js';
 import { htmlSoal, pasangSoal, jawaban, tandai, penjelasan, dengarJawaban } from '../soal-ui.js';
 import { jejakMaju, tenang } from '../ui.js';
 import { bunyi, ucapkan } from '../suara.js';
+import { percik } from '../gerak.js';
 import { catatSoal, catatMisi, catatCap, suaraNyala, aturSuara } from '../simpan.js';
 import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
@@ -60,7 +61,7 @@ function layar({ kunci, judul, sub, isi, jenis, besar, pulang, mapel, selesai, b
         e.preventDefault(); const j = jawaban(f, q); if (j === null || f.classList.contains('terkunci')) return;
         const h = periksa(q, j); tandai(f, q, j, h); bunyi[h.benar ? 'benar' : 'salah'](); catatSoal(q, h, j);
         if (serupa) { if (h.benar) S.hasil[S.i] = 'baik'; } else S.hasil[S.i] = h.benar;
-        simpan(); jejaknya(); teman(h.benar ? 'sorak' : 'lup');
+        simpan(); jejaknya(); teman(h.benar ? 'sorak' : 'lup'); if (h.benar) percik($('.opsi.ya, .ketik input, .tempat', f) || f);
         const hs = $('[data-hasil]', el); hs.innerHTML = penjelasan(q, h, j) + (q.ucap ? `<p style="margin-top:14px">${dengarJawaban(q)}</p>` : '');
         bawah.className = `bawah ${h.benar ? 'benar' : 'salah'}`;
         const kata = h.benar ? (serupa ? 'Jejaknya sudah lurus.' : BENAR[(S.i + q.benih) % BENAR.length]) : q.tipe === 'bs' ? `${h.hasil.filter(Boolean).length} dari ${h.hasil.length} pernyataan tepat.` : 'Belum tepat.';
@@ -77,7 +78,7 @@ function layar({ kunci, judul, sub, isi, jenis, besar, pulang, mapel, selesai, b
       const rinci = [l && `${l} soal langsung benar`, d && `${d} soal diperbaiki`, s && `${s} soal masih perlu diulang`].filter(Boolean).join(', ');
       tubuh.innerHTML = `<div class="hasil${kabar ? ' dengan-cap' : ''}">${kancil(t === 3 || kabar ? 'sorak' : 'halo')}${kabar}<h2 tabindex="-1">${t === 3 ? 'Semua jejak lurus!' : t === 2 ? 'Misi selesai' : 'Sudah sampai di ujung'}</h2>${selesai ? barisTimun(t, 46) : ''}<p>${rinci[0].toUpperCase() + rinci.slice(1)}.${s ? ' Ulangi misinya untuk mendapat timun yang lengkap.' : ''}</p></div>`;
       bawah.className = 'bawah'; bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Ulangi</button><a class="tb" href="${berikut.url}">${aman(berikut.teks)}</a>`;
-      $('[data-ulang]', bawah).addEventListener('click', () => document.dispatchEvent(new Event('jk:ulang'))); $('h2', tubuh).focus({ preventScroll: true });
+      $('[data-ulang]', bawah).addEventListener('click', () => document.dispatchEvent(new Event('jk:ulang'))); $('h2', tubuh).focus({ preventScroll: true }); if (t === 3 || kabar) percik($('.hasil .kancil', tubuh), 44, 260);
     };
     if (S.i >= N) tamat(); else if (S.hasil[S.i] !== undefined) maju(); else tampilkan(soal[S.i]);
   } };

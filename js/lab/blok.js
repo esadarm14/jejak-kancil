@@ -9,7 +9,7 @@ export const ratusan = (x, y, s) => `<rect x="${x}" y="${y}" width="${s * 10}" h
 
 export default {
   id: 'blok', judul: 'Balok nilai tempat', mapel: 'mtk', untuk: 'Kelas 1 sampai 4', ket: 'Susun ratusan, puluhan, dan satuan. Tukar sepuluh menjadi satu.', bantu: 'Tambah atau kurangi balok. Kalau satuannya sudah 10, tukar menjadi 1 puluhan.',
-  gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${ratusan(26, 35, 11)}${puluhan(162, 35, 11)}${puluhan(184, 35, 11)}${puluhan(206, 35, 11)}${[0, 1, 2, 3, 4].map((i) => satuan(246 + (i % 2) * 22, 123 - Math.floor(i / 2) * 22, 18)).join('')}`),
+  gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${ratusan(26, 35, 11)}${puluhan(162, 35, 11)}${puluhan(184, 35, 11)}${puluhan(206, 35, 11)}${[0, 1, 2, 3, 4].map((i) => `<g class="l-susun" style="--d:${i * 0.35}s">${satuan(246 + (i % 2) * 22, 123 - Math.floor(i / 2) * 22, 18)}</g>`).join('')}`),
   pasang(p) {
     const N = { r: 0, p: 2, s: 5 };
     p.innerHTML = `<div data-g1></div><p class="bacaan" aria-live="polite"></p><div class="setel">${hitungan('r', 'Ratusan', 0)}${hitungan('p', 'Puluhan', 2)}${hitungan('s', 'Satuan', 5)}</div><div class="setel"><button type="button" class="tb kedua kecil" data-t="sp">Tukar 10 satuan jadi 1 puluhan</button><button type="button" class="tb kedua kecil" data-t="ps">Pecah 1 puluhan jadi 10 satuan</button><button type="button" class="tb kedua kecil" data-t="pr">Tukar 10 puluhan jadi 1 ratusan</button><button type="button" class="tb kedua kecil" data-t="rp">Pecah 1 ratusan jadi 10 puluhan</button></div>`;
