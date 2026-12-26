@@ -55,7 +55,7 @@ saatBerubah(gambarSiapa); gambarSiapa();
 let bersihkan = null, pertama = true;
 const namaRute = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 export function tampil() {
-  const nama = namaRute();
+  const nama = namaRute().replace(/[?&].*$/, ''); // Midtrans menempelkan keterangan di belakang alamat saat kembali
   if (/^comment-/.test(nama)) return;
   if (typeof bersihkan === 'function') bersihkan(); bersihkan = null; diam(); tutupMenu();
   let v = null; for (const [pola, buat] of RUTE) { const c = nama.match(pola); if (c) { v = buat(...c.slice(1)); break; } }

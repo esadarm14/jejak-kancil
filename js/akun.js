@@ -73,6 +73,11 @@ if (berakun) saatBerubah(() => { if (!S || tarik) return; clearTimeout(jadwal); 
 
 // ---------- Pesanan ----------
 export const buatPesanan = (paket, metode) => rpc('buat_pesanan', { p_paket: paket, p_metode: metode });
+/** Membuat transaksi Midtrans dan mengembalikan alamat halaman bayarnya. */
+export async function bayarMidtrans(paket) {
+  const d = await kirim('/functions/v1/bayar', { isi: { paket }, token: await token() }); let u; try { u = new URL(d.tautan); } catch { u = null; }
+  if (!u || u.protocol !== 'https:' || !/(^|\.)midtrans\.com$/.test(u.hostname)) throw new GalatAkun('Halaman bayarnya belum bisa dibuka. Coba lagi sebentar.'); return u.href;
+}
 export const pesananku = async () => { await token(); return data(`pesanan?user_id=eq.${S.id}&select=*&order=id.desc&limit=10`); };
 export const semuaPesanan = () => data('pesanan?select=*&order=id.desc&limit=200');
 export const prosesPesanan = (o, lunas) => rpc('proses_pesanan', { p_id: o.id, p_lunas: lunas, p_harga: o.harga });

@@ -2,16 +2,15 @@
 import { KONFIG } from '../konfig.js';
 import { $, $$, aman, rp } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
-import { gbrQris } from '../qris.js';
 import { ombak, dialog, pesan } from '../ui.js';
 import { BAB, JUMLAH_MISI } from '../kurikulum.js';
-import { berakun, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, pesananku, semuaPesanan, prosesPesanan } from '../akun.js';
+import { berakun, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, bayarMidtrans, pesananku, semuaPesanan, prosesPesanan } from '../akun.js';
 
 const ulang = () => document.dispatchEvent(new Event('jk:ulang'));
 const tanggal = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const paketnya = (id) => KONFIG.paket.find((p) => p.id === id), bayarnya = (id) => KONFIG.bayar.find((b) => b.id === id);
 const wa = (teks) => `https://wa.me/${KONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(teks)}`;
-const STATUS = { menunggu: 'Menunggu pemeriksaan', lunas: 'Lunas', batal: 'Dibatalkan' };
+const STATUS = { menunggu: 'Menunggu pembayaran', lunas: 'Lunas', batal: 'Dibatalkan' };
 let tab = 'masuk', tujuan = null, kabar = null, mintaSandi = false;
 /** Dipanggil saat tautan dari email dibuka. */
 export const aturTautan = (h) => { if (h.galat) kabar = h.galat; mintaSandi = Boolean(h.sandi); };
@@ -26,7 +25,7 @@ export function akses() {
   const kartu = KONFIG.paket.map((p) => { const b = Math.round(p.harga / p.bulan), h = Math.round((1 - b / dasar) * 100); return `<label class="paket"><input type="radio" name="paket" value="${p.id}" ${p.id === '6b' ? 'checked' : ''}><b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${p.bulan > 1 ? `Sekitar ${rp(b)} per bulan, hemat ${h}%` : 'Untuk mencoba sebulan'}</span></label>`; }).join('');
   const html = `<section class="panji"><div><h1>Akses Keluarga</h1><p>Satu akun untuk semua anak di rumah, TK sampai kelas 9.</p></div>${kancil('sorak').replace('<svg ', '<svg style="width:128px;margin:-8px 0 -46px" ')}</section>
 <section class="pita putih">${ombak('#fff')}${aksesBerlaku() && u.sampai ? `<div class="catatan" style="margin-bottom:24px"><b>Aksesmu aktif sampai ${tanggal(u.sampai)}.</b> Membeli lagi menambah masanya.</div>` : ''}<form data-pilih><fieldset><legend class="judul-legenda">Pilih lamanya</legend><div class="daftar-paket">${kartu}</div></fieldset><p class="baris" style="margin-top:24px"><button class="tb" type="submit">Lanjut ke pembayaran</button><a class="tb kedua" href="#kelas">Coba Bab 1 gratis dulu</a></p></form>
-<div class="dua-kolom" style="margin-top:48px"><div class="prosa"><div class="isi-prosa"><h2 style="margin-top:0">Yang terbuka</h2><ul><li>Semua ${BAB.length} bab dan ${JUMLAH_MISI} misi, di semua kelas dan mata pelajaran.</li><li>Latihan STS, SAS, dan TKA kelas 6 dan 9.</li><li>Lembar latihan siap cetak dengan soal yang selalu baru.</li><li>Kemajuan anak tersimpan di akun dan ikut ke perangkat lain.</li></ul></div></div><div class="prosa"><div class="isi-prosa"><h2 style="margin-top:0">Yang tetap gratis</h2><ul><li>Bab 1 di setiap mata pelajaran, lengkap sampai ujian babnya.</li><li>Semua lab.</li></ul><h2>Cara bayar</h2><p>QRIS, atau transfer ke ${KONFIG.bayar.filter((b) => b.nomor).map((b) => b.nama).join(', ')}. Kirim buktinya lewat WhatsApp. Aksesnya dibuka setelah pembayarannya kami periksa.</p></div></div></div></section>`;
+<div class="dua-kolom" style="margin-top:48px"><div class="prosa"><div class="isi-prosa"><h2 style="margin-top:0">Yang terbuka</h2><ul><li>Semua ${BAB.length} bab dan ${JUMLAH_MISI} misi, di semua kelas dan mata pelajaran.</li><li>Latihan STS, SAS, dan TKA kelas 6 dan 9.</li><li>Lembar latihan siap cetak dengan soal yang selalu baru.</li><li>Kemajuan anak tersimpan di akun dan ikut ke perangkat lain.</li></ul></div></div><div class="prosa"><div class="isi-prosa"><h2 style="margin-top:0">Yang tetap gratis</h2><ul><li>Bab 1 di setiap mata pelajaran, lengkap sampai ujian babnya.</li><li>Semua lab.</li></ul><h2>Cara bayar</h2><p>Bayar otomatis lewat Midtrans dengan QRIS, e-wallet, atau virtual account, dan aksesnya langsung terbuka. Bisa juga transfer manual ke ${KONFIG.bayar.filter((b) => b.nomor).map((b) => b.nama).join(', ')}, lalu kirim buktinya lewat WhatsApp untuk kami periksa.</p></div></div></div></section>`;
   return { judul: 'Akses Keluarga', html, pasang(el) { $('[data-pilih]', el).addEventListener('submit', (e) => { e.preventDefault(); const r = `#bayar-${new FormData(e.target).get('paket')}`; if (!pengguna()) { tujuan = r; tab = 'daftar'; location.hash = '#akun'; } else location.hash = r; }); } };
 }
 
@@ -36,11 +35,16 @@ export function bayar(id) {
   return { judul: `Bayar ${p.nama}`, html, pasang(el) {
     const wadah = $('[data-rinci]', el); let giliran = 0;
     const tampil = async () => {
-      const b = bayarnya($('[name=metode]:checked', el).value), g = ++giliran; wadah.innerHTML = '<p class="redup">Menyiapkan pesanan…</p>'; let o;
+      const b = bayarnya($('[name=metode]:checked', el).value), g = ++giliran; 
+      if (b.id === 'midtrans') {
+        wadah.innerHTML = `<div class="rinci-bayar"><p>QRIS, GoPay, ShopeePay, atau virtual account bank. Pilihannya muncul di halaman Midtrans.</p><p class="nomor-rek"><span>Jumlah <b>${rp(p.harga)}</b></span></p><p>Akses terbuka sendiri setelah pembayaran berhasil. Tidak perlu mengirim bukti.</p></div>${papan()}<p class="baris"><button type="button" class="tb" data-midtrans>Bayar ${rp(p.harga)}</button></p>`;
+        $('[data-midtrans]', wadah).addEventListener('click', (e) => kerja(e.target, $('[data-galat]', wadah), async () => { location.assign(await bayarMidtrans(id)); })); return;
+      }
+      wadah.innerHTML = '<p class="redup">Menyiapkan pesanan…</p>'; let o;
       try { o = await buatPesanan(id, b.id); } catch (e) { if (g === giliran) { wadah.innerHTML = papan(e.message) + '<button type="button" class="tb kedua" data-lagi>Coba lagi</button>'; $('[data-lagi]', wadah).addEventListener('click', tampil); } return; }
       if (g !== giliran) return;
       const nama = b.atasNama ? `<p>Atas nama <b>${aman(b.atasNama)}</b>. Cocokkan namanya sebelum mengirim.</p>` : '<p>Periksa nama penerimanya sebelum mengirim. Kalau ragu, tanya dulu lewat WhatsApp.</p>';
-      wadah.innerHTML = `<div class="rinci-bayar">${b.nomor ? `<p class="kecil redup">Nomor rekening ${b.nama}</p><p class="nomor-rek"><b>${b.nomor}</b><button type="button" class="tb kedua kecil" data-salin="${b.nomor}">Salin</button></p>` : `${gbrQris()}<p>Pindai dengan aplikasi bank atau e-wallet. Kalau membuka di HP yang sama, tangkap layarnya lalu pilih gambarnya di aplikasi.</p>`}${nama}<p class="nomor-rek"><span>Jumlah <b>${rp(o.harga)}</b></span><button type="button" class="tb kedua kecil" data-salin="${o.harga}">Salin</button></p><p>Kode pesanan <b>${aman(o.kode)}</b></p></div>
+      wadah.innerHTML = `<div class="rinci-bayar"><p class="kecil redup">Nomor rekening ${b.nama}</p><p class="nomor-rek"><b>${b.nomor}</b><button type="button" class="tb kedua kecil" data-salin="${b.nomor}">Salin</button></p>${nama}<p class="nomor-rek"><span>Jumlah <b>${rp(o.harga)}</b></span><button type="button" class="tb kedua kecil" data-salin="${o.harga}">Salin</button></p><p>Kode pesanan <b>${aman(o.kode)}</b></p></div>
 <ol class="langkah-bayar"><li>Bayar tepat ${rp(o.harga)}.</li><li>Kirim bukti pembayarannya lewat tombol di bawah.</li><li>Kami periksa, lalu aksesmu dibuka.</li></ol><p class="baris"><a class="tb" target="_blank" rel="noopener" href="${wa(`Halo ${KONFIG.pemilik}, saya sudah membayar Akses Keluarga ${KONFIG.nama}.\nKode: ${o.kode}\nPaket: ${p.nama}, ${rp(o.harga)}\nLewat: ${b.nama}\nEmail akun: ${o.email}\nBerikut bukti pembayarannya.`)}">Kirim bukti lewat WhatsApp</a><a class="tb kedua" href="#akun">Lihat status pesanan</a></p>`;
       $$('[data-salin]', wadah).forEach((t) => t.addEventListener('click', async () => { try { await navigator.clipboard.writeText(t.dataset.salin); pesan('Tersalin.'); } catch { pesan('Tidak bisa menyalin. Tekan lama nomornya.'); } }));
     };
@@ -70,18 +74,24 @@ function ruang(u) {
 <h2 style="margin-top:48px">Keluar atau hapus akun</h2><p style="margin:10px 0 16px">Kemajuan anak disimpan ke akun dulu, lalu dihapus dari perangkat ini.</p><p class="baris"><button type="button" class="tb kedua" data-keluar>Keluar</button><button type="button" class="tb kedua" data-hapus>Hapus akun</button></p></section>`;
   return { judul: 'Akun', html, pasang(el) {
     const g = $('[data-galat]', el), w = $('[data-pesanan]', el);
-    pesananku().then((l) => { w.innerHTML = l.length ? l.map((o) => `<div>${barisPesanan(o)}${o.status === 'menunggu' ? `<a href="#bayar-${aman(o.paket)}">Lanjut bayar</a>` : ''}</div>`).join('') : '<p>Belum ada pesanan.</p>'; }).catch((e) => { w.innerHTML = `<p>${aman(e.message)}</p>`; });
+    let sisa = 6, tunggu = null; // sehabis dari Midtrans, kabar lunasnya bisa datang beberapa detik kemudian
+    const muat = () => pesananku().then((l) => { w.innerHTML = l.length ? l.map((o) => `<div>${barisPesanan(o)}${o.status === 'menunggu' ? `<a href="#bayar-${aman(o.paket)}">Lanjut bayar</a>` : ''}</div>`).join('') : '<p>Belum ada pesanan.</p>';
+      const baru = l.find((o) => o.metode === 'midtrans' && Date.now() - Date.parse(o.dibuat) < 36e5);
+      if (baru?.status === 'lunas' && !aksesBerlaku()) return perbarui().then(() => { if (w.isConnected && aksesBerlaku()) { pesan('Pembayaran diterima. Aksesmu aktif.'); ulang(); } });
+      if (baru?.status === 'menunggu' && sisa--) tunggu = setTimeout(() => { if (w.isConnected) muat(); }, 5000);
+    }).catch((e) => { w.innerHTML = `<p>${aman(e.message)}</p>`; }); muat();
     $('[data-cek]', el).addEventListener('click', (e) => kerja(e.target, g, async () => { await perbarui(); pesan(aksesBerlaku() ? 'Aksesmu aktif.' : 'Belum aktif. Pembayaranmu mungkin masih diperiksa.'); ulang(); }));
     $('[data-keluar]', el).addEventListener('click', (e) => kerja(e.target, g, async () => { await keluar(); tab = 'masuk'; ulang(); }));
     $('[data-hapus]', el).addEventListener('click', async (e) => { if (await dialog({ judul: 'Hapus akun?', isi: '<p>Akun, sisa masa akses, riwayat pesanan, dan semua kemajuan anak terhapus dan tidak bisa dikembalikan.</p>', tombol: [{ teks: 'Hapus akun', nilai: true, kelas: 'bahaya' }, { teks: 'Batal', nilai: null }] })) kerja(e.target, g, async () => { await hapusAkun(); pesan('Akun sudah dihapus.'); ulang(); }); });
+    return () => clearTimeout(tunggu);
   } };
 }
 export function pengelola() {
   if (!berakun || !pengguna()?.pengelola) return null;
-  return { judul: 'Kelola pesanan', html: `<section class="panji"><div><h1>Kelola pesanan</h1><p>Cocokkan dulu uang yang masuk, baru tekan Aktifkan.</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></section>`, pasang(el) {
+  return { judul: 'Kelola pesanan', html: `<section class="panji"><div><h1>Kelola pesanan</h1><p>Yang lewat Midtrans aktif sendiri. Untuk transfer, cocokkan dulu uang yang masuk, baru tekan Aktifkan.</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></section>`, pasang(el) {
     const w = $('[data-pesanan]', el), g = $('[data-galat]', el);
     const muat = async () => {
-      const l = await semuaPesanan(), t = l.filter((o) => o.status === 'menunggu'), r = l.filter((o) => o.status !== 'menunggu');
+      const l = await semuaPesanan(), t = l.filter((o) => o.status === 'menunggu' && o.metode !== 'midtrans'), r = l.filter((o) => o.status === 'lunas' || (o.status === 'batal' && o.metode !== 'midtrans'));
       w.innerHTML = `<h2>Menunggu (${t.length})</h2>${t.map((o) => `<div>${barisPesanan(o)}<span>${aman(o.email)}</span><span class="baris"><button type="button" class="tb kecil" data-id="${o.id}" data-ya="1">Aktifkan</button><button type="button" class="tb kedua kecil" data-id="${o.id}">Batalkan</button></span></div>`).join('') || '<p>Tidak ada pesanan yang menunggu.</p>'}<h2 style="margin-top:32px">Sudah diproses</h2>${r.map((o) => `<div>${barisPesanan(o)}<span>${aman(o.email)}</span></div>`).join('') || '<p>Belum ada.</p>'}`;
       $$('[data-id]', w).forEach((b) => b.addEventListener('click', async () => { const o = l.find((x) => x.id === Number(b.dataset.id)), ya = Boolean(b.dataset.ya); if (!(await dialog({ judul: ya ? `Aktifkan ${aman(o.kode)}?` : `Batalkan ${aman(o.kode)}?`, isi: `<p>${ya ? `Pastikan ${rp(o.harga)} dari ${aman(o.email)} sudah masuk lewat ${bayarnya(o.metode)?.nama}.` : 'Pesanan ini ditutup tanpa membuka akses.'}</p>`, tombol: [{ teks: ya ? 'Uangnya sudah masuk, aktifkan' : 'Batalkan pesanan', nilai: true }, { teks: 'Kembali', nilai: null }] }))) return; kerja(b, g, async () => { try { await prosesPesanan(o, ya); pesan(ya ? 'Akses dibuka.' : 'Pesanan dibatalkan.'); } finally { await muat(); } }); }));
     };

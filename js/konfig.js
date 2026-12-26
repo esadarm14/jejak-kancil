@@ -13,7 +13,7 @@ export const KONFIG = {
     { id: '12b', nama: '1 tahun', harga: 90000, bulan: 12 },
   ],
   bayar: [ // atasNama tampil di bawah nomor supaya orang tua bisa mencocokkan sebelum mengirim uang
-    { id: 'qris', nama: 'QRIS', atasNama: 'harjini, sanankulon' },
+    { id: 'midtrans', nama: 'Otomatis' }, // QRIS, e-wallet, dan virtual account lewat Midtrans
     { id: 'bca', nama: 'BCA', nomor: '0901781027', atasNama: '' },
     { id: 'bri', nama: 'BRI', nomor: '615901036588536', atasNama: '' },
     { id: 'seabank', nama: 'SeaBank', nomor: '901000529918', atasNama: '' },

@@ -15,13 +15,14 @@ create table if not exists public.pesanan (
   email text not null,
   paket text not null check (paket in ('1b', '6b', '12b')),
   harga integer not null check (harga > 0),
-  metode text not null check (metode in ('qris', 'bca', 'bri', 'seabank', 'superbank')),
+  metode text not null check (metode in ('midtrans', 'bca', 'bri', 'seabank', 'superbank')),
   status text not null default 'menunggu' check (status in ('menunggu', 'lunas', 'batal')),
+  tautan text,
   dibuat timestamptz not null default now(),
   diproses timestamptz
 );
--- Satu akun hanya punya satu pesanan yang menunggu.
-create unique index if not exists pesanan_satu_menunggu on public.pesanan (user_id) where status = 'menunggu';
+-- Satu akun hanya punya satu pesanan transfer yang menunggu. Pesanan Midtrans dicatat satu per percobaan bayar.
+create unique index if not exists pesanan_satu_menunggu on public.pesanan (user_id) where status = 'menunggu' and metode <> 'midtrans';
 create table if not exists public.kemajuan (
   user_id uuid primary key references auth.users (id) on delete cascade,
   isi jsonb not null check (pg_column_size(isi) < 2000000),
@@ -63,31 +64,72 @@ declare u uuid := (select auth.uid()); h integer := public.harga_paket(p_paket);
 begin
   if u is null then raise exception 'Masuk dulu'; end if;
   if h is null then raise exception 'Paket tidak dikenal'; end if;
+  if p_metode = 'midtrans' then raise exception 'Metode tidak dikenal'; end if;
   select email into s from auth.users where id = u;
   insert into public.pesanan (user_id, kode, email, paket, harga, metode)
   values (u, 'JK-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6)), coalesce(s, ''), p_paket, h, p_metode)
-  on conflict (user_id) where status = 'menunggu'
+  on conflict (user_id) where status = 'menunggu' and metode <> 'midtrans'
   do update set paket = excluded.paket, harga = excluded.harga, metode = excluded.metode
   returning * into hasil;
   return hasil;
 end $$;
 
--- Hanya pengelola. Harga yang dilihat pengelola ikut dikirim, supaya paket yang ditukar di saat terakhir tertolak. Lunas menambah masa akses dari tanggal habis yang masih berlaku, atau dari sekarang.
+-- Menambah masa akses dari tanggal habis yang masih berlaku, atau dari sekarang. Hanya dipanggil fungsi lain di berkas ini.
+create or replace function public.tambah_akses(p_user uuid, p_paket text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare lama interval := case p_paket when '1b' then interval '1 month' when '6b' then interval '6 months' when '12b' then interval '12 months' end;
+begin
+  insert into public.akses (user_id, sampai) values (p_user, now() + lama)
+  on conflict (user_id) do update set sampai = greatest(public.akses.sampai, now()) + lama;
+end $$;
+
+-- Hanya pengelola. Harga yang dilihat pengelola ikut dikirim, supaya paket yang ditukar di saat terakhir tertolak.
 create or replace function public.proses_pesanan(p_id bigint, p_lunas boolean, p_harga integer) returns public.pesanan
 language plpgsql security definer set search_path = '' as $$
-declare hasil public.pesanan; lama interval;
+declare hasil public.pesanan;
 begin
   if not public.saya_pengelola() then raise exception 'Hanya untuk pengelola'; end if;
   update public.pesanan set status = case when p_lunas then 'lunas' else 'batal' end, diproses = now()
-  where id = p_id and status = 'menunggu' and harga = p_harga returning * into hasil;
+  where id = p_id and status = 'menunggu' and harga = p_harga and metode <> 'midtrans' returning * into hasil;
   if hasil.id is null then raise exception 'Pesanan sudah diproses atau paketnya berubah'; end if;
-  if p_lunas then
-    lama := case hasil.paket when '1b' then interval '1 month' when '6b' then interval '6 months' else interval '12 months' end;
-    insert into public.akses (user_id, sampai) values (hasil.user_id, now() + lama)
-    on conflict (user_id) do update set sampai = greatest(public.akses.sampai, now()) + lama;
-  end if;
+  if p_lunas then perform public.tambah_akses(hasil.user_id, hasil.paket); end if;
   return hasil;
 end $$;
+
+-- Midtrans. Keempat fungsi ini hanya bisa dipanggil dari Edge Function dengan kunci rahasia, tidak dari peramban.
+create or replace function public.midtrans_baru(p_user uuid, p_paket text) returns public.pesanan
+language plpgsql security definer set search_path = '' as $$
+declare h integer := public.harga_paket(p_paket); hasil public.pesanan;
+begin
+  if h is null then raise exception 'Paket tidak dikenal'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_user::text));
+  select * into hasil from public.pesanan where user_id = p_user and metode = 'midtrans' and status = 'menunggu' and paket = p_paket and harga = h
+    and tautan is not null and dibuat > now() - interval '20 hours' order by id desc limit 1;
+  if found then return hasil; end if;
+  if (select count(*) from public.pesanan where user_id = p_user and metode = 'midtrans' and dibuat > now() - interval '1 hour') >= 10 then raise exception 'too many'; end if;
+  insert into public.pesanan (user_id, kode, email, paket, harga, metode)
+  select id, 'JK-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)), coalesce(email, ''), p_paket, h, 'midtrans' from auth.users where id = p_user
+  returning * into hasil;
+  if hasil.id is null then raise exception 'Akun tidak ditemukan'; end if;
+  return hasil;
+end $$;
+create or replace function public.midtrans_tautan(p_id bigint, p_tautan text) returns void
+language sql security definer set search_path = '' as $$ update public.pesanan set tautan = p_tautan where id = p_id and metode = 'midtrans' $$;
+-- Aman dipanggil berulang: masa akses hanya bertambah sekali per pesanan. false berarti pesanannya tidak ada atau jumlahnya berbeda.
+create or replace function public.midtrans_lunas(p_kode text, p_harga integer) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare o public.pesanan;
+begin
+  select * into o from public.pesanan where kode = p_kode and metode = 'midtrans' for update;
+  if not found or o.harga <> p_harga then return false; end if;
+  if o.status <> 'lunas' then
+    update public.pesanan set status = 'lunas', diproses = now() where id = o.id;
+    perform public.tambah_akses(o.user_id, o.paket);
+  end if;
+  return true;
+end $$;
+create or replace function public.midtrans_batal(p_kode text) returns void
+language sql security definer set search_path = '' as $$ update public.pesanan set status = 'batal', diproses = now() where kode = p_kode and metode = 'midtrans' and status = 'menunggu' $$;
 
 -- Menghapus akun sendiri beserta semua datanya.
 create or replace function public.hapus_akun() returns void
@@ -99,3 +141,6 @@ end $$;
 
 revoke execute on function public.saya_pengelola(), public.buat_pesanan(text, text), public.proses_pesanan(bigint, boolean, integer), public.hapus_akun() from public, anon;
 grant execute on function public.saya_pengelola(), public.buat_pesanan(text, text), public.proses_pesanan(bigint, boolean, integer), public.hapus_akun() to authenticated;
+revoke execute on function public.tambah_akses(uuid, text) from public, anon, authenticated;
+revoke execute on function public.midtrans_baru(uuid, text), public.midtrans_tautan(bigint, text), public.midtrans_lunas(text, integer), public.midtrans_batal(text) from public, anon, authenticated;
+grant execute on function public.midtrans_baru(uuid, text), public.midtrans_tautan(bigint, text), public.midtrans_lunas(text, integer), public.midtrans_batal(text) to service_role;
