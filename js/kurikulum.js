@@ -94,7 +94,7 @@ b(5, 'ipas', 'Cahaya dan bunyi', 'Sifat cahaya dan getaran.', [Q('cahaya')], ['c
 b(5, 'ipas', 'Ekosistem', 'Produsen, konsumen, dan rantai makanan.', [G('ekosistem'), U('rantai')], ['rantai']);
 b(5, 'ipas', 'Tubuh manusia dan siklus air', 'Organ tubuh dan perjalanan air.', [P('organ'), Q('siklusAir')], ['wujud']);
 b(5, 'ipas', 'Suhu dan kalor', 'Konduksi, konveksi, dan radiasi.', [Q('suhuKalor'), G('hantar')], []);
-b(5, 'ipas', 'Sistem organ manusia', 'Pencernaan, pernapasan, dan lainnya.', [G('sistemOrgan'), P('organ')], []);
+b(5, 'ipas', 'Sistem organ manusia', 'Pencernaan, pernapasan, dan lainnya.', [G('sistemOrgan'), P('organ')], ['cerna', 'darah']);
 b(5, 'bindo', 'Kata baku dan imbuhan', 'Menulis kata dengan benar.', ['kataBaku', 'imbuhanMe'], []);
 b(5, 'bindo', 'Kata hubung dan ide pokok', 'Menghubungkan gagasan.', [Q('hubung'), Q('idePokok'), Q('kataDepan')], []);
 b(5, 'bindo', 'Pantun dan puisi', 'Sampiran, isi, sajak, dan makna.', [Q('puisi'), P('ungkapan')], []);
@@ -146,7 +146,7 @@ b(8, 'mtk', 'Peluang dan data', 'Kemungkinan dan ukuran pemusatan.', ['peluang',
 b(8, 'ipas', 'Gaya, tekanan, pesawat sederhana', 'Newton, tekanan, tuas, dan katrol.', ['newton', 'tekanan', G('pesawat')], []);
 b(8, 'ipas', 'Sel dan organ', 'Bagian sel dan tugas organ.', [P('organel'), P('organ')], []);
 b(8, 'ipas', 'Usaha dan gelombang', 'Usaha, frekuensi, dan cepat rambat.', ['usaha', 'gelombang'], []);
-b(8, 'ipas', 'Sistem organ manusia', 'Tugas organ dan kelompoknya.', [G('sistemOrgan'), P('organ')], []);
+b(8, 'ipas', 'Sistem organ manusia', 'Tugas organ dan kelompoknya.', [G('sistemOrgan'), P('organ')], ['cerna', 'darah']);
 b(8, 'bindo', 'Kalimat aktif, pasif, dan imbuhan', 'Mengubah kalimat dan kata.', [G('aktifPasif'), 'imbuhanMe', 'kataBaku'], ['kalimat']);
 b(8, 'bindo', 'Membaca kritis', 'Menilai alasan, data, dan simpulan.', [Q('bacaKritis'), G('teks')], []);
 b(8, 'bing', 'Past and comparison', 'Kejadian lampau dan perbandingan.', ['past', 'lebihDari'], []);

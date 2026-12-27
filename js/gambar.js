@@ -4,50 +4,51 @@
 const BULU = '#C8763B', BULU_T = '#A45A26', BULU_G = '#7E4119', KRIM = '#FCEBD0', TINTA = '#12323B', MERAH = '#D8402B', KUNYIT = '#FFC62E';
 
 const TANGAN = {
-  halo: ['M88 184 Q66 198 74 220', 'M152 182 Q180 176 188 144'],
-  lup: ['M88 184 Q66 200 80 220', 'M152 184 Q176 190 186 164'],
-  sorak: ['M88 184 Q58 172 52 138', 'M152 184 Q182 172 188 138'],
-  pikir: ['M88 186 Q74 216 112 214', 'M152 186 Q172 168 146 152'],
-  baca: ['M88 184 Q72 212 96 218', 'M152 184 Q168 212 144 218'],
-  tulis: ['M88 184 Q70 208 92 220', 'M152 184 Q178 194 176 170'],
+  halo: ['M92 206 Q74 216 78 234', 'M148 206 Q184 208 200 174'],
+  lup: ['M92 206 Q74 216 80 234', 'M148 208 Q174 222 190 206'],
+  sorak: ['M92 206 Q54 204 38 170', 'M148 206 Q186 204 202 170'],
+  pikir: ['M92 208 Q82 236 116 230', 'M148 210 Q170 204 150 184'],
+  baca: ['M92 206 Q74 226 92 236', 'M148 206 Q166 226 148 236'],
+  tulis: ['M92 206 Q74 218 90 234', 'M148 208 Q172 222 184 206'],
 };
 const BENDA_POSE = {
-  lup: '<g transform="translate(192 128) rotate(18)"><rect x="-5" y="20" width="10" height="30" rx="5" fill="#7E4119"/><circle r="22" fill="#CFF1EE" opacity=".75"/><circle r="22" fill="none" stroke="#12323B" stroke-width="6"/><path d="M-12 -6 A14 14 0 0 1 0 -14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>',
-  baca: '<g><path d="M120 206 C106 196 88 196 76 202 V238 C88 232 106 232 120 242z" fill="#fff"/><path d="M120 206 C134 196 152 196 164 202 V238 C152 232 134 232 120 242z" fill="#E6F3F1"/><path d="M84 212 q14 -4 28 3 M84 222 q14 -4 28 3" stroke="#0A7C8C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M130 218 l8 -5 8 8 10 -10" stroke="#D8402B" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M120 206 V242" stroke="#12323B" stroke-width="2" opacity=".35"/></g>',
-  tulis: '<g transform="translate(180 150) rotate(24)"><rect x="-6" y="-34" width="12" height="46" fill="#D8402B"/><rect x="-6" y="-42" width="12" height="9" rx="3" fill="#FCEBD0"/><path d="M-6 12 L0 26 L6 12z" fill="#FCEBD0"/><path d="M-2.4 20 L0 26 L2.4 20z" fill="#12323B"/></g>',
-  pikir: '<g fill="#fff"><circle cx="184" cy="70" r="6"/><circle cx="198" cy="52" r="9"/></g>',
+  lup: '<g transform="translate(198 172) rotate(14)"><rect x="-5" y="18" width="10" height="28" rx="5" fill="#7E4119"/><circle r="20" fill="#CFF1EE" opacity=".8"/><circle r="20" fill="none" stroke="#12323B" stroke-width="6"/><path d="M-11 -5 A12 12 0 0 1 0 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>',
+  baca: '<g transform="translate(0 14)"><path d="M120 206 C106 196 88 196 76 202 V238 C88 232 106 232 120 242z" fill="#fff"/><path d="M120 206 C134 196 152 196 164 202 V238 C152 232 134 232 120 242z" fill="#E6F3F1"/><path d="M84 212 q14 -4 28 3 M84 222 q14 -4 28 3" stroke="#0A7C8C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M130 218 l8 -5 8 8 10 -10" stroke="#D8402B" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M120 206 V242" stroke="#12323B" stroke-width="2" opacity=".35"/></g>',
+  tulis: '<g transform="translate(188 190) rotate(24)"><rect x="-6" y="-34" width="12" height="46" fill="#D8402B"/><rect x="-6" y="-42" width="12" height="9" rx="3" fill="#FCEBD0"/><path d="M-6 12 L0 26 L6 12z" fill="#FCEBD0"/><path d="M-2.4 20 L0 26 L2.4 20z" fill="#12323B"/></g>',
+  pikir: '<g fill="#fff"><circle cx="196" cy="40" r="6"/><circle cx="208" cy="20" r="9"/></g>',
 };
 
 /** Kancil, si pencari jalan pintas. pose: halo, lup, sorak, pikir, baca, tulis. mata: biasa, senang, bingung. */
 export function kancil(pose = 'halo', mata = pose === 'sorak' ? 'senang' : pose === 'pikir' ? 'bingung' : 'biasa', label = '') {
   const id = 'k' + Math.random().toString(36).slice(2, 8);
-  const lirik = mata === 'bingung' ? [5, -4] : pose === 'baca' ? [0, 5] : [0, 0];
-  const bola = (x) => `<ellipse cx="${x}" cy="92" rx="13" ry="16" fill="#1F120C"/><path d="M${x - 10} 97a11 11 0 0 0 20 0q-10 6-20 0z" fill="#8A4E22"/><circle cx="${x - 4 + lirik[0]}" cy="${86 + lirik[1]}" r="4.6" fill="#fff"/><circle cx="${x + 4 + lirik[0] / 2}" cy="${98 + lirik[1] / 2}" r="2.2" fill="#fff"/>`;
+  const lirik = mata === 'bingung' ? [4, -5] : pose === 'baca' ? [0, 6] : [0, 0];
+  const bola = (x) => `<ellipse cx="${x}" cy="118" rx="20" ry="23.500" fill="#2A1510"/><ellipse cx="${x + lirik[0] / 2}" cy="${123 + lirik[1] / 2}" rx="15.500" ry="16.500" fill="url(#${id}m)"/><ellipse cx="${x + lirik[0]}" cy="${118 + lirik[1]}" rx="11" ry="14" fill="#170A06"/><ellipse cx="${x - 6 + lirik[0]}" cy="${108 + lirik[1]}" rx="7" ry="8" fill="#fff"/><circle cx="${x + 7 + lirik[0] / 2}" cy="${127 + lirik[1] / 2}" r="3.800" fill="#fff"/><circle cx="${x - 6 + lirik[0] / 2}" cy="${130 + lirik[1] / 2}" r="1.900" fill="#fff" opacity=".85"/>`;
   const mataSvg = mata === 'senang'
-    ? '<path d="M82 94 q11 -15 22 0 M136 94 q11 -15 22 0" stroke="#1F120C" stroke-width="5.5" fill="none" stroke-linecap="round"/>'
-    : bola(93) + bola(147) + (mata === 'bingung' ? '<path d="M82 68 q10 -7 20 -1 M138 62 q12 -4 20 5" stroke="#7E4119" stroke-width="4.5" fill="none" stroke-linecap="round"/>' : '<path d="M84 71 q9 -6 18 -2 M138 69 q9 -4 18 2" stroke="#7E4119" stroke-width="4" fill="none" stroke-linecap="round"/>');
-  const mulut = mata === 'senang' ? '<path d="M106 132 Q120 156 134 132 Q120 136 106 132z" fill="#7A2416"/><path d="M112 143 q8 8 16 0 q-8 -5 -16 0z" fill="#F08A78"/>'
-    : mata === 'bingung' ? '<path d="M112 138 q8 -5 16 1" stroke="#1F120C" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-    : '<path d="M120 127 v5 M120 132 q-7 9 -15 2 M120 132 q7 9 15 2" stroke="#1F120C" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-  const lengan = (d, w) => `<path d="${d}" stroke="${w}" stroke-width="17" fill="none" stroke-linecap="round"/>`;
-  const kuku = (d) => { const a = d.match(/(-?\d+) (-?\d+)$/); return `<circle cx="${a[1]}" cy="${a[2]}" r="9.5" fill="#4A2712"/>`; };
+    ? '<path d="M66 122 q16 -23 32 0 M142 122 q16 -23 32 0" stroke="#2A1510" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    : bola(80) + bola(160) + (mata === 'bingung' ? '<path d="M66 84 q12 -9 24 -3 M148 77 q14 -4 25 6" stroke="#8F4C1E" stroke-width="5" fill="none" stroke-linecap="round"/>' : '<path d="M69 85 q9 -7 19 -4 M152 81 q10 -3 19 4" stroke="#8F4C1E" stroke-width="4.500" fill="none" stroke-linecap="round"/>');
+  const mulut = mata === 'senang' ? '<path d="M106 149 Q120 153 134 149 Q133 170 120 170 107 170 106 149z" fill="#8A2A1C"/><path d="M111 163 q9 -7 18 0 -3 7 -9 7 -6 0 -9 -7z" fill="#FF9A8B"/>'
+    : mata === 'bingung' ? '<ellipse cx="120" cy="155" rx="5" ry="5.500" fill="#8A2A1C"/>'
+    : '<path d="M108 148 Q120 152 132 148 Q130 162 120 162 110 162 108 148z" fill="#8A2A1C"/><path d="M113 157 q7 -5 14 0 -2 5 -7 5 -5 0 -7 -5z" fill="#FF9A8B"/>';
+  const lengan = (d, w) => `<path d="${d}" stroke="${w}" stroke-width="18" fill="none" stroke-linecap="round"/>`;
+  const kuku = (d) => { const a = d.match(/(-?\d+) (-?\d+)$/); return `<circle cx="${a[1]}" cy="${a[2]}" r="10.500" fill="#5A3018"/><path d="M${a[1] - 4} ${a[2] - 6}q4-3 8 0" stroke="#8A5530" stroke-width="2.500" fill="none" stroke-linecap="round"/>`; };
   const [ki, ka] = TANGAN[pose] || TANGAN.halo;
+  const wajah = 'M120 30C168 30 198 62 198 106 198 148 166 176 120 176 74 176 42 148 42 106 42 62 72 30 120 30z';
   return `<svg class="kancil pose-${pose}" viewBox="20 0 200 300" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>
-<defs><clipPath id="${id}b"><path d="M120 150C152 150 168 184 166 216 164 244 146 254 120 254 94 254 76 244 74 216 72 184 88 150 120 150z"/></clipPath><clipPath id="${id}h"><path d="M120 38C160 38 180 66 175 98 171 124 150 152 120 152 90 152 69 124 65 98 60 66 80 38 120 38z"/></clipPath><radialGradient id="${id}g" cx=".34" cy=".2" r=".95"><stop offset="0" stop-color="#EDA765"/><stop offset=".42" stop-color="${BULU}"/><stop offset="1" stop-color="#8F4C1E"/></radialGradient><linearGradient id="${id}k" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFF8EA"/><stop offset="1" stop-color="#EFD2A4"/></linearGradient></defs>
-<ellipse cx="120" cy="288" rx="60" ry="8" fill="#06343f" opacity=".25"/>
-<g class="k-ekor"><path d="M158 214q28-10 32 12-10 16-34 6z" fill="${BULU_T}"/><path d="M166 224q18-2 20 8-12 8-22 0z" fill="${KRIM}"/></g>
-<path d="M92 236l-3 40q0 8 8 8h13q7 0 7-7l1-41z" fill="${BULU}"/><path d="M148 236l3 40q0 8-8 8h-13q-7 0-7-7l-1-41z" fill="${BULU_T}"/>
-<path d="M89 272h28v5q0 7-7 7H97q-8 0-8-8zM123 272h28v4q0 8-8 8h-13q-7 0-7-7z" fill="#4A2712"/><path d="M103 272v12M137 272v12" stroke="#2B1509" stroke-width="2.5"/>
-${pose === 'pikir' ? '' : `<g class="k-kiri">${lengan(ki, BULU)}${pose === 'sorak' ? kuku(ki) : ''}</g>`}
-<g clip-path="url(#${id}b)"><rect x="60" y="140" width="120" height="124" fill="url(#${id}g)"/><path d="M120 176C140 176 148 198 146 218 144 238 134 248 120 248 106 248 96 238 94 218 92 198 100 176 120 176z" fill="url(#${id}k)"/><g fill="#FCEBD0" opacity=".75"><circle cx="82" cy="206" r="4"/><circle cx="86" cy="224" r="3.400"/><circle cx="160" cy="204" r="4"/><circle cx="157" cy="223" r="3.400"/></g><path d="M132 178q18 34-2 70l20-6 2-60z" fill="#E9CFA6" opacity=".7"/></g>
-<path d="M88 152Q120 176 152 152L156 164Q120 194 84 164z" fill="${MERAH}"/><path d="M86 160Q120 186 154 160L156 164Q120 194 84 164z" fill="#fff"/><path d="M112 178l-10 28 16-10 4-14zM128 178l10 28-16-10-4-14z" fill="${MERAH}"/><path d="M106 195l-4 11 16-10zM134 195l4 11-16-10z" fill="#fff"/><circle cx="120" cy="179" r="8" fill="#F2A31B"/><circle cx="118" cy="177" r="2.6" fill="#FFE39A"/>
-<g class="k-kepala"><g class="k-kuping-ki"><path d="M80 66C48 60 30 34 36 10 62 10 92 28 98 54z" fill="url(#${id}g)"/><path d="M80 60C58 54 46 36 46 20 64 22 84 36 90 54z" fill="#F3B79C"/></g>
-<g class="k-kuping-ka"><path d="M160 66C192 60 210 34 204 10 178 10 148 28 142 54z" fill="${BULU_T}"/><path d="M160 60C182 54 194 36 194 20 176 22 156 36 150 54z" fill="#E39E80"/></g>
-<g clip-path="url(#${id}h)"><rect x="55" y="30" width="130" height="130" fill="url(#${id}g)"/><path d="M100 36Q120 30 140 36 136 66 120 84 104 66 100 36z" fill="${BULU_G}"/><ellipse cx="120" cy="130" rx="31" ry="25" fill="url(#${id}k)"/><path d="M71 84Q72 52 98 44" stroke="#FFE0B4" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/><path d="M128 106q24 10 22 30l-16 18z" fill="#E9CFA6" opacity=".55"/></g>
-<ellipse cx="78" cy="118" rx="9" ry="6" fill="#EE8B66" opacity=".55"/><ellipse cx="162" cy="118" rx="9" ry="6" fill="#EE8B66" opacity=".55"/>
-<path d="M108 42Q104 24 116 20 114 28 120 32 122 18 134 20 126 28 132 42z" fill="${BULU_G}"/><g class="k-mata">${mataSvg}</g><path d="M107 114q13-8 26 0-1 12-13 13-12-1-13-13z" fill="#2A1510"/><path d="M112 114q5-3 9-2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7" fill="none"/>${mulut}</g>
-${pose === 'pikir' ? lengan(ki, BULU) + kuku(ki) : ''}${pose === 'baca' ? BENDA_POSE.baca : ''}
-${pose === 'pikir' ? BENDA_POSE.pikir : pose === 'sorak' ? '' : kuku(ki)}<g class="k-kanan">${pose === 'lup' || pose === 'tulis' ? BENDA_POSE[pose] : ''}${lengan(ka, BULU_T)}${kuku(ka)}</g></svg>`;
+<defs><clipPath id="${id}b"><path d="M120 164C150 164 163 194 162 222 161 248 146 260 120 260 94 260 79 248 78 222 77 194 90 164 120 164z"/></clipPath><clipPath id="${id}h"><path d="${wajah}"/></clipPath><radialGradient id="${id}g" cx=".36" cy=".2" r=".95"><stop offset="0" stop-color="#FFC98A"/><stop offset=".48" stop-color="#E2914C"/><stop offset="1" stop-color="#B9672B"/></radialGradient><linearGradient id="${id}k" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FFFBF1"/><stop offset="1" stop-color="#F8DFB8"/></linearGradient><radialGradient id="${id}m" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#D98A3E"/><stop offset=".55" stop-color="#8A4A1E"/><stop offset="1" stop-color="#3A1A0C"/></radialGradient><radialGradient id="${id}p"><stop offset="0" stop-color="#FF7F6E" stop-opacity=".75"/><stop offset="1" stop-color="#FF7F6E" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="120" cy="289" rx="54" ry="7.500" fill="#06343f" opacity=".25"/>
+<g class="k-ekor"><path d="M154 226q22-20 36-4 6 14-8 20-16 4-28-6z" fill="#C8763B"/><path d="M172 226q14-6 17 4 0 11-13 11-8-5-4-15z" fill="#FFF6E4"/></g>
+<path d="M90 240l0 34q0 12 13 12t13-12l0-30z" fill="#DB8A46"/><path d="M150 240l0 34q0 12-13 12t-13-12l0-30z" fill="#C8763B"/>
+<path d="M90 271h26v4q0 11-13 11t-13-11zM124 271h26v4q0 11-13 11t-13-11z" fill="#5A3018"/><path d="M103 275v11M137 275v11" stroke="#3A1C0C" stroke-width="2.500" stroke-linecap="round"/>
+${pose === 'pikir' ? '' : `<g class="k-kiri">${lengan(ki, '#DB8A46')}${pose === 'sorak' ? kuku(ki) : ''}</g>`}
+<g clip-path="url(#${id}b)"><rect x="70" y="150" width="100" height="116" fill="url(#${id}g)"/><ellipse cx="120" cy="232" rx="27" ry="33" fill="url(#${id}k)"/><g fill="#FFF3DC" opacity=".9"><circle cx="86" cy="222" r="3.800"/><circle cx="89" cy="239" r="3.200"/><circle cx="154" cy="222" r="3.800"/><circle cx="151" cy="239" r="3.200"/></g></g>
+<path d="M88 178Q120 204 152 178L157 190Q120 216 83 190z" fill="${MERAH}"/><path d="M85 186Q120 212 155 186L157 190Q120 216 83 190z" fill="#fff"/><path d="M113 201l-8 22 14-8 3-13zM127 201l8 22-14-8-3-13z" fill="${MERAH}"/><circle cx="120" cy="201" r="7.500" fill="#F2A31B"/><circle cx="118" cy="199" r="2.500" fill="#FFE39A"/>
+<g class="k-kepala"><g class="k-kuping-ki"><path d="M74 62C44 66 24 46 24 20 24 9 34 7 44 11 70 20 88 34 92 50z" fill="url(#${id}g)"/><path d="M72 56C52 56 36 42 35 23 35 18 39 17 44 19 62 27 76 38 80 50z" fill="#FFB6A3"/></g>
+<g class="k-kuping-ka"><path d="M166 62C196 66 216 46 216 20 216 9 206 7 196 11 170 20 152 34 148 50z" fill="#D07F3C"/><path d="M168 56C188 56 204 42 205 23 205 18 201 17 196 19 178 27 164 38 160 50z" fill="#F7A491"/></g>
+<g clip-path="url(#${id}h)"><rect x="36" y="24" width="168" height="158" fill="url(#${id}g)"/><path d="M104 28Q120 24 136 28 134 58 120 74 106 58 104 28z" fill="#A85A24"/><path d="M120 128C142 118 176 132 178 158 172 180 146 186 120 186 94 186 68 180 62 158 64 132 98 118 120 128z" fill="url(#${id}k)"/><path d="M54 86Q62 52 94 42" stroke="#FFEFD6" stroke-width="8" fill="none" stroke-linecap="round" opacity=".6"/><g fill="#FFF3DC" opacity=".85"><circle cx="100" cy="62" r="3.400"/><circle cx="140" cy="62" r="3.400"/><circle cx="91" cy="50" r="2.600"/><circle cx="149" cy="50" r="2.600"/></g></g>
+<path d="M106 34Q98 14 113 10 110 20 118 24 119 6 134 7 127 17 134 34z" fill="#A85A24"/>
+<ellipse cx="62" cy="147" rx="15" ry="11" fill="url(#${id}p)"/><ellipse cx="178" cy="147" rx="15" ry="11" fill="url(#${id}p)"/><g class="k-mata">${mataSvg}</g><path d="M110 135q10-6 20 0 0 9-10 11-10-2-10-11z" fill="#3A1C14"/><path d="M114 136q4-2 7-1.500" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".8" fill="none"/>${mulut}</g>
+${pose === 'pikir' ? lengan(ki, '#DB8A46') + kuku(ki) : ''}${pose === 'baca' ? BENDA_POSE.baca : ''}
+${pose === 'pikir' ? BENDA_POSE.pikir : pose === 'sorak' ? '' : kuku(ki)}<g class="k-kanan">${pose === 'lup' || pose === 'tulis' ? BENDA_POSE[pose] : ''}${lengan(ka, '#C8763B')}${kuku(ka)}</g></svg>`;
 }
 
 // ---------- Pulau ----------
@@ -113,7 +114,7 @@ export const deretBenda = (nama, jumlah, label = true) => `<span class="deret" $
 
 // ---------- Ikon garis ----------
 const G = {
-  kembali: '<path d="M15 5l-7 7 7 7"/>', lanjut: '<path d="M9 5l7 7-7 7"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  penuh: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', kecil: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', kembali: '<path d="M15 5l-7 7 7 7"/>', lanjut: '<path d="M9 5l7 7-7 7"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   centang: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', suara: '<path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', senyap: '<path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path d="M16 10l5 5M21 10l-5 5"/>',
   cetak: '<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v6H7z"/>', buku: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>', labu: '<path d="M10 3h4M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3M7.500 15h9"/>',
   jeda: '<path d="M8 5v14M16 5v14"/>', putar: '<path d="M7 5l11 7-11 7z"/>',

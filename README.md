@@ -2,7 +2,7 @@
 
 Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
 
-Isinya 128 bab, 459 misi, dan 24 lab interaktif (tiga di antaranya 3D satu layar penuh), ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+Isinya 128 bab, 459 misi, dan 26 lab interaktif (lima di antaranya 3D satu layar penuh), ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
 
 ## Menjalankan
 
@@ -36,7 +36,7 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Soal bacaan (teks pendek dan pertanyaannya) | `js/soal/data-bacaan.js` |
 | Ringkasan tiap topik | `js/kartu.js` |
 | Lab interaktif | `js/lab/` |
-| Lab 3D (gunung api, Bumi, akuarium) | `js/tiga/` |
+| Lab 3D (pencernaan, peredaran darah, gunung api, Bumi, akuarium) | `js/tiga/` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
 | Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |
