@@ -44,8 +44,8 @@ test('ulasan orang tua hanya tampil kalau ada isinya, dan keluhan diberi keteran
   assert.match(readFileSync('js/tampil/beranda.js', 'utf8'), /keluhan yang umum, bukan ulasan pengguna/);
 });
 test('lab 3D: berkas gambarnya ada, dan bentuk pulau gunung api masuk akal', async () => {
-  const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(LAB3.length, 5); for (const l of LAB3) assert.ok(readFileSync(l.foto).length > 5000, l.foto);
-  for (const f of ['siang', 'malam', 'relief']) assert.ok(readFileSync(`gambar/bumi/${f}.webp`).length > 5000);
+  const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(LAB3.length, 6); for (const l of LAB3) assert.ok(readFileSync(l.foto).length > 5000, l.foto);
+  for (const f of ['siang', 'malam', 'relief', 'bulan']) assert.ok(readFileSync(`gambar/bumi/${f}.webp`).length > 5000);
   const { tinggi } = await import('../js/tiga/gunung.js'); assert.ok(tinggi(0.9, 0) > 4.5 && tinggi(0, 0) < tinggi(0.7, 0) + 0.5, 'puncak berkawah'); assert.ok(tinggi(11.9, 0) < 0 && tinggi(-11.9, 0) < 0, 'tepi pulau di bawah laut');
 });
 test('massa jenis di akuarium 3D sama dengan versi datarnya', async () => {
@@ -56,4 +56,10 @@ test('lab tubuh: setiap ruang punya organ, aksi, dan tantangan', async () => {
   for (const [id, r] of Object.entries(RUANG)) { assert.ok(ORGAN[id], id); assert.ok(r.aksi && r.perlu > 2, id); assert.ok(isi.includes(`diRuang('${id}'`), id); }
   for (const id of ['hati', 'empedu', 'pankreas']) { assert.ok(!RUANG[id]); assert.match(ORGAN[id].tugas, /[Mm]akanan tidak lewat|Makanan tidak lewat/); }
   const darah = readFileSync('js/tiga/darah.js', 'utf8'); for (const id of ['jantung', 'arteri', 'kapiler', 'vena', 'paru']) assert.ok(darah.includes(`diRuang('${id}'`), id); assert.ok(darah.includes('Darah aslinya merah tua'));
+});
+test('gerhana: terjadi hanya saat segaris, dan meleset kalau orbitnya miring', async () => {
+  const { keadaan, posisi, fase, MODEL } = await import('../js/lab/gerhana.js'), k = (...a) => keadaan(posisi(...a));
+  assert.equal(k(0), 'surya'); assert.equal(k(180), 'bulan'); for (const a of [60, 90, 135, 225, 300]) assert.equal(k(a), '', String(a));
+  const w = (b) => 90 + b * 30; assert.equal(k(0, MODEL.miring, w(0)), ''); assert.equal(k(180, MODEL.miring, w(0)), ''); for (const b of [3, 9]) { assert.equal(k(0, MODEL.miring, w(b)), 'surya'); assert.equal(k(180, MODEL.miring, w(b)), 'bulan'); }
+  assert.equal(fase(0), 'Bulan baru'); assert.equal(fase(180), 'Bulan purnama'); assert.equal(fase(-90), 'Bulan separuh');
 });
