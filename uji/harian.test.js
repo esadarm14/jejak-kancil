@@ -53,13 +53,23 @@ test('massa jenis di akuarium 3D sama dengan versi datarnya', async () => {
 });
 test('lab tubuh: setiap ruang punya organ, aksi, dan tantangan', async () => {
   const [{ RUANG }, { ORGAN }, isi] = [await import('../js/tiga/dalam.js'), await import('../js/tiga/tubuh.js'), readFileSync('js/tiga/cerna.js', 'utf8')];
-  for (const [id, r] of Object.entries(RUANG)) { assert.ok(ORGAN[id], id); assert.ok(r.aksi && r.perlu > 2, id); assert.ok(isi.includes(`diRuang('${id}'`), id); }
+  for (const [id, r] of Object.entries(RUANG)) { assert.ok(ORGAN[id], id); assert.ok(r.aksi && r.perlu > 2, id); assert.ok(isi.includes(`belajar('${id}'`), id); }
   for (const id of ['hati', 'empedu', 'pankreas']) { assert.ok(!RUANG[id]); assert.match(ORGAN[id].tugas, /[Mm]akanan tidak lewat|Makanan tidak lewat/); }
-  const darah = readFileSync('js/tiga/darah.js', 'utf8'); for (const id of ['jantung', 'arteri', 'kapiler', 'vena', 'paru']) assert.ok(darah.includes(`diRuang('${id}'`), id); assert.ok(darah.includes('Darah aslinya merah tua'));
+  const darah = readFileSync('js/tiga/darah.js', 'utf8'); for (const id of ['jantung', 'arteri', 'kapiler', 'vena', 'paru']) assert.ok(darah.includes(`belajar('${id}'`), id); assert.ok(darah.includes('Darah aslinya merah tua'));
 });
 test('gerhana: terjadi hanya saat segaris, dan meleset kalau orbitnya miring', async () => {
   const { keadaan, posisi, fase, MODEL } = await import('../js/lab/gerhana.js'), k = (...a) => keadaan(posisi(...a));
   assert.equal(k(0), 'surya'); assert.equal(k(180), 'bulan'); for (const a of [60, 90, 135, 225, 300]) assert.equal(k(a), '', String(a));
   const w = (b) => 90 + b * 30; assert.equal(k(0, MODEL.miring, w(0)), ''); assert.equal(k(180, MODEL.miring, w(0)), ''); for (const b of [3, 9]) { assert.equal(k(0, MODEL.miring, w(b)), 'surya'); assert.equal(k(180, MODEL.miring, w(b)), 'bulan'); }
   assert.equal(fase(0), 'Bulan baru'); assert.equal(fase(180), 'Bulan purnama'); assert.equal(fase(-90), 'Bulan separuh');
+});
+
+test('pelajaran terpandu: tiap organ diterangkan, dicoba, dan ditanya', async () => {
+  const { CERNA, DARAH, JENIS } = await import('../js/lab/pelajaran.js');
+  assert.deepEqual(Object.keys(CERNA), ['mulut', 'kerongkongan', 'lambung', 'halus', 'besar', 'rektum', 'rangkum']); assert.deepEqual(Object.keys(DARAH), ['jantung', 'arteri', 'kapiler', 'vena', 'paru', 'rangkum']);
+  for (const [id, o] of [...Object.entries(CERNA), ...Object.entries(DARAH)]) {
+    assert.ok(o.nama && o.langkah.length >= 2, id); if (!['mulut', 'jantung', 'rangkum'].includes(id)) assert.ok(o.jalan, `${id} punya kalimat perjalanan`); if (id !== 'rangkum') assert.ok(o.langkah.some((s) => s.aksi), `${id} punya kegiatan`);
+    for (const s of o.langkah) { assert.ok(s.teks.length < 190, `${id} terlalu panjang: ${s.teks.length}`); if (s.jenis) assert.ok(JENIS[s.jenis]); if (s.aksi) assert.ok(s.perlu > 0 && s.hasil); if (s.mode) assert.equal(s.perlu, 3); if (s.opsi) assert.ok(s.opsi[s.benar] && s.jelas && new Set(s.opsi).size === s.opsi.length); if (s.urut) assert.ok(s.hasil && s.urut.length === 6); }
+  }
+  const jenis = (id) => CERNA[id].langkah.map((s) => s.jenis).filter(Boolean); assert.deepEqual(jenis('mulut'), ['mekanik', 'kimiawi']); assert.ok(jenis('lambung').includes('mekanik') && jenis('lambung').includes('kimiawi') && !jenis('kerongkongan').length);
 });

@@ -37,6 +37,7 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Ringkasan tiap topik | `js/kartu.js` |
 | Lab interaktif | `js/lab/` |
 | Lab 3D (pencernaan, peredaran darah, gerhana, gunung api, Bumi, akuarium) | `js/tiga/` |
+| Materi terpandu lab pencernaan dan peredaran darah | `js/lab/pelajaran.js` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
 | Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |

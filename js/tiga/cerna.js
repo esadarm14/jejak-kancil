@@ -6,6 +6,7 @@ import { T, halus, jepit } from './panggung.js';
 import { ORGAN, buatTubuh } from './tubuh.js';
 import { RUANG, SARI } from './dalam.js';
 import { jelajah } from './jelajah.js';
+import { CERNA } from '../lab/pelajaran.js';
 
 const MAKANAN = { nasi: ['Nasi', '#F6ECCF'], pisang: ['Pisang', '#F2CB55'], wortel: ['Wortel', '#EE7F2D'] };
 Object.assign(RUANG.mulut, { bunyi: 'kertas' }); RUANG.halus.kunci = SARI;
@@ -17,7 +18,9 @@ function buat({ W, N, masuk, tulis }) {
   // Butiran alur makanan
   const BUTIR = 110, al = new T.InstancedMesh(new T.SphereGeometry(0.03, 10, 8), new T.MeshBasicMaterial({ depthTest: false, transparent: true, opacity: 0.95 }), BUTIR), m4 = new T.Matrix4(), v = new T.Vector3(), w = new T.Color(), TAHAP = [[0, '#FFFFFF'], [B.batas.lambung, '#FFF3C4'], [B.batas.halus, '#FFE25A'], [B.batas.besar, '#F0A83C'], [1, '#8A4F22']].map(([s, c]) => [s, new T.Color(c)]); al.renderOrder = 2; al.frustumCulled = false; al.visible = false; for (let i = 0; i < BUTIR; i++) al.setColorAt(i, w.set('#fff')); S.add(al);
   const suapi = (id) => { if (terbang || N.sibuk) return; N.makanan = id; N.siapMasuk = true; N.pilih = null; W.K.pusat.set(0, 2.2, 0.3); W.K.r = 6.4; W.K.th = 0.35; W.K.ph = 1.45; const g = buatMakanan(id); g.scale.setScalar(1.25); S.add(g); terbang = { g, t: 0 }; bunyi.petik(); tulis(); };
+  const dekat = (q) => { let b = 0, d = 9; const a = new T.Vector3(...q); for (let i = 0; i <= 300; i++) { const e = B.pada(i / 300, v).distanceTo(a); if (e < d) { d = e; b = i / 300; } } return b; }, HENTI = { mulut: 0, kerongkongan: dekat(ORGAN.kerongkongan.letak), lambung: B.batas.lambung + 0.02, halus: B.batas.halus + 0.02, besar: B.batas.besar + 0.02, rektum: B.batas.rektum, rangkum: 1 };
   return Object.assign(B, {
+    jalan: (a, b, k, o) => B.pada(HENTI[a] + (HENTI[b] - HENTI[a]) * k, o),
     klik: (d) => { if (!d.suap) return false; suapi(d.suap); return true; }, sibuk: () => Boolean(terbang), batal: () => { if (terbang) S.remove(terbang.g); terbang = null; },
     langkah(dt, t) {
       let buka = 0; if (terbang) { terbang.t += dt / (diamSaja() ? 0.2 : 1.9); W.terus(); const k = Math.min(1, terbang.t), g = terbang.g; buka = halus(0.35, 0.6, k); g.position.set(1.5 * (1 - halus(0, 0.75, k)), 2.37 + 0.55 * Math.sin(k * 3) * (1 - k), 2 - 1.35 * halus(0.1, 0.95, k)); g.rotation.y = k * 2; g.scale.setScalar(1.25 - 0.75 * halus(0.7, 1, k)); if (k >= 1) { S.remove(g); terbang = null; bunyi.kertas(); masuk('mulut'); } }
@@ -29,13 +32,8 @@ function buat({ W, N, masuk, tulis }) {
 export const pasang = (p) => jelajah(p, {
   ORGAN, RUANG, buat, label: 'Tubuh tembus pandang dengan organ pencernaan', namaAlur: 'Alur makanan', awal: 'mulut', tungguAwal: true, warna: (N) => MAKANAN[N.makanan][1],
   alat: `<div class="deret3" role="group" aria-label="Suapi makanan">${Object.entries(MAKANAN).map(([id, [n]]) => `<button type="button" class="suap" data-suap="${id}">Suapi ${n.toLowerCase()}</button>`).join('')}</div>`,
-  tugas: (diRuang, kuis) => [
-    diRuang('mulut', 'Nara lapar! Suapi satu makanan, lalu ikut masuk dan kunyah sampai halus.', 'Gigi memotong dan menggiling, air liur membuat makanan lunak.'),
-    diRuang('kerongkongan', 'Kita di kerongkongan. Ketuk dindingnya supaya ototnya mendorong makanan turun.', 'Otot meremas bergantian. Itulah gerak peristaltik.'),
-    diRuang('lambung', 'Kita di lambung, di atas kolam asam! Ketuk gumpalan makanan sampai hancur.', 'Asam dan enzim mengubah makanan menjadi bubur.'),
-    diRuang('halus', 'Kita di usus halus. Ketuk butir sari makanan supaya diserap jonjot.', 'Sari makanan masuk ke darah, lalu dibawa ke seluruh tubuh.'),
-    diRuang('besar', 'Kita di usus besar. Ketuk tetes air supaya diserap dinding usus.', 'Air diserap, jadi sisanya makin padat.'),
-    diRuang('rektum', 'Hampir selesai! Dorong sisa makanannya sampai keluar.', 'Sisa makanan keluar lewat anus saat buang air besar.'),
-    kuis(['halus'], 'Kita sudah di luar. Organ mana yang menyerap sari makanan? Putar tubuhnya, lalu ketuk organnya.', 'Jonjotnya yang menyerap sari makanan tadi.'),
+  PELAJARAN: CERNA, tugas: (belajar, kuis) => [
+    belajar('mulut'), belajar('kerongkongan'), belajar('lambung'), belajar('halus'), belajar('besar'), belajar('rektum'), belajar('rangkum'),
+    kuis(['halus'], 'Sekarang tanpa bantuan. Organ mana yang menyerap sari makanan? Putar tubuhnya, lalu ketuk organnya.', 'Jonjotnya yang menyerap sari makanan tadi.'),
     kuis(['hati', 'empedu', 'pankreas'], 'Terakhir. Ketuk satu organ yang membantu pencernaan, tapi tidak dilewati makanan.', 'Tadi kita memang tidak lewat di sana, tapi cairannya ikut membantu.')],
 });
