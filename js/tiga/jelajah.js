@@ -9,6 +9,7 @@ import { U_TUBUH } from './tubuh.js';
 import { masuk } from './dalam.js';
 import { kapsul } from './reaksi.js';
 import { guru, ketKosong, terangkan } from './guru.js';
+import { SUAP } from '../lab/naskah.js';
 import { hentikan, lamaSuara, sedangBicara, siapkanSuara } from '../suara-guru.js';
 import { tanda } from './ruang.js';
 import { kancil } from '../gambar.js';
@@ -67,23 +68,23 @@ export function jelajah(p, X) {
     B.G.position.y = Math.sin(t * 1.5) * 0.012; B.langkah(dt, t);
     susun();
   }
-  const kaps = kapsul(), putar = new T.Quaternion(), ATAS = new T.Vector3(0, 1, 0), pin = document.createElement('div'); kaps.scale.setScalar(1.5); kaps.visible = false; S.add(kaps); pin.className = 'pin3 pin-kecil'; pin.innerHTML = `<span>${kancil('halo')}</span>`; W.titik(pin, (o) => o.copy(kaps.position).add(v.set(0, 0.16, 0)), () => Boolean(jalan)); tulis();
+  const kaps = kapsul(), putar = new T.Quaternion(), ATAS = new T.Vector3(0, 1, 0), pin = document.createElement('div'); kaps.scale.setScalar(0.72); kaps.visible = false; S.add(kaps); pin.className = 'pin3 pin-kapsul'; pin.innerHTML = `<span>${kancil('halo')}</span>`; W.titik(pin, (o) => o.copy(kaps.position).add(v.set(0, 0.04, 0)), () => Boolean(jalan)); tulis();
   // Pelajaran satu organ: kapsul berjalan dari organ sebelumnya, masuk, lalu Kancil menerangkan langkah demi langkah.
   const URUT = Object.keys(X.PELAJARAN), belajar = (id) => ({ teks: X.PELAJARAN[id].nama, nama: X.PELAJARAN[id].nama, guru: (kotak, selesai) => {
-    const P = X.PELAJARAN[id], dari = URUT[URUT.indexOf(id) - 1]; let batal = false, menunggu = null; Object.assign(N, { guru: true, kuis: false, pilih: null, tujuan: null, nama: false, alur: Boolean(X.alurAwal) });
+    const P = X.PELAJARAN[id], dari = URUT[URUT.indexOf(id) - 1]; let batal = false; Object.assign(N, { guru: true, kuis: false, pilih: null, tujuan: null, nama: false, alur: Boolean(X.alurAwal) });
     const K = { langkah: (s, aktif) => { if (s.luar || !R) return; tunjukkan(s.tunjuk || []); if (s.mode) { if (aktif) R.kaca(s.mode); } else R.kaca(null); R.mode(aktif && s.aksi && !s.mode ? 'utama' : null); W.minta(); }, jalan: () => { if (!N.sibuk) R?.bantu(); W.minta(); }, ulang: (s) => { if (s.mode) R.kaca(null); }, selesai: () => { R?.akhiri(); tunjukkan([]); G = null; selesai(); } };
     const ajar = (L) => { if (batal || !hidup) return; G = guru(kotak, P.nama, L, K); };
     const awal = P.langkah.filter((s) => s.luar), isi = P.langkah.filter((s) => !s.luar), keRuang = () => { if (!batal) keDalam(id, () => ajar(isi)); };
-    const berangkat = () => { N.jalur = [dari, id]; tulis(); N.nama = false; Object.assign(W.K, { r: tegak() ? 10 : 7.5, ph: 1.5 }); W.K.pusat.copy(B.jalan(dari, id, 0, v)).multiplyScalar(0.8); jalan = { dari, ke: id, t: 0, lama: Math.min(10, Math.max(4.2, lamaSuara(P.jalan) - 0.6)), batas: performance.now() + 12000, f: () => { N.jalur = null; if (RUANG[id]) keRuang(); else { semua(); tulis(); ajar(isi); } } }; };
-    if (awal.length) { if (N.ruang) keLuar(); else { semua(); tulis(); } G = guru(kotak, 'Mulai', awal, { ...K, selesai: () => { G = null; keRuang(); } }); if (awal[0].tunggu) { menunggu = (x) => { if (x === id) { G?.tutup(); G = null; keRuang(); } }; N.saatMasuk = menunggu; } }
+    const berangkat = () => { N.jalur = [dari, id]; tulis(); N.nama = false; Object.assign(W.K, { r: tegak() ? 10 : 7.5, ph: 1.5 }); W.K.pusat.copy(B.jalan(dari, id, 0, v)).multiplyScalar(0.8); jalan = { dari, ke: id, t: 0, lama: Math.min(10, Math.max(4.2, lamaSuara(P.jalan) - 0.6)), batas: performance.now() + 12000, f: () => { N.jalur = null; if (RUANG[id]) keRuang(); else { if (X.petaAkhir) N.nama = N.alur = true; semua(); tulis(); ajar(isi); } } }; };
+    if (awal.length) { if (N.ruang) keLuar(); else { semua(); tulis(); } G = guru(kotak, 'Mulai', awal, { ...K, selesai: () => { G = null; if (!B.makan) return keRuang(); N.saatMasuk = keRuang; kotak.innerHTML = ketKosong(P.nama, SUAP); terangkan(kotak, SUAP); if (N.sibuk) setTimeout(() => { if (!batal) B.makan(); }, 700); else B.makan(); } }); if (B.makan) siapkanSuara([SUAP]); }
     else { kotak.innerHTML = ketKosong(P.nama, P.jalan); terangkan(kotak, P.jalan); siapkanSuara([isi[0].teks]); if (dari && B.jalan) { if (N.ruang) tukar(() => { lepasRuang(); berangkat(); }); else berangkat(); } else keRuang(); }
-    return () => { batal = true; jalan = null; hentikan(); N.jalur = null; N.saatMasuk = null; G?.tutup(); G = null; tunjukkan([]); };
+    return () => { batal = true; jalan = null; B.batal?.(); hentikan(); N.jalur = null; N.saatMasuk = null; G?.tutup(); G = null; tunjukkan([]); };
   } });
   const kuis = ({ organ, teks, kata }) => ({ teks, oto: true, bisik: true, tunda: 350, siap: () => { N.guru = false; N.tujuan = null; N.kuis = true; N.pilih = null; N.nama = false; if (N.ruang) keLuar(); else { semua(); tulis(); } }, cek: () => (!N.pilih ? '' : organ.some(([o]) => o === N.pilih) ? { kata: `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. ${kata}` } : `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. Coba cari organ yang lain.`) });
   return {
     bersih: () => { hidup = false; lepasRuang(); W.bersih(); }, zum: W.dekat, dunia: W, pilih, keDalam, keadaan: N,
-    siap: () => { Object.assign(N, { guru: false, jalur: null, pilih: null, kuis: false, nama: false, alur: Boolean(X.alurAwal), beres: {}, tujuan: X.awal, siapMasuk: !X.tungguAwal }); if (X.bukaAwal) N.bolehMasuk = true; if (N.ruang) keLuar(); else { semua(); tulis(); } },
-    bebas: () => { Object.assign(N, { guru: false, jalur: null, kuis: false, nama: true, alur: true, pilih: null, tujuan: null, siapMasuk: true }); tulis(); }, akhir: 'Sekarang ketuk organ mana saja, lalu masuk dan jelajahi sesukamu.',
+    siap: () => { Object.assign(N, { guru: false, jalur: null, pilih: null, kuis: false, nama: false, alur: Boolean(X.alurAwal), beres: {}, tujuan: X.awal, siapMasuk: true }); if (X.bukaAwal) N.bolehMasuk = true; if (N.ruang) keLuar(); else { semua(); tulis(); } },
+    bebas: () => { Object.assign(N, { guru: false, jalur: null, kuis: false, nama: true, alur: true, pilih: null, tujuan: null, siapMasuk: true }); if (!N.ruang) semua(); tulis(); }, akhir: 'Sekarang ketuk organ mana saja, lalu masuk dan jelajahi sesukamu.', tamat: X.tamat,
     tugas: X.tugas(belajar, kuis),
   };
 }

@@ -4,8 +4,10 @@ import { KONFIG } from './konfig.js';
 import { semuaIsi, pasangIsi, lepasIsi, gabung, rapikan, saatBerubah } from './simpan.js';
 
 const KUNCI = 'jejak-kancil:akun', { url, kunci } = KONFIG.akun;
-/** true bila situs ini sudah memakai akun dan akses berbayar. */
+/** true bila situs ini memakai akun orang tua. */
 export const berakun = Boolean(url && kunci);
+/** true bila bab selain Bab 1 butuh akses berbayar. */
+export const berjualan = Boolean(berakun && KONFIG.jualan);
 const gudang = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
 let S = null, jadwal = null, segar = null, tarik = false;
 const baca = () => { try { return JSON.parse(gudang?.getItem(KUNCI)) || null; } catch { return null; } };
@@ -16,8 +18,8 @@ globalThis.addEventListener?.('storage', (e) => { if (berakun && e.key === KUNCI
 export const pengguna = () => (S ? { email: S.email, sampai: S.sampai || null, pengelola: Boolean(S.pengelola) } : null);
 export const aksesBerlaku = (kini = Date.now()) => Boolean(S && (S.pengelola || (S.sampai && Date.parse(S.sampai) > kini)));
 /** Bab pertama tiap mata pelajaran selalu gratis. */
-export const babTerbuka = (bab) => !berakun || bab.urut === 1 || aksesBerlaku();
-export const ujianTerbuka = () => !berakun || aksesBerlaku();
+export const babTerbuka = (bab) => !berjualan || bab.urut === 1 || aksesBerlaku();
+export const ujianTerbuka = () => !berjualan || aksesBerlaku();
 
 const PESAN = [
   [/invalid login credentials/i, 'Email atau kata sandinya belum cocok.'], [/email not confirmed/i, 'Emailnya belum dikonfirmasi. Buka tautan yang kami kirim ke emailmu.'], [/already (been )?registered/i, 'Email ini sudah punya akun. Coba masuk.'],

@@ -5,7 +5,7 @@ export const JENIS = { mekanik: 'Pencernaan mekanik', kimiawi: 'Pencernaan kimia
 
 export const CERNA = {
   mulut: { nama: 'Mulut', langkah: [
-    { luar: true, tunggu: 'mulut', teks: 'Halo, aku Kancil, gurumu hari ini! Kita naik kapsul mini dan ikut makanan masuk ke tubuh Nara. Pilih makanannya dulu.' },
+    { luar: true, lanjut: 'Makan nasi', teks: 'Halo, aku Kancil, gurumu hari ini! Nara mau makan nasi. Kita naik kapsul mini dan ikut nasinya masuk ke tubuh.' },
     { teks: 'Kita sampai di mulut. Di sinilah pencernaan dimulai. Ada gigi, lidah, dan air liur yang bekerja bersama.', tunjuk: [['gigi', 'Gigi geraham'], ['lidah', 'Lidah'], ['makanan', 'Makanan']] },
     { jenis: 'mekanik', teks: 'Pertama, gigi memotong dan menggiling. Bantu Nara mengunyah, lalu lihat makanannya jadi kecil-kecil.', aksi: 'Kunyah', perlu: 4, hasil: 'Bentuknya berubah jadi kecil, tapi zatnya masih sama. Itu namanya pencernaan mekanik.', tunjuk: [['makanan', 'Makanan']] },
     { jenis: 'kimiawi', teks: 'Sekarang air liur. Isinya ada enzim amilase. Lewat kaca pembesar, bantu enzimnya memotong rantai pati.', aksi: 'Potong pati', mode: 'amilase', perlu: 3, hasil: 'Pati berubah jadi gula sederhana. Zatnya berubah, jadi ini pencernaan kimiawi.', tunjuk: [['zat', 'Pati'], ['enzim', 'Enzim amilase'], ['hasil', 'Gula']] },
@@ -38,7 +38,8 @@ export const CERNA = {
     { teks: 'Rektum menyimpan sisa makanan sebentar. Kalau sudah penuh, tubuh memberi tanda bahwa kita perlu ke toilet.', tunjuk: [['sisa', 'Tinja'], ['anus', 'Anus']] },
     { teks: 'Otot rektum mendorong, dan cincin otot di anus mengendur. Bantu dorong sampai keluar.', aksi: 'Dorong', perlu: 4, hasil: 'Selesai! Dari mulut sampai anus, perjalanannya sekitar satu sampai tiga hari. Jangan lupa cuci tangan.', lanjut: 'Keluar dari tubuh' }] },
   rangkum: { nama: 'Rangkuman', jalan: 'Kapsul kita keluar lewat anus. Perjalanannya selesai!', langkah: [
-    { teks: 'Kita sudah di luar! Coba urutkan perjalanan tadi dari awal.', urut: ['Mulut', 'Kerongkongan', 'Lambung', 'Usus halus', 'Usus besar', 'Anus'], hasil: 'Urutannya tepat dari mulut sampai anus.' },
+    { teks: 'Kita sudah di luar! Lihat, ini jalur yang tadi dilewati makanan, dari mulut sampai anus. Semua organnya sekarang ada namanya.' },
+    { teks: 'Coba urutkan perjalanan tadi dari awal.', urut: ['Mulut', 'Kerongkongan', 'Lambung', 'Usus halus', 'Usus besar', 'Anus'], hasil: 'Urutannya tepat dari mulut sampai anus.' },
     { teks: 'Jadi, ada dua cara tubuh mencerna. Mekanik mengubah ukuran, yaitu dikunyah dan diaduk. Kimiawi mengubah zat dengan enzim di mulut, lambung, dan usus halus.' },
     { teks: 'Di mana pencernaan mekanik dan kimiawi terjadi bersama-sama?', opsi: ['Mulut dan lambung', 'Kerongkongan dan rektum', 'Usus besar dan anus'], benar: 0, jelas: 'Di mulut ada gigi dan amilase. Di lambung ada adukan otot dan pepsin.' }] },
 };

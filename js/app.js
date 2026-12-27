@@ -1,14 +1,13 @@
 // Titik masuk: membaca nama rute di alamat (#kelas-3), menampilkan halamannya, dan merawat kepala serta kaki situs.
 import { KONFIG, tautanTanya } from './konfig.js';
-import { $, $$, aman } from './alat.js';
+import { $, aman, rp } from './alat.js';
 import { ikon, jejak, kancil } from './gambar.js';
-import { profil, saatBerubah } from './simpan.js';
 import { diam } from './suara.js';
 import { hidupkan } from './hidup.js';
 import { sapu } from './gerak.js';
 import { semuaSesi, isiSesi } from './sesi.js';
 import { beranda } from './tampil/beranda.js';
-import { berakun, pengguna, aksesBerlaku, babTerbuka, ujianTerbuka, perbarui, terimaTautan } from './akun.js';
+import { berakun, berjualan, pengguna, aksesBerlaku, babTerbuka, ujianTerbuka, perbarui, terimaTautan } from './akun.js';
 import { cariBab } from './kurikulum.js';
 import { akses, bayar, akun, pengelola, terkunci, aturTautan } from './tampil/akun.js';
 import { dialog, pesan } from './ui.js';
@@ -25,7 +24,7 @@ import { album } from './tampil/album.js';
 import { galeriLab, halamanLab } from './tampil/lab.js';
 import { lembar } from './tampil/lembar.js';
 import { pendamping, bantuan, privasi, syarat } from './tampil/info.js';
-import { bukaProfil } from './tampil/profil.js';
+import { bakso } from './adegan-promo.js';
 
 /** Bab 1 tiap mata pelajaran terbuka untuk semua. Sisanya butuh akses bila situs ini memakai akun. */
 const jaga = (f) => (id, ...x) => { const b = cariBab(id); return b && !babTerbuka(b) ? terkunci(b.judul, `#bab-${id}`) : f(id, ...x); };
@@ -41,33 +40,32 @@ const RUTE = [
 ];
 const hilang = () => ({ judul: 'Halaman tidak ditemukan', html: `<section class="pita buih"><div class="hasil">${kancil('pikir')}<h1>Jejaknya hilang di sini</h1><p>Halaman yang kamu cari tidak ada. Mungkin alamatnya salah ketik.</p><p class="baris"><a class="tb" href="#kelas">Pilih kelas</a><a class="tb kedua" href="#beranda">Ke beranda</a></p></div></section>` });
 
-const utama = $('main'), NAV = [['kelas', 'Belajar', /^(kelas|mapel|bab|ringkasan|lembar|tka|lab|paspor|album|tujuan|siap)/, 'buku'], ['rapor', 'Rapor', /^rapor/, 'rapor'], ['pendamping', 'Orang tua', /^pendamping/, 'orang'], ...(berakun ? [['akses', 'Akses', /^(akses|bayar|akun|pengelola)/, 'gembok']] : [])];
-$('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a><nav id="nav" aria-label="Menu utama">${NAV.map(([u, t, , g]) => `<a href="#${u}">${ikon(g, 24)}<span>${t}</span></a>`).join('')}</nav><button class="siapa" type="button"></button>`;
-$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berakun ? '' : 'Kemajuan belajar disimpan di perangkat ini saja.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.tanya ? ` <a href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`)}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#pendamping">Orang tua dan guru</a>${berakun ? '' : '<a href="#akses">Harga</a>'}<claude-comment></claude-comment><claude-share></claude-share></nav>`;
+const utama = $('main');
+// Kepala situs hanya nama dan tombol Masuk. Di halaman lab namanya ikut hilang supaya anak fokus.
+$('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a>${berakun ? '<a class="masuk" href="#akun"></a>' : ''}`;
+$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berjualan ? '' : 'Kemajuan belajar tersimpan di perangkat ini.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.tanya ? ` <a href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`)}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#kelas">Belajar</a><a href="#rapor">Rapor</a><a href="#pendamping">Orang tua dan guru</a><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#akses">Harga</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
 
 // Tombol tanya melayang hanya di halaman untuk orang tua, tidak di halaman belajar anak.
 const TANYA_DI = /^(|beranda|akses|bayar.*|pendamping|bantuan)$/, tanya = document.createElement('a');
 if (KONFIG.tanya) { Object.assign(tanya, { className: 'tanya-wa', target: '_blank', rel: 'noopener', href: tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`), innerHTML: `${ikon('obrol', 26)}<span>Tanya via WA</span>` }); $('.kaki').append(tanya); }
-const nav = $('#nav');
-/** Yang sudah masuk melihat Akun, yang belum melihat tawaran Akses Keluarga. */
-const tulisAkses = () => { if (!berakun) return; const a = nav.lastElementChild, u = pengguna(); a.href = u ? '#akun' : '#akses'; a.lastElementChild.textContent = u ? 'Akun' : 'Akses'; a.classList.toggle('tawaran', !u); };
+// Pita kecil yang selalu ada di bawah, kecuali saat anak sedang belajar, di halaman pembayaran, dan untuk yang sudah berlangganan.
+const PITA_TIDAK = /^(lab-|misi|latihan|pr-|ujian|sumatif|tka-|ringkasan|lembar|akses|bayar|akun|pengelola|rapor-)/, pita = document.createElement('a');
+Object.assign(pita, { className: 'pita-bakso', href: '#akses', innerHTML: `${bakso}<span><b>Seharga semangkuk bakso</b><small>${rp(KONFIG.paket[0].harga)} sebulan${berjualan ? ' untuk semua anak' : ', kini masih gratis'}</small></span><i>Lihat</i>` }); $('.kaki').append(pita);
+const tulisMasuk = () => { const a = $('.masuk'); if (a) a.textContent = pengguna() ? 'Akun' : 'Masuk'; };
 document.addEventListener('click', (e) => { if (e.target.closest('[data-lompat]')) { e.preventDefault(); utama.focus(); } });
-const gambarSiapa = () => { const p = profil(); $('.siapa').innerHTML = `<span class="muka">${kancil('halo')}</span><span>${p.nama ? aman(p.nama) : 'Isi nama'}</span>`; $('.siapa').setAttribute('aria-label', p.nama ? `Profil: ${p.nama}. Ganti atau tambah profil` : 'Isi nama dan kelas'); };
-$('.siapa').addEventListener('click', async () => { if (await bukaProfil()) tampil(); });
-saatBerubah(gambarSiapa); gambarSiapa();
 
 let bersihkan = null, pertama = true;
 const namaRute = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 export function tampil() {
   const nama = namaRute().replace(/[?&].*$/, ''); // Midtrans menempelkan keterangan di belakang alamat saat kembali
   if (/^comment-/.test(nama)) return;
-  if (typeof bersihkan === 'function') bersihkan(); bersihkan = null; diam(); tulisAkses();
+  if (typeof bersihkan === 'function') bersihkan(); bersihkan = null; diam(); tulisMasuk();
   let v = null; for (const [pola, buat] of RUTE) { const c = nama.match(pola); if (c) { v = buat(...c.slice(1)); break; } }
   if (v?.pindah !== undefined) { location.replace('#' + v.pindah); return; }
   v ||= hilang();
   document.title = v.judul === KONFIG.nama ? KONFIG.nama : `${v.judul} · ${KONFIG.nama}`;
   document.body.classList.toggle('fokus', Boolean(v.fokus)); if (v.mapel) utama.dataset.mapel = v.mapel; else delete utama.dataset.mapel;
-  $$('a', nav).forEach((a, i) => { if (NAV[i][2].test(nama)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.body.classList.toggle('di-lab', /^lab-/.test(nama)); const promo = !v.fokus && !PITA_TIDAK.test(nama) && !(berjualan && aksesBerlaku()); pita.hidden = !promo; document.body.classList.toggle('berpita', promo);
   tanya.hidden = !TANYA_DI.test(nama);
   utama.innerHTML = v.html; window.scrollTo(0, 0);
   const lepasHalaman = v.pasang?.(utama), tidurkan = hidupkan(utama); bersihkan = () => { lepasHalaman?.(); tidurkan(); };

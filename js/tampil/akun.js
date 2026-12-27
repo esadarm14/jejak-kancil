@@ -6,7 +6,7 @@ import { $, $$, aman, rp } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
 import { ombak, dialog, pesan } from '../ui.js';
 import { BAB, JUMLAH_MISI } from '../kurikulum.js';
-import { berakun, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, bayarMidtrans, pesananku, semuaPesanan, prosesPesanan } from '../akun.js';
+import { berakun, berjualan, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, bayarMidtrans, pesananku, semuaPesanan, prosesPesanan } from '../akun.js';
 
 const ulang = () => document.dispatchEvent(new Event('jk:ulang'));
 const tanggal = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -30,7 +30,7 @@ function penawaran() {
   return { judul: 'Penawaran', html };
 }
 export function akses() {
-  if (!berakun) return penawaran();
+  if (!berjualan) return penawaran();
   const u = pengguna(), dasar = KONFIG.paket[0].harga;
   const kartu = KONFIG.paket.map((p) => { const b = Math.round(p.harga / p.bulan), h = Math.round((1 - b / dasar) * 100); return `<label class="paket"><input type="radio" name="paket" value="${p.id}" ${p.id === '6b' ? 'checked' : ''}><b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${p.bulan > 1 ? `Sekitar ${rp(b)} per bulan, hemat ${h}%` : 'Untuk mencoba sebulan'}</span></label>`; }).join('');
   const html = `<section class="panji"><div><h1>Akses Keluarga</h1><p>Satu akun untuk semua anak di rumah, TK sampai kelas 9.</p></div>${kancil('sorak').replace('<svg ', '<svg style="width:128px;margin:-8px 0 -46px" ')}</section>
@@ -40,7 +40,7 @@ export function akses() {
 }
 
 export function bayar(id) {
-  const p = berakun && paketnya(id); if (!p) return null; if (!pengguna()) { tujuan = `#bayar-${id}`; return { pindah: 'akun' }; }
+  const p = berjualan && paketnya(id); if (!p) return null; if (!pengguna()) { tujuan = `#bayar-${id}`; return { pindah: 'akun' }; }
   const html = `<section class="panji"><div><h1>Bayar ${rp(p.harga)}</h1><p>Akses Keluarga ${p.nama}.</p></div></section><section class="pita putih">${ombak('#fff')}<div class="bayar"><fieldset><legend class="judul-legenda">Bayar lewat apa?</legend><div class="cara-bayar">${KONFIG.bayar.map((b, i) => `<label><input type="radio" name="metode" value="${b.id}" ${i ? '' : 'checked'}><b>${b.nama}</b></label>`).join('')}</div></fieldset><div data-rinci aria-live="polite"></div></div></section>`;
   return { judul: `Bayar ${p.nama}`, html, pasang(el) {
     const wadah = $('[data-rinci]', el); let giliran = 0;
@@ -66,9 +66,9 @@ export function akun() {
   if (!berakun) return null; const u = pengguna(); return u ? (mintaSandi ? sandiBaru() : ruang(u)) : pintu();
 }
 function pintu() {
-  const baru = tab === 'daftar', k = kabar; kabar = null;
+  const baru = tab === 'daftar', k = kabar, tutup = baru && !KONFIG.daftarBuka; kabar = null;
   const html = `<section class="panji"><div><h1>${baru ? 'Buat akun orang tua' : 'Masuk'}</h1><p>${tujuan ? 'Satu langkah lagi sebelum membayar.' : 'Kemajuan anak ikut tersimpan di akun.'}</p></div></section><section class="pita putih">${ombak('#fff')}<div class="kotak-akun"><div class="tab-akun"><button type="button" data-tab="masuk" aria-pressed="${!baru}">Masuk</button><button type="button" data-tab="daftar" aria-pressed="${baru}">Buat akun</button></div>
-<form data-akun>${papan(k || '')}<div class="isian"><label for="em">Email orang tua</label><input id="em" name="email" type="email" required autocomplete="email" inputmode="email"></div>${isianSandi('sd', 'Kata sandi', baru)}${baru ? '<label class="setuju"><input type="checkbox" required><span>Saya orang tua atau wali, dan setuju dengan <a href="#syarat">Syarat</a> dan <a href="#privasi">Privasi</a>.</span></label>' : ''}<p class="baris" style="margin-top:20px"><button class="tb" type="submit">${baru ? 'Buat akun' : 'Masuk'}</button>${baru ? '' : '<button type="button" class="tb kedua" data-lupa>Lupa kata sandi</button>'}</p></form></div></section>`;
+${tutup ? `<h2>Pendaftaran segera dibuka</h2><p style="margin:12px 0 20px">Semua kelas dan lab sudah bisa dipakai tanpa akun. Kemajuan anak tersimpan di perangkat ini.</p><p class="baris"><a class="tb" href="#kelas">Mulai belajar</a>${KONFIG.tanya ? `<a class="tb kedua" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, kabari saya kalau pendaftaran akun ${KONFIG.nama} sudah dibuka.`)}">Kabari saya lewat WhatsApp</a>` : ''}</p>` : ''}<form data-akun ${tutup ? 'hidden' : ''}>${papan(k || '')}<div class="isian"><label for="em">Email orang tua</label><input id="em" name="email" type="email" required autocomplete="email" inputmode="email"></div>${isianSandi('sd', 'Kata sandi', baru)}${baru ? '<label class="setuju"><input type="checkbox" required><span>Saya orang tua atau wali, dan setuju dengan <a href="#syarat">Syarat</a> dan <a href="#privasi">Privasi</a>.</span></label>' : ''}<p class="baris" style="margin-top:20px"><button class="tb" type="submit">${baru ? 'Buat akun' : 'Masuk'}</button>${baru ? '' : '<button type="button" class="tb kedua" data-lupa>Lupa kata sandi</button>'}</p></form></div></section>`;
   return { judul: baru ? 'Buat akun' : 'Masuk', html, pasang(el) {
     const f = $('[data-akun]', el), g = $('[data-galat]', el), t = $('[type=submit]', f);
     $$('[data-tab]', el).forEach((x) => x.addEventListener('click', () => { tab = x.dataset.tab; ulang(); }));
@@ -80,7 +80,7 @@ const sandiBaru = () => ({ judul: 'Kata sandi baru', html: `<section class="panj
 const barisPesanan = (o) => `<b>${aman(o.kode)}</b><span>${paketnya(o.paket)?.nama || aman(o.paket)}, ${rp(o.harga)}, ${bayarnya(o.metode)?.nama || aman(o.metode)}</span><span class="status-pesanan ${aman(o.status)}">${STATUS[o.status] || aman(o.status)}</span><small>${tanggal(o.dibuat)}</small>`;
 function ruang(u) {
   const aktif = aksesBerlaku();
-  const html = `<section class="panji"><div><h1>Akunmu</h1><p>${aman(u.email)}</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="dua-kolom"><div><h2>${u.sampai && aktif ? `Akses aktif sampai ${tanggal(u.sampai)}` : u.pengelola ? 'Akses pengelola' : u.sampai ? 'Aksesmu sudah habis' : 'Belum berlangganan'}</h2><p style="margin:12px 0 20px">${aktif ? 'Semua kelas dan bab terbuka.' : 'Bab 1 tiap mata pelajaran dan semua lab tetap bisa dipakai.'}</p><p class="baris"><a class="tb" href="#akses">${aktif ? 'Tambah masa akses' : 'Lihat pilihan akses'}</a><button type="button" class="tb kedua" data-cek>Periksa status</button>${u.pengelola ? '<a class="tb kedua" href="#pengelola">Kelola pesanan</a>' : ''}</p></div><div><h2>Pesanan</h2><div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></div></div>
+  const html = `<section class="panji"><div><h1>Akunmu</h1><p>${aman(u.email)}</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="dua-kolom"><div><h2>${!berjualan ? 'Semua kelas terbuka' : u.sampai && aktif ? `Akses aktif sampai ${tanggal(u.sampai)}` : u.pengelola ? 'Akses pengelola' : u.sampai ? 'Aksesmu sudah habis' : 'Belum berlangganan'}</h2><p style="margin:12px 0 20px">${!berjualan ? 'Pembayaran belum dibuka, jadi semuanya masih gratis.' : aktif ? 'Semua kelas dan bab terbuka.' : 'Bab 1 tiap mata pelajaran dan semua lab tetap bisa dipakai.'}</p><p class="baris"><a class="tb" href="#rapor">Rapor anak</a><a class="tb kedua" href="#pendamping">Ganti atau tambah anak</a></p><p class="baris" style="margin-top:14px" ${berjualan ? '' : 'hidden'}><a class="tb kedua" href="#akses">${aktif ? 'Tambah masa akses' : 'Lihat pilihan akses'}</a><button type="button" class="tb kedua" data-cek>Periksa status</button>${u.pengelola ? '<a class="tb kedua" href="#pengelola">Kelola pesanan</a>' : ''}</p></div><div ${berjualan ? '' : 'hidden'}><h2>Pesanan</h2><div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></div></div>
 <h2 style="margin-top:48px">Keluar atau hapus akun</h2><p style="margin:10px 0 16px">Kemajuan anak disimpan ke akun dulu, lalu dihapus dari perangkat ini.</p><p class="baris"><button type="button" class="tb kedua" data-keluar>Keluar</button><button type="button" class="tb kedua" data-hapus>Hapus akun</button></p></section>`;
   return { judul: 'Akun', html, pasang(el) {
     const g = $('[data-galat]', el), w = $('[data-pesanan]', el);
@@ -97,7 +97,7 @@ function ruang(u) {
   } };
 }
 export function pengelola() {
-  if (!berakun || !pengguna()?.pengelola) return null;
+  if (!berjualan || !pengguna()?.pengelola) return null;
   return { judul: 'Kelola pesanan', html: `<section class="panji"><div><h1>Kelola pesanan</h1><p>Yang lewat Midtrans aktif sendiri. Untuk transfer, cocokkan dulu uang yang masuk, baru tekan Aktifkan.</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></section>`, pasang(el) {
     const w = $('[data-pesanan]', el), g = $('[data-galat]', el);
     const muat = async () => {

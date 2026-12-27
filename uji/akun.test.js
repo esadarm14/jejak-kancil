@@ -6,7 +6,7 @@ import { KONFIG } from '../js/konfig.js';
 import { BAB, KELAS, mapelKelas, babSumatif, babTka } from '../js/kurikulum.js';
 import { buatUjian } from '../js/soal/mesin.js';
 import { gabung, rapikan } from '../js/simpan.js';
-import { berakun, babTerbuka, ujianTerbuka } from '../js/akun.js';
+import { berjualan, babTerbuka, ujianTerbuka } from '../js/akun.js';
 
 const isi = (profil, lain = {}) => rapikan({ v: 1, profil, ...lain });
 const p = (id, data = {}, nama = id) => ({ id, nama, kelas: 3, data });
@@ -29,7 +29,7 @@ test('latihan STS, SAS, dan TKA selalu penuh', () => {
   for (const [nama, bab, jumlah] of ada) for (const benih of [1, 99, 5001]) assert.equal(buatUjian(bab.flatMap((b) => b.isi), jumlah, benih).length, jumlah, `${nama} benih ${benih}`);
   for (const k of KELAS.slice(1)) for (const m of mapelKelas(k.no)) { const b = babSumatif(k.no, m, 'sas', 1), c = babSumatif(k.no, m, 'sas', 2); if (b.length) assert.equal(new Set([...b, ...c]).size, BAB.filter((x) => x.kelas === k.no && x.mapel === m).length); }
 });
-test('tanpa server akun semua bab terbuka', () => { if (berakun) return; assert.ok(BAB.every(babTerbuka)); assert.ok(ujianTerbuka()); });
+test('selama pembayaran belum dibuka semua bab terbuka', () => { assert.equal(berjualan, false); assert.ok(BAB.every(babTerbuka)); assert.ok(ujianTerbuka()); });
 test('harga di situs sama dengan harga di server, dan tidak ada kunci rahasia', () => {
   const sql = readFileSync(new URL('../server/skema.sql', import.meta.url), 'utf8');
   for (const x of KONFIG.paket) assert.ok(sql.includes(`when '${x.id}' then ${x.harga}`), x.id); for (const x of KONFIG.bayar) assert.ok(sql.includes(`'${x.id}'`), x.id);

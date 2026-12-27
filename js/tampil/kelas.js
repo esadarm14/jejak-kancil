@@ -8,7 +8,7 @@ import { ombak, pasangJalur, remah } from '../ui.js';
 import { LAB } from '../lab/semua.js';
 import { profil, data } from '../simpan.js';
 import { kemajuanBab, lanjutan } from '../maju.js';
-import { berakun, babTerbuka } from '../akun.js';
+import { berjualan, babTerbuka } from '../akun.js';
 import { jalurKelas } from './beranda.js';
 import { ajakanHarian, panelHarian, pasangHarian } from './album.js';
 import { STIKER } from '../stiker.js';
@@ -16,7 +16,7 @@ import { STIKER } from '../stiker.js';
 export function petaKelas() {
   return { judul: 'Pilih kelas', html: `<section class="pita laut peta"><div class="kepala"><h1>Kamu kelas berapa?</h1><p>Ketuk pulaunya. Boleh juga mampir ke kelas lain untuk mengulang.</p><p style="margin-top:14px">${ajakanHarian()}</p></div>${jalurKelas(profil().kelas)}</section><section class="pita putih">${ombak('#fff')}${panelHarian()}<h2 style="margin-top:48px">Selain bab</h2><ul class="pintas">${[['#tujuan', 'bendera', 'Tujuan mendesak', 'Siap SAS, paham porogapit, dan lainnya'], ['#lab', 'main', 'Lab dan permainan', `${LAB.length} simulasi untuk dimainkan`], ['#album', 'bintang', 'Album stiker', `${STIKER.length} stiker untuk dikumpulkan`], ['#tka', 'jam', 'Latihan TKA', 'Kelas 6 dan kelas 9'], ['#paspor', 'peta', 'Paspor', 'Cap dari bab yang sudah tamat']].map(([u, g, t, k]) => `<li><a href="${u}">${ikon(g, 28)}<span><b>${t}</b><span>${k}</span></span></a></li>`).join('')}</ul></section>`, pasang: (el) => { pasangHarian(el); return pasangJalur($('.jalur', el)); } };
 }
-const kartuBab = (b) => { const k = kemajuanBab(b); return `<a class="kartu-bab" href="#bab-${b.id}"><h3>${b.judul}</h3>${!berakun ? '' : b.urut === 1 ? '<span class="cap-gratis">Gratis</span>' : babTerbuka(b) ? '' : `<span class="cap-kunci">${ikon('gembok', 16)}Akses Keluarga</span>`}<p>${b.ket}</p><div class="kaki-kartu">${k.selesai ? `<div class="bilah" role="img" aria-label="${k.persen} persen selesai"><i style="width:${k.persen}%"></i></div>` : ''}<span>${k.selesai ? `${k.selesai} dari ${k.total} misi` : `${k.total} misi`}</span></div></a>`; };
+const kartuBab = (b) => { const k = kemajuanBab(b); return `<a class="kartu-bab" href="#bab-${b.id}"><h3>${b.judul}</h3>${!berjualan ? '' : b.urut === 1 ? '<span class="cap-gratis">Gratis</span>' : babTerbuka(b) ? '' : `<span class="cap-kunci">${ikon('gembok', 16)}Akses Keluarga</span>`}<p>${b.ket}</p><div class="kaki-kartu">${k.selesai ? `<div class="bilah" role="img" aria-label="${k.persen} persen selesai"><i style="width:${k.persen}%"></i></div>` : ''}<span>${k.selesai ? `${k.selesai} dari ${k.total} misi` : `${k.total} misi`}</span></div></a>`; };
 function isiMapel(kelas, m) {
   const b = babKelas(kelas, m), nama = namaMapel(m, kelas), U = data().ujian;
   const nilai = (id, lain) => (U[id]?.length ? `Nilai terbaik ${Math.max(...U[id].map((x) => x.nilai))}` : lain);

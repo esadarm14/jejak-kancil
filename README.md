@@ -73,7 +73,7 @@ npm run satukan
 
 ## Menyalakan login dan Akses Keluarga
 
-Selama `akun` di `js/konfig.js` kosong, semua bab terbuka dan halaman login serta pembayaran tidak muncul. Untuk menyalakannya:
+Tombol Masuk memakai `akun` di `js/konfig.js`. Selama `jualan` belum `true`, semua bab terbuka dan halaman pembayaran tidak muncul. Selama `daftarBuka` belum `true`, hanya akun yang sudah ada yang bisa masuk, karena email konfirmasi butuh SMTP sendiri di Supabase. Untuk menyalakan semuanya:
 
 1. Buat proyek di Supabase, lalu jalankan `server/skema.sql` di SQL Editor.
 2. Di Authentication, isi Site URL dan Redirect URL dengan alamat situs ini, dan pakai kata sandi minimal 8 huruf. Pasang SMTP sendiri, karena email bawaan Supabase sangat dibatasi.
@@ -87,7 +87,7 @@ Jangan membuka penjualan saat Midtrans masih mode sandbox: pembayaran percobaan 
 
 ## Yang perlu diketahui
 
-- Kemajuan disimpan di peramban pada perangkat yang dipakai. Akun, sinkronisasi, dan Akses Keluarga baru hidup setelah server akunnya diisi (lihat di bawah). Cadangan bisa disimpan dan dipulihkan dari halaman Orang tua dan guru.
+- Kemajuan disimpan di peramban pada perangkat yang dipakai. Setelah masuk, kemajuannya ikut tersimpan di akun. Cadangan bisa disimpan dan dipulihkan dari halaman Orang tua dan guru.
 - Urutan babnya disusun dari topik yang umum diajarkan per kelas, tidak mengikuti satu buku resmi. Minta guru memeriksanya sebelum dipakai sebagai bahan ajar utama.
 - Matematika paling lengkap (46 bab). IPAS 23 bab, Bahasa Indonesia 26, Bahasa Inggris 17, Pendidikan Pancasila 16.
 - Suara pembaca memakai suara bawaan perangkat, jadi mutunya berbeda-beda.

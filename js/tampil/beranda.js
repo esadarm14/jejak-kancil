@@ -13,16 +13,15 @@ import { bunyi } from '../suara.js';
 import { profil } from '../simpan.js';
 import { lanjutan, kemajuanBab } from '../maju.js';
 import { LAB, LAB3, kartuBesar } from '../lab/semua.js';
-import { berakun, aksesBerlaku } from '../akun.js';
+import { berakun, berjualan, aksesBerlaku } from '../akun.js';
 import { cariTujuan } from '../tujuan.js';
 import { pilihKelas } from './tujuan.js';
 import { pasangBahan } from '../lab/bahan.js';
 import { isiLembar } from './lembar.js';
-import { bakso } from '../adegan-promo.js';
 import { STIKER, gambarStiker } from '../stiker.js';
 
 const TANYA = [
-  ['Apakah harus membuat akun?', berakun ? 'Untuk mencoba, tidak. Bab 1 di setiap mata pelajaran dan semua lab bisa langsung dipakai. Akun orang tua diperlukan untuk membuka bab lain dan menyimpan kemajuan.' : 'Tidak. Langsung pilih kelas dan mulai. Nama anak boleh diisi supaya beberapa anak bisa memakai perangkat yang sama tanpa tercampur.'],
+  ['Apakah harus membuat akun?', berjualan ? 'Untuk mencoba, tidak. Bab 1 di setiap mata pelajaran dan semua lab bisa langsung dipakai. Akun orang tua diperlukan untuk membuka bab lain dan menyimpan kemajuan.' : 'Tidak. Langsung pilih kelas dan mulai. Nama anak boleh diisi supaya beberapa anak bisa memakai perangkat yang sama tanpa tercampur.'],
   ['Kalau pindah perangkat, apakah kemajuannya ikut?', berakun ? 'Ikut, kalau masuk dengan akun orang tua yang sama di kedua perangkat. Tanpa akun, kemajuannya tetap di perangkat pertama.' : 'Tidak otomatis, karena kemajuan hanya disimpan di perangkat ini. Di halaman Orang tua dan guru ada tombol untuk menyimpan cadangan, lalu memulihkannya di perangkat lain.'],
   ['Apakah soalnya akan habis?', 'Soal matematika dibuat dengan angka baru setiap kali misi dibuka. Soal kosakata, kalimat, dan pengetahuan diambil dari kumpulan yang diacak, jadi sesekali bisa bertemu lagi.'],
   ['Apakah isinya mengikuti buku sekolah tertentu?', 'Tidak mengikuti satu buku tertentu. Babnya disusun per kelas dari topik yang umum diajarkan, jadi urutannya bisa berbeda dengan yang dipakai di sekolah.'],
@@ -69,18 +68,17 @@ const kataOrangTua = () => `<section class="pita"><div class="kepala"><h2>Pernah
 ${KONFIG.ulasan.length ? `<h3 class="judul-ulasan">Kata orang tua</h3><div class="keluhan ulasan">${KONFIG.ulasan.map((x) => `<article><p class="ucap">“${aman(x.kata)}”</p><p><b>${aman(x.nama)}</b><br>${aman(x.ket)}</p></article>`).join('')}</div>` : ''}${KONFIG.tanya ? `<p class="susul"><a class="tb garis" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau cerita pengalaman anak saya memakai ${KONFIG.nama}.`)}">Sudah mencoba? Kirim ceritamu</a></p>` : ''}</section>`;
 
 export function beranda() {
-  const l = lanjutan(), p = profil(), kelas = p.kelas ?? l?.bab.kelas ?? null, jual = berakun && !aksesBerlaku();
+  const l = lanjutan(), p = profil(), kelas = p.kelas ?? l?.bab.kelas ?? null, jual = berjualan && !aksesBerlaku();
   const utama = l ? `<a class="tb besar" href="#misi-${l.bab.id}-${l.misi.no}">Lanjut: ${aman(l.bab.judul)}</a><a class="tb garis" href="#bab-${l.bab.id}">Lihat petanya</a>` : `<button type="button" class="tb besar" data-ke="coba">Coba satu soal, gratis</button><a class="tb garis" href="${p.kelas != null ? `#kelas-${p.kelas}` : '#kelas'}">${p.kelas != null ? `Buka ${KELAS[p.kelas].nama}` : 'Pilih kelas'}</a>`;
   const html = `
 <section class="pembuka">${htmlDongeng()}<div class="kata"><h1>PR anak salah terus? Kita cari <mark>letak salahnya.</mark></h1><p>Latihan soal TK sampai kelas 9 yang menunjukkan langkah mana yang keliru, bukan cuma nilai merah.</p><div class="baris">${utama}</div></div>${bisaBergerak() ? '<button type="button" class="tb-jeda" data-jeda></button>' : ''}</section>
 <div class="selam">${ombak('#0B7484')}${gelembung(14)}
 <section class="pita coba" id="coba"><div class="kepala"><h2>Jawab satu soal. Coba salahkan juga!</h2><p>Pilih jawaban yang keliru, lalu lihat Kancil menunjukkan di langkah mana jalannya berbelok.</p>${kancil('pikir')}</div><div class="papan-demo" data-demo></div></section>
-<section class="pita"><a class="promo-bakso" href="#akses">${bakso}<div><h2>Sebulan belajar, seharga semangkuk bakso</h2><p>${rp(KONFIG.paket[0].harga)} untuk semua anak di rumah.${berakun ? '' : ' Sekarang malah masih gratis.'}</p><span class="tb">Lihat penawarannya</span></div></a></section>
 <section class="pita"><div class="kepala"><h2>Lab yang bisa dimasuki</h2><p>Masuk ke dalam lambung, meluncur bersama sel darah, atau berdiri di Bulan saat gerhana. Semuanya 3D dan bersuara.</p></div><div class="deret-besar">${LAB3.map(kartuBesar).join('')}</div><div class="deret-lab">${['warung', 'batu', 'rantai', 'listrik'].map((id) => LAB.find((x) => x.id === id)).filter(Boolean).map((x) => `<a data-mapel="${x.mapel}" href="#lab-${x.id}"><div class="tajuk">${x.gambar}</div><b>${x.judul}</b></a>`).join('')}</div><p class="susul"><a class="tb garis" href="#lab">Lihat ${LAB.length} lab</a></p></section>
 <section class="pita"><div class="kepala"><h2>Fitur andalan</h2><p>Enam hal yang bisa langsung dicoba hari ini.</p></div>${andalan()}</section>
 <section class="pita"><div class="kepala"><h2>Nilai merah tidak menjelaskan apa-apa</h2><p>Jawaban salahnya sama. Yang didapat anak berbeda.</p></div>${banding()}</section>
 <section class="pita"><div class="kepala"><h2>Minggu ini butuh yang mana?</h2><p>Langkahnya sudah kami urutkan dari dasarnya. Anak tinggal mengikuti.</p></div><div class="papan-janji"><div class="siap">${kancil('baca')}<h3>Siap SAS</h3><p>Latihan akhir semester tiap mata pelajaran. Terlihat mana yang sudah siap dan mana yang belum.</p><p><b>Anakmu kelas berapa?</b></p>${pilihKelas()}</div>${kartuJanji()}</div><p class="susul"><a class="tb garis" href="#tujuan">Lihat tujuan lain</a></p></section>
-<section class="pita"><div class="kepala"><h2>Mau mulai dari kelas berapa?</h2><p>${berakun ? 'Bab 1 di setiap mata pelajaran gratis.' : 'Pilih kelasnya, langsung mulai.'}</p></div><div class="petak-kelas">${ubinKelas(kelas)}</div></section>
+<section class="pita"><div class="kepala"><h2>Mau mulai dari kelas berapa?</h2><p>${berjualan ? 'Bab 1 di setiap mata pelajaran gratis.' : 'Pilih kelasnya, langsung mulai.'}</p></div><div class="petak-kelas">${ubinKelas(kelas)}</div></section>
 <section class="pita"><div class="kepala"><h2>Paham dulu, baru latihan</h2><p>Setiap bab punya jalur yang sama, jadi anak tidak bingung mulai dari mana.</p></div><div class="papan-putih">${htmlPeragaan()}</div></section>
 
 <section class="pita"><div class="kepala"><h2>Tiga misi sehari, satu stiker baru</h2><p>Misinya kecil dan bisa selesai dalam sekali duduk. Stikernya tidak ada yang kembar dan tidak bisa dibeli.</p></div><a class="pamer-stiker" href="#album"><span class="deret-stiker">${['penyu', 'harimau', 'gurita', 'hantu', 'pinisi', 'orangutan', 'kuda-laut', 'kancil'].map((s) => gambarStiker(s)).join('')}</span><b>Buka album, ${STIKER.length} stiker menunggu</b></a></section>
@@ -89,7 +87,7 @@ export function beranda() {
 <article class="w2"><div class="contoh" aria-hidden="true" inert>${contohUjian()}</div><h3>Latihan STS, SAS, dan TKA</h3><p>Ada penghitung waktu, nomor yang bisa dilompati, dan tanda ragu-ragu.</p></article>
 <article class="w3"><div class="contoh" aria-hidden="true" inert>${isiLembar(BAB.find((x) => x.kelas === 3 && x.mapel === 'mtk' && x.isi.some(([r]) => r === 'kurangSusun')) || BAB[20], { jumlah: 4, benih: 11, kunci: false, ringkas: true })}</div><h3>Lembar latihan siap cetak</h3><p>Angkanya selalu baru, dan kuncinya di halaman terpisah.</p></article></div></section>
 ${kataOrangTua()}
-<section class="pita tawaran-akhir"><div class="kepala"><h2>${jual ? 'Satu akses untuk semua anak di rumah' : berakun ? 'Semua kelas sudah terbuka' : 'Sekarang semuanya terbuka, gratis'}</h2><p>${jual ? 'Kakak dan adik memakai satu akun, tanpa biaya tambahan per anak.' : berakun ? 'Aksesmu aktif. Lanjutkan dari kelas mana saja.' : 'Tidak perlu akun dan tidak perlu membayar. Pilih kelas, lalu mulai.'}</p></div>${isiPaket()}${jual ? harga() : ''}<p class="susul">${jual ? `<a class="tb besar" href="#bayar-6b">Ambil 6 bulan</a><a class="tb garis" href="#kelas">Coba Bab 1 gratis dulu</a>` : `<a class="tb besar" href="${kelas != null ? `#kelas-${kelas}` : '#kelas'}">Mulai belajar</a>`}</p></section>
+<section class="pita tawaran-akhir"><div class="kepala"><h2>${jual ? 'Satu akses untuk semua anak di rumah' : berjualan ? 'Semua kelas sudah terbuka' : 'Sekarang semuanya terbuka, gratis'}</h2><p>${jual ? 'Kakak dan adik memakai satu akun, tanpa biaya tambahan per anak.' : berjualan ? 'Aksesmu aktif. Lanjutkan dari kelas mana saja.' : 'Tidak perlu akun dan tidak perlu membayar. Pilih kelas, lalu mulai.'}</p></div>${isiPaket()}${jual ? harga() : ''}<p class="susul">${jual ? `<a class="tb besar" href="#bayar-6b">Ambil 6 bulan</a><a class="tb garis" href="#kelas">Coba Bab 1 gratis dulu</a>` : `<a class="tb besar" href="${kelas != null ? `#kelas-${kelas}` : '#kelas'}">Mulai belajar</a>`}</p></section>
 <section class="pita"><div class="papan-putih tanya"><h2>Yang sering ditanyakan</h2>${TANYA.map(([t, j]) => `<details class="tanya-jawab"><summary>${t}</summary><p>${j}</p></details>`).join('')}</div></section>${rumput}</div>`;
   return { judul: KONFIG.nama, html, pasang(el) {
     el.querySelectorAll('[data-ke=coba]').forEach((x) => x.addEventListener('click', (e) => { e.preventDefault(); $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }); }));

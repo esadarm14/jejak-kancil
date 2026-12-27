@@ -1,6 +1,6 @@
 // Semua identitas situs ada di sini. Ganti nama, kontak, dan ukuran misi tanpa menyentuh berkas lain.
 const UJI = { url: 'https://olwvegmeldofgiwxdmwm.supabase.co', kunci: 'sb_publishable_XT_UeIdQ4oOtLmTCrzIgSA_VUnMP15U' };
-/** Membuka situs dengan ?uji=1 menyalakan login dan pembayaran percobaan di perangkat itu saja. ?uji=0 mematikannya. */
+/** Membuka situs dengan ?uji=1 menyalakan pendaftaran dan pembayaran percobaan di perangkat itu saja. ?uji=0 mematikannya. */
 function ujiCoba() {
   try { const u = new URLSearchParams(globalThis.location.search).get('uji'); if (u === '1') localStorage.setItem('jejak-kancil:uji', '1'); if (u === '0') localStorage.removeItem('jejak-kancil:uji'); return localStorage.getItem('jejak-kancil:uji') === '1'; } catch { return false; }
 }
@@ -10,10 +10,13 @@ export const KONFIG = {
   pemilik: 'Bangku Depan', // nama sekolah atau lembaga, tampil di kaki halaman dan lembar cetak
   kontak: '',             // email atau nomor yang boleh dihubungi, kosong = tidak ditampilkan
   tanya: `${UJI.url}/functions/v1/tanya`, // pengalih ke WhatsApp. Nomornya disimpan di Supabase Vault, jangan ditulis di sini. Kosong = tombolnya tidak ada
-  // Akun dan akses berbayar. Selama url dan kunci kosong, login dan pembayaran tidak ditampilkan dan semua bab terbuka.
-  // kunci = publishable key (aman terlihat umum). Jangan pernah menaruh secret key atau service_role di sini.
-  // Untuk menjual ke semua orang, isi dengan nilai UJI di atas setelah Midtrans memakai kunci produksi.
-  akun: ujiCoba() ? UJI : { url: '', kunci: '' },
+  // Akun orang tua. kunci = publishable key (aman terlihat umum). Jangan pernah menaruh secret key atau service_role di sini.
+  // Kosongkan url dan kunci untuk menghilangkan tombol Masuk. Versi satu berkas berjalan tanpa akun.
+  akun: globalThis.__ASET ? { url: '', kunci: '' } : UJI,
+  // Pembayaran dan bab terkunci. Ganti ke true untuk menjual ke semua orang, setelah Midtrans memakai kunci produksi.
+  jualan: ujiCoba(),
+  // Pendaftaran akun baru butuh pengirim email sendiri (SMTP) di Supabase. Ganti ke true setelah itu terpasang.
+  daftarBuka: ujiCoba(),
   paket: [ // harga yang berlaku ada di server/skema.sql (fungsi harga_paket). Ubah di dua tempat.
     { id: '1b', nama: '1 bulan', harga: 15000, bulan: 1 },
     { id: '6b', nama: '6 bulan', harga: 50000, bulan: 6 },

@@ -114,7 +114,7 @@ export const deretBenda = (nama, jumlah, label = true) => `<span class="deret" $
 
 // ---------- Ikon garis ----------
 const G = {
-  penuh: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', kecil: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', kembali: '<path d="M15 5l-7 7 7 7"/>', lanjut: '<path d="M9 5l7 7-7 7"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  kembali: '<path d="M15 5l-7 7 7 7"/>', lanjut: '<path d="M9 5l7 7-7 7"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   centang: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', suara: '<path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', senyap: '<path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path d="M16 10l5 5M21 10l-5 5"/>',
   cetak: '<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v6H7z"/>', buku: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>', labu: '<path d="M10 3h4M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3M7.500 15h9"/>',
   jeda: '<path d="M8 5v14M16 5v14"/>', putar: '<path d="M7 5l11 7-11 7z"/>',

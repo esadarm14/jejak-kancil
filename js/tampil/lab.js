@@ -8,7 +8,8 @@ import { bunyi, suasana, ucapkan, bisaBicara, diam } from '../suara.js';
 import { teksBaca } from '../alat.js';
 import { pasangBahan } from '../lab/bahan.js';
 import { pasangLentur } from '../lab/lentur.js';
-import { bicara, hentikan } from '../suara-guru.js';
+import { bicara, hentikan, siapkanSuara } from '../suara-guru.js';
+import { takarir, terangkan } from '../tiga/guru.js';
 import { TAMAT } from '../lab/naskah.js';
 import { catatAngka, profil, suaraNyala, aturSuara } from '../simpan.js';
 import { lanjutan } from '../maju.js';
@@ -19,28 +20,17 @@ export function galeriLab() {
   const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab dan permainan</h1><p>Masuk ke dalam lambung, meluncur bersama sel darah, atau berdiri di Bulan saat gerhana.</p></div><h2 class="tersembunyi">Lab 3D</h2><div class="deret-besar">${LAB3.map(kartuBesar).join('')}</div></section><section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Lab lainnya</h2></div><div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><div class="galeri-lab">${LAB.filter((l) => !l.tiga).map(kartuLab).join('')}</div></section>`;
   return { judul: 'Lab', html, pasang(el) { pasangBahan(); $('.saring', el).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.saring button', el).forEach((x) => x.setAttribute('aria-pressed', x === b)); $$('.kartu-lab, .kartu-besar', el).forEach((k) => { k.hidden = Boolean(b.dataset.m) && k.dataset.mapel !== b.dataset.m; }); }); } };
 }
-/** Tombol layar penuh. Di peramban tanpa mode layar penuh (iPhone), lab tetap memenuhi jendela. */
-function pasangPenuh(el, bingkai) {
-  const b = $('[data-penuh]', el), akar = document.documentElement; let nyala = false;
-  const tulis = () => { const k = nyala ? 'Kecilkan' : 'Layar penuh', bulat = b.classList.contains('bulat3'); b.innerHTML = `${ikon(nyala ? 'kecil' : 'penuh', bulat ? 24 : 20)}${bulat ? '' : k}`; b.setAttribute('aria-label', nyala ? 'Kecilkan, keluar dari layar penuh' : k); };
-  const atur = (x) => { if (nyala === x) return; nyala = x; bingkai.classList.toggle('layar-penuh', x); document.body.classList.toggle('sedang-penuh', x); tulis(); };
-  const klik = () => { if (!nyala) { atur(true); akar.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {}); } else { atur(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } };
-  const berubah = () => { if (!document.fullscreenElement) atur(false); }, tuts = (e) => { if (e.key === 'Escape' && nyala && !document.fullscreenElement) atur(false); };
-  tulis(); b.addEventListener('click', klik); document.addEventListener('fullscreenchange', berubah); document.addEventListener('keydown', tuts);
-  return () => { document.removeEventListener('fullscreenchange', berubah); document.removeEventListener('keydown', tuts); atur(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
-}
 export function halamanLab(id) {
   const L = cariLab(id); if (!L) return null;
   const l = lanjutan(), kelas = profil().kelas ?? l?.bab.kelas, asal = BAB.find((b) => b.lab.includes(id) && b.id === l?.bab.id) || BAB.find((b) => b.lab.includes(id) && b.kelas === kelas) || BAB.find((b) => b.lab.includes(id));
   const penuh = Boolean(L.tiga);
-  const html = penuh ? `<section class="dunia3"><div class="panggung"><p class="muat3" role="status">${kancil('halo')}Menyiapkan labnya…</p></div><div class="atas3"><a class="bulat3" href="#lab" aria-label="Kembali ke daftar lab">${ikon('kembali', 26)}</a><h1>${L.judul}</h1><button type="button" class="bulat3" data-bunyi></button><button type="button" class="bulat3" data-penuh></button></div><div class="zum3"><button type="button" data-zum=".8" aria-label="Perbesar">+</button><button type="button" data-zum="1.25" aria-label="Perkecil">−</button></div><div class="pandu3">${kancil('halo')}<aside class="tugas-lab" aria-label="Tantangan"></aside></div></section>` : `<div class="bingkai-lab"><section class="panji" style="background:var(--m);padding-bottom:40px">${remah([['Lab', '#lab'], [L.judul]])}<div><h1>${L.judul}</h1><p>${L.bantu}</p><p style="margin-top:12px"><button type="button" class="tb garis kecil" data-bunyi></button> <button type="button" class="tb garis kecil" data-penuh></button></p></div></section><section class="pita" style="background:var(--m-muda);padding-top:34px">${ombak('var(--m-muda)')}<div class="meja-lab"><div class="panggung"></div><aside class="tugas-lab" aria-label="Tantangan"></aside></div>${asal ? `<p style="margin-top:28px"><a class="taut" href="#bab-${asal.id}">Ke bab ${asal.judul}</a></p>` : ''}</section></div>`;
+  const html = penuh ? `<section class="dunia3"><div class="panggung"><p class="muat3" role="status">${kancil('halo')}Menyiapkan labnya…</p></div><div class="atas3"><a class="bulat3" href="#lab" aria-label="Kembali ke daftar lab">${ikon('kembali', 26)}</a><h1>${L.judul}</h1><button type="button" class="bulat3" data-bunyi></button></div><div class="zum3"><button type="button" data-zum=".8" aria-label="Perbesar">+</button><button type="button" data-zum="1.25" aria-label="Perkecil">−</button></div><div class="pandu3">${kancil('halo')}<aside class="tugas-lab" aria-label="Tantangan"></aside></div></section>` : `<div class="bingkai-lab"><section class="panji" style="background:var(--m);padding-bottom:40px">${remah([['Lab', '#lab'], [L.judul]])}<div><h1>${L.judul}</h1><p>${L.bantu}</p><p style="margin-top:12px"><button type="button" class="tb garis kecil" data-bunyi></button></p></div></section><section class="pita" style="background:var(--m-muda);padding-top:34px">${ombak('var(--m-muda)')}<div class="meja-lab"><div class="panggung"></div><aside class="tugas-lab" aria-label="Tantangan"></aside></div>${asal ? `<p style="margin-top:28px"><a class="taut" href="#bab-${asal.id}">Ke bab ${asal.judul}</a></p>` : ''}</section></div>`;
   return { judul: L.judul, mapel: L.mapel, html, pasang(el) {
     pasangBahan(); let hidup = true;
     // Suara: tombolnya berlaku untuk seluruh situs, suara latar baru mulai setelah layar disentuh.
     const tb = $('[data-bunyi]', el); let latar = null; const sentuh = () => { if (L.suasana && !latar && suaraNyala()) latar = suasana(L.suasana); }, matikan = () => { latar?.(); latar = null; };
     const tulisBunyi = () => { if (penuh) { tb.innerHTML = ikon(suaraNyala() ? 'suara' : 'senyap', 24); tb.setAttribute('aria-label', 'Suara'); tb.setAttribute('aria-pressed', suaraNyala()); return; } tb.innerHTML = `${ikon(suaraNyala() ? 'suara' : 'senyap', 20)}Suara ${suaraNyala() ? 'nyala' : 'mati'}`; tb.setAttribute('aria-pressed', suaraNyala()); }; tulisBunyi();
     tb.addEventListener('click', () => { aturSuara(!suaraNyala()); tulisBunyi(); if (suaraNyala()) { bunyi.klik(); sentuh(); } else { matikan(); diam(); } });
-    const lepasPenuh = pasangPenuh(el, $('.dunia3, .bingkai-lab', el));
     const P0 = $('.panggung', el), lepasLentur = penuh ? () => {} : pasangLentur(P0); let geserLalu = 0; P0.addEventListener('pointerdown', sentuh);
     P0.addEventListener('click', (e) => { sentuh(); const b = e.target.closest('button, [role=button], [data-b]'); if (b && !L.bunyiSendiri) bunyi[/^(1|tambah)$/.test(b.dataset.d || '') || b.dataset.petik !== undefined ? 'petik' : 'klik'](); });
     P0.addEventListener('input', () => { sentuh(); const k = performance.now(); if (k - geserLalu > 60) { geserLalu = k; bunyi.geser(); } });
@@ -63,7 +53,7 @@ export function halamanLab(id) {
       if (ajar) bicara(t.teks); if (!awal) $('.tugas', papan).focus({ preventScroll: true });
     };
     papan.addEventListener('click', (e) => { const b = e.target.closest('[data-ke-tugas]'); if (b) { bunyi.klik(); i = Number(b.dataset.keTugas); buka(); } });
-    const tamat = () => { tutupGuru?.(); tutupGuru = null; bunyi.selesai(); if (ajar) bicara(TAMAT); A.bebas?.(); papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">${T.length === 5 ? 'Kelima' : 'Semua'} tantangan beres!</p><p>${A.akhir || 'Sekarang labnya bebas dimainkan, atau lanjut ke misinya.'}</p><div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>Ulangi tantangannya</button></div>`; $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
+    const tamat = () => { tutupGuru?.(); tutupGuru = null; bunyi.selesai(); A.bebas?.(); const pesanAkhir = A.tamat || TAMAT; if (ajar) siapkanSuara([pesanAkhir]); papan.innerHTML = `${kepala()}${ajar ? takarir(pesanAkhir) : `<p class="tugas" tabindex="-1">${T.length === 5 ? 'Kelima' : 'Semua'} tantangan beres!</p><p>${A.akhir || 'Sekarang labnya bebas dimainkan, atau lanjut ke misinya.'}</p>`}<div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>${ajar ? 'Ulangi dari awal' : 'Ulangi tantangannya'}</button></div>`; if (ajar) terangkan(papan, pesanAkhir); $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
     // Ukuran panggung menentukan ukuran tulisan di gambar; lab yang tata letaknya berubah di layar sempit digambar ulang.
     const panggung = $('.panggung', el); let lebar = 0;
     const ukur = () => { const s = $('svg', panggung)?.getBoundingClientRect().width; if (!s || Math.abs(s - lebar) < 2) return; const pertama = !lebar; lebar = s; panggung.style.setProperty('--lebar', Math.round(s)); if (!pertama) A.gambar?.(); };
@@ -76,6 +66,6 @@ export function halamanLab(id) {
     let tutup = null; const pakai = (f) => { $('.muat3', el)?.remove(); tutup = mulai(f); };
     if (!penuh) pakai((p) => L.pasang(p));
     else Promise.all([L.tiga(), import('../tiga/panggung.js')]).then(([m, d]) => { if (!hidup) return; if (!d.bisaTiga()) return pakai((p) => L.pasang(p)); pakai(m.pasang); }).catch((e) => { console.warn(e); if (hidup && !tutup) pakai((p) => { p.innerHTML = ''; return L.pasang(p); }); });
-    return () => { hidup = false; matikan(); diam(); lepasPenuh(); lepasLentur(); tutup?.(); };
+    return () => { hidup = false; matikan(); diam(); lepasLentur(); tutup?.(); };
   } };
 }
