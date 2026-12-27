@@ -38,6 +38,7 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Lab interaktif | `js/lab/` |
 | Lab 3D (pencernaan, peredaran darah, gerhana, gunung api, Bumi, akuarium) | `js/tiga/` |
 | Materi terpandu lab pencernaan dan peredaran darah | `js/lab/pelajaran.js` |
+| Suara Kancil: naskah, rekaman, dan alat perekamnya | `js/lab/naskah.js`, `suara/kancil/`, `alat/rekam-suara.py` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
 | Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |
@@ -102,3 +103,5 @@ Nomornya tidak ditulis di situs. Tombolnya membuka Edge Function `tanya` (`serve
 - [three.js](https://threejs.org) (lisensi MIT, `pustaka/LISENSI-three.txt`) untuk lab 3D.
 - Citra Bumi siang, malam, dan relief: NASA Blue Marble dan Black Marble (domain publik), diperkecil dari paket three-globe.
 - Citra permukaan Bulan: NASA LROC (domain publik), diperkecil dari paket globe.gl.
+
+Suara Kancil adalah suara sintetis, bukan rekaman orang. Dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone Inc. Setelah mengubah kalimat di `js/lab/pelajaran.js`, jalankan lagi `alat/rekam-suara.py`.

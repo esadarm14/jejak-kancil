@@ -8,6 +8,8 @@ import { bunyi, suasana, ucapkan, bisaBicara, diam } from '../suara.js';
 import { teksBaca } from '../alat.js';
 import { pasangBahan } from '../lab/bahan.js';
 import { pasangLentur } from '../lab/lentur.js';
+import { bicara, hentikan } from '../suara-guru.js';
+import { TAMAT } from '../lab/naskah.js';
 import { catatAngka, profil, suaraNyala, aturSuara } from '../simpan.js';
 import { lanjutan } from '../maju.js';
 import { jatahStiker } from '../stiker.js';
@@ -43,25 +45,25 @@ export function halamanLab(id) {
     P0.addEventListener('click', (e) => { sentuh(); const b = e.target.closest('button, [role=button], [data-b]'); if (b && !L.bunyiSendiri) bunyi[/^(1|tambah)$/.test(b.dataset.d || '') || b.dataset.petik !== undefined ? 'petik' : 'klik'](); });
     P0.addEventListener('input', () => { sentuh(); const k = performance.now(); if (k - geserLalu > 60) { geserLalu = k; bunyi.geser(); } });
     const mulai = (pasang) => {
-    const A = pasang($('.panggung', el)) || {}, papan = $('.tugas-lab', el), T = A.tugas || []; let i = 0; const beres = [];
+    const A = pasang($('.panggung', el)) || {}, papan = $('.tugas-lab', el), T = A.tugas || []; let i = 0; const beres = [], ajar = T.some((t) => t.guru); if (ajar) { $('.dunia3', el).classList.add('ajar'); tb.remove(); }
     A.siap?.();
     const kepala = () => `<h2>Tantangan</h2><ol class="titik-tugas">${T.map((_, k) => `<li class="${beres[k] ? 'beres' : k === i ? 'kini' : ''}">${T[k].guru ? `<button type="button" data-ke-tugas="${k}" aria-label="${k + 1}, ${T[k].nama}${beres[k] ? ', selesai' : ''}" title="${T[k].nama}">` : ''}${beres[k] ? ikon('centang', 18) : k + 1}${T[k].guru ? '</button>' : `<span class="tersembunyi">${beres[k] ? ', selesai' : ''}</span>`}</li>`).join('')}</ol>`;
     let oto = 0; const lepasOto = () => clearTimeout(oto);
     // Setelah satu bagian beres: ke bagian berikutnya yang belum, termasuk yang tadi dilompati.
     const maju = () => { const urut = T.map((_, k) => (i + 1 + k) % T.length), k = urut.find((x) => !beres[x]); if (k === undefined) return tamat(); i = k; buka(); };
-    const berhasil = (kata) => { lepasOto(); if (beres[i]) return; beres[i] = true; bunyi.benar(); catatAngka('lab', id, beres.filter(Boolean).length); const habis = T.every((_, k) => beres[k]); papan.innerHTML = `${kepala()}<p class="tugas">${T[i].teks}</p><p class="umpan" role="status">Betul! ${kata || ''}</p><p class="aksi"><button type="button" class="tb" data-lanjut>${habis ? 'Selesai' : 'Berikutnya'}</button></p>`; const b = $('[data-lanjut]', papan); b.addEventListener('click', maju); b.focus({ preventScroll: true }); };
+    const berhasil = (kata) => { lepasOto(); if (beres[i]) return; beres[i] = true; bunyi.benar(); if (ajar) bicara(`Betul! ${kata}`); catatAngka('lab', id, beres.filter(Boolean).length); const habis = T.every((_, k) => beres[k]); papan.innerHTML = `${kepala()}<p class="tugas">${T[i].teks}</p><p class="umpan" role="status">Betul! ${kata || ''}</p><p class="aksi"><button type="button" class="tb" data-lanjut>${habis ? 'Selesai' : 'Berikutnya'}</button></p>`; const b = $('[data-lanjut]', papan); b.addEventListener('click', maju); b.focus({ preventScroll: true }); };
     let tutupGuru = null; const buka = (awal) => {
       const t = T[i]; lepasOto(); tutupGuru?.(); tutupGuru = null; t.siap?.();
       // Pelajaran terpandu mengurus isi gelembungnya sendiri dan melapor saat selesai.
       if (t.guru) { papan.innerHTML = `${kepala()}<div class="guru3"></div>`; const k = i; tutupGuru = t.guru($('.guru3', papan), () => { if (!hidup || i !== k) return; beres[i] = true; catatAngka('lab', id, beres.filter(Boolean).length); maju(); }); return; }
-      papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">${t.teks}</p>${t.dengar || bisaBicara() ? `<p class="baca-tugas"><button type="button" class="tb garis kecil" data-dengar>${ikon('suara', 20)}<span>Dengarkan</span></button></p>` : ''}${t.opsi ? `<div class="tumpuk" style="margin-top:12px;gap:10px">${t.opsi.map((o, k) => [o, k]).sort((a, b) => ((a[1] * 7 + i * 3) % 5) - ((b[1] * 7 + i * 3) % 5)).map(([o, k]) => `<button type="button" class="tb kedua" data-o="${k}">${o}</button>`).join('')}</div>` : `${t.oto ? '' : '<p class="aksi"><button type="button" class="tb" data-cek>Periksa</button></p>'}`}<p class="umpan" role="status"></p>`;
+      papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">${t.teks}</p>${!ajar && (t.dengar || bisaBicara()) ? `<p class="baca-tugas"><button type="button" class="tb garis kecil" data-dengar>${ikon('suara', 20)}<span>Dengarkan</span></button></p>` : ''}${t.opsi ? `<div class="tumpuk" style="margin-top:12px;gap:10px">${t.opsi.map((o, k) => [o, k]).sort((a, b) => ((a[1] * 7 + i * 3) % 5) - ((b[1] * 7 + i * 3) % 5)).map(([o, k]) => `<button type="button" class="tb kedua" data-o="${k}">${o}</button>`).join('')}</div>` : `${t.oto ? '' : '<p class="aksi"><button type="button" class="tb" data-cek>Periksa</button></p>'}`}<p class="umpan" role="status"></p>`;
       $('[data-dengar]', papan)?.addEventListener('click', () => (t.dengar ? t.dengar() : ucapkan(`${teksBaca(t.teks)}${t.opsi ? ` Pilihannya: ${t.opsi.map(teksBaca).join('. ')}.` : ''}`))); if (t.dengar && !awal) t.dengar();
       $('[data-cek]', papan)?.addEventListener('click', () => { const h = t.cek(); if (h === true || h?.kata) berhasil(h.kata); else { bunyi.salah(); $('.umpan', papan).textContent = h; } });
       $$('[data-o]', papan).forEach((b) => b.addEventListener('click', () => { if (Number(b.dataset.o) === t.benar) berhasil(t.jelas); else { bunyi.salah(); b.disabled = true; $('.umpan', papan).textContent = 'Belum tepat. Coba pilihan lain.'; } }));
-      if (!awal) $('.tugas', papan).focus({ preventScroll: true });
+      if (ajar) bicara(t.teks); if (!awal) $('.tugas', papan).focus({ preventScroll: true });
     };
     papan.addEventListener('click', (e) => { const b = e.target.closest('[data-ke-tugas]'); if (b) { bunyi.klik(); i = Number(b.dataset.keTugas); buka(); } });
-    const tamat = () => { tutupGuru?.(); tutupGuru = null; bunyi.selesai(); A.bebas?.(); papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">${T.length === 5 ? 'Kelima' : 'Semua'} tantangan beres!</p><p>${A.akhir || 'Sekarang labnya bebas dimainkan, atau lanjut ke misinya.'}</p><div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>Ulangi tantangannya</button></div>`; $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
+    const tamat = () => { tutupGuru?.(); tutupGuru = null; bunyi.selesai(); if (ajar) bicara(TAMAT); A.bebas?.(); papan.innerHTML = `${kepala()}<p class="tugas" tabindex="-1">${T.length === 5 ? 'Kelima' : 'Semua'} tantangan beres!</p><p>${A.akhir || 'Sekarang labnya bebas dimainkan, atau lanjut ke misinya.'}</p><div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>Ulangi tantangannya</button></div>`; $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
     // Ukuran panggung menentukan ukuran tulisan di gambar; lab yang tata letaknya berubah di layar sempit digambar ulang.
     const panggung = $('.panggung', el); let lebar = 0;
     const ukur = () => { const s = $('svg', panggung)?.getBoundingClientRect().width; if (!s || Math.abs(s - lebar) < 2) return; const pertama = !lebar; lebar = s; panggung.style.setProperty('--lebar', Math.round(s)); if (!pertama) A.gambar?.(); };
@@ -69,7 +71,7 @@ export function halamanLab(id) {
     // Di lab 3D, tantangan selesai sendiri begitu keadaannya tercapai; petunjuk muncul kalau hasilnya belum pas.
     panggung.addEventListener('lab-ubah', () => { const k = i, t = T[k]; if (!t?.oto || beres[k]) return; lepasOto(); if (t.cek()?.kata || t.cek() === true) oto = setTimeout(() => { const h = t.cek(); if (hidup && i === k && (h === true || h?.kata)) berhasil(h.kata); }, t.tunda ?? 700); else if (t.bisik) { const u = $('.umpan', papan), h = t.cek(); u.classList.add('belum'); if (h && u.textContent !== h) bunyi.salah(); u.textContent = h; } });
     $$('[data-zum]', el).forEach((b) => b.addEventListener('click', () => A.zum?.(Number(b.dataset.zum)))); $('.zum3', el)?.toggleAttribute('hidden', !A.zum); if (penuh) el.querySelector('.dunia3').classList.toggle('datar', !A.dunia);
-    if (T.length) buka(true); return () => { lepasOto(); tutupGuru?.(); amat.disconnect(); A.bersih?.(); };
+    if (T.length) buka(true); return () => { lepasOto(); tutupGuru?.(); hentikan(); amat.disconnect(); A.bersih?.(); };
     };
     let tutup = null; const pakai = (f) => { $('.muat3', el)?.remove(); tutup = mulai(f); };
     if (!penuh) pakai((p) => L.pasang(p));

@@ -7,11 +7,13 @@ import { ORGAN, buatTubuh } from './tubuh.js';
 import { RUANG, SARI } from './dalam.js';
 import { jelajah } from './jelajah.js';
 import { CERNA } from '../lab/pelajaran.js';
+import { UJIAN } from '../lab/naskah.js';
+import { tekstur } from './tekstur.js';
 
 const MAKANAN = { nasi: ['Nasi', '#F6ECCF'], pisang: ['Pisang', '#F2CB55'], wortel: ['Wortel', '#EE7F2D'] };
 Object.assign(RUANG.mulut, { bunyi: 'kertas' }); RUANG.halus.kunci = SARI;
 
-const buatMakanan = (id) => { const g = new T.Group(), b = (geo, c) => g.add(new T.Mesh(geo, new T.MeshPhysicalMaterial({ color: c, roughness: 0.5, clearcoat: 0.4 }))); if (id === 'nasi') { b(new T.SphereGeometry(0.2, 24, 16).scale(1.1, 0.9, 0.9), '#FFFDF2'); for (let i = 0; i < 60; i++) { const o = new T.Mesh(new T.SphereGeometry(0.032, 8, 6).scale(1.7, 1, 1), g.children[0].material), a = i * 2.4, y = 1 - (i / 59) * 2, r = Math.sqrt(1 - y * y); o.position.set(Math.cos(a) * r * 0.21, y * 0.17, Math.sin(a) * r * 0.175); o.rotation.set(i, i * 2, i * 3); g.add(o); } } else if (id === 'pisang') { b(new T.TorusGeometry(0.26, 0.085, 16, 30, 2.1).rotateZ(3.7), '#F7D046'); b(new T.SphereGeometry(0.07, 12, 8).translate(-0.22, -0.13, 0), '#8A6A20'); } else { b(new T.ConeGeometry(0.12, 0.5, 24).rotateZ(Math.PI / 2 + 0.3), '#F07E26'); for (const s of [-0.3, 0, 0.3]) { const o = new T.Mesh(new T.ConeGeometry(0.03, 0.22, 8), new T.MeshStandardMaterial({ color: '#3FA045' })); o.position.set(0.31, 0.1 + s * 0.2, s * 0.2); o.rotation.z = -1.2 + s; g.add(o); } } return g; };
+const buatMakanan = (id) => { const g = new T.Group(), b = (geo, c) => g.add(new T.Mesh(geo, tekstur(new T.MeshPhysicalMaterial({ color: c, roughness: 0.5, clearcoat: 0.4 }), 'bintik', { skala: 2.5, timbul: 0.5, belang: 0.2 }))); if (id === 'nasi') { b(new T.SphereGeometry(0.2, 24, 16).scale(1.1, 0.9, 0.9), '#FFFDF2'); for (let i = 0; i < 60; i++) { const o = new T.Mesh(new T.SphereGeometry(0.032, 8, 6).scale(1.7, 1, 1), g.children[0].material), a = i * 2.4, y = 1 - (i / 59) * 2, r = Math.sqrt(1 - y * y); o.position.set(Math.cos(a) * r * 0.21, y * 0.17, Math.sin(a) * r * 0.175); o.rotation.set(i, i * 2, i * 3); g.add(o); } } else if (id === 'pisang') { b(new T.TorusGeometry(0.26, 0.085, 16, 30, 2.1).rotateZ(3.7), '#F7D046'); b(new T.SphereGeometry(0.07, 12, 8).translate(-0.22, -0.13, 0), '#8A6A20'); } else { b(new T.ConeGeometry(0.12, 0.5, 24).rotateZ(Math.PI / 2 + 0.3), '#F07E26'); for (const s of [-0.3, 0, 0.3]) { const o = new T.Mesh(new T.ConeGeometry(0.03, 0.22, 8), new T.MeshStandardMaterial({ color: '#3FA045' })); o.position.set(0.31, 0.1 + s * 0.2, s * 0.2); o.rotation.z = -1.2 + s; g.add(o); } } return g; };
 
 function buat({ W, N, masuk, tulis }) {
   const B = buatTubuh(), { S } = W; N.makanan = 'nasi'; let terbang = null;
@@ -34,6 +36,5 @@ export const pasang = (p) => jelajah(p, {
   alat: `<div class="deret3" role="group" aria-label="Suapi makanan">${Object.entries(MAKANAN).map(([id, [n]]) => `<button type="button" class="suap" data-suap="${id}">Suapi ${n.toLowerCase()}</button>`).join('')}</div>`,
   PELAJARAN: CERNA, tugas: (belajar, kuis) => [
     belajar('mulut'), belajar('kerongkongan'), belajar('lambung'), belajar('halus'), belajar('besar'), belajar('rektum'), belajar('rangkum'),
-    kuis(['halus'], 'Sekarang tanpa bantuan. Organ mana yang menyerap sari makanan? Putar tubuhnya, lalu ketuk organnya.', 'Jonjotnya yang menyerap sari makanan tadi.'),
-    kuis(['hati', 'empedu', 'pankreas'], 'Terakhir. Ketuk satu organ yang membantu pencernaan, tapi tidak dilewati makanan.', 'Tadi kita memang tidak lewat di sana, tapi cairannya ikut membantu.')],
+    ...UJIAN.cerna.map(kuis)],
 });

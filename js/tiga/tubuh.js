@@ -1,5 +1,6 @@
 // Tubuh tembus pandang dengan sepuluh organ pencernaan, dan jalur yang dilewati makanan.
 import { T, GLSL, halus, jepit } from './panggung.js';
+import { tekstur } from './tekstur.js';
 import { jaring, lebur, ruas, tabung, telur } from './jaring.js';
 
 const v3 = (a) => new T.Vector3(...a);
@@ -42,12 +43,12 @@ const rambutJarak = (x, y, z) => { const m = Math.abs(x); let d = telur(m, y, z,
 
 export const U_TUBUH = { uT: { value: 0 } };
 /** Bahan organ: basah mengilap, tepinya hangat, dan bisa menyala. */
-function daging(warna, { denyut = 0.012, licin = 0.34, gelombang = 5 } = {}) {
+function daging(warna, { denyut = 0.012, licin = 0.34, gelombang = 5, pola = 'daging', ukur = 1.3 } = {}) {
   const u = { uN: { value: 0 }, uB: { value: -9 }, uD: { value: denyut } }, m = new T.MeshPhysicalMaterial({ color: warna, roughness: licin, clearcoat: 0.75, clearcoatRoughness: 0.24, envMapIntensity: 0.42 });
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u, U_TUBUH);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aS;uniform float uT,uB,uD;varying vec3 vO;').replace('#include <begin_vertex>', `vec3 transformed=position+normal*(uD*sin(aS*${gelombang.toFixed(1)}-uT*2.6)+.045*exp(-pow((aS-uB)*5.,2.)));vO=position;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;uniform float uN;${GLSL}`).replace('#include <color_fragment>', 'float bn=fbm(vO.xy*7.+vO.z*5.);diffuseColor.rgb*=.72+.42*bn;').replace('#include <emissivemap_fragment>', 'float tp=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);totalEmissiveRadiance+=diffuseColor.rgb*(.05+tp*.42)+vec3(1.,.62,.16)*uN*(.3+tp*1.3);'); };
-  return { m, u };
+  return { m: tekstur(m, pola, { skala: ukur, timbul: 0.6, belang: 0.32 }), u };
 }
 const kaca = (warna, dasar, tepi, y0 = -9, padat = 0.8) => new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { w: { value: new T.Color(warna) } }, vertexShader: 'varying vec3 n,v,p;void main(){p=position;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}', fragmentShader: `varying vec3 n,v,p;uniform vec3 w;void main(){vec3 m=normalize(n);float k=1.-abs(dot(m,normalize(v))),kp=smoothstep(1.85,2.3,p.y),l=.5+.5*dot(m,normalize(vec3(-.4,.7,.6)));float a=${dasar.toFixed(3)}+${tepi.toFixed(3)}*pow(k,2.1);float c=pow(max(0.,dot(m,normalize(vec3(-.45,.7,.55)))),26.)*.35;vec3 b=mix(w,vec3(1.),k*k*.55)+c;vec3 s=mix(vec3(.72,.36,.22),vec3(.98,.68,.48),l)+c*.35+vec3(1.,.75,.6)*k*k*.3;gl_FragColor=vec4(mix(b,s,kp),clamp(mix(a+c,${padat.toFixed(2)}+k*.18,kp),0.,1.)*smoothstep(${(y0).toFixed(2)},${(y0 + 1).toFixed(2)},p.y));\n#include <colorspace_fragment>\n}` });
 
@@ -55,7 +56,7 @@ const kaca = (warna, dasar, tepi, y0 = -9, padat = 0.8) => new T.ShaderMaterial(
 export function badan(G, padat = 0.8) {
   // Wajah
   const gelap = new T.MeshPhysicalMaterial({ color: '#20130F', roughness: 0.12, clearcoat: 1 }), kilau = new T.MeshBasicMaterial({ color: '#fff' }), mata = []; for (const s of [-1, 1]) { const o = new T.Group(); o.position.set(s * 0.33, 2.74, 0.72); o.rotation.y = s * 0.4; const b = new T.Mesh(new T.SphereGeometry(0.125, 24, 16).scale(0.86, 1.12, 0.5), gelap); const k = new T.Mesh(new T.SphereGeometry(0.036, 12, 8), kilau); k.position.set(-0.034, 0.05, 0.05); const k2 = new T.Mesh(new T.SphereGeometry(0.017, 10, 6), kilau); k2.position.set(0.034, -0.045, 0.052); o.add(b, k, k2); G.add(o); mata.push(o); const alis = new T.Mesh(tabung(kurva([[-0.1, 0.17, 0.02], [0, 0.2, 0.04], [0.1, 0.17, 0.02]]), 12, 8, () => 0.016), gelap); o.add(alis); const pipi = new T.Mesh(new T.SphereGeometry(0.13, 20, 12).scale(1, 0.72, 0.3), new T.MeshBasicMaterial({ color: '#FF8A7A', transparent: true, opacity: 0.4, depthWrite: false })); pipi.position.set(s * 0.5, 2.44, 0.66); pipi.rotation.y = s * 0.7; G.add(pipi); }
-  const kulit = new T.Mesh(jaring(tubuhJarak, [-1.95, -3.3, -0.95], [1.95, 3.8, 1.05], 0.06), kaca('#A6EFEA', 0.07, 0.9, -2.9, padat)); kulit.renderOrder = 3; const bahanRambut = new T.MeshPhysicalMaterial({ color: '#3A2018', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.3 }); bahanRambut.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', 'vec3 transformed=position;vO=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;${GLSL}`).replace('#include <color_fragment>', 'diffuseColor.rgb*=.7+.75*fbm(vec2(atan(vO.x,vO.z+.1)*16.,vO.y*1.6));'); };
+  const kulit = new T.Mesh(jaring(tubuhJarak, [-1.95, -3.3, -0.95], [1.95, 3.8, 1.05], 0.06), kaca('#A6EFEA', 0.07, 0.9, -2.9, padat)); kulit.renderOrder = 3; const bahanRambut = tekstur(new T.MeshPhysicalMaterial({ color: '#3A2018', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.3 }), 'serat', { skala: 0.6, timbul: 0.7, belang: 0.35 }); bahanRambut.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', 'vec3 transformed=position;vO=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;${GLSL}`).replace('#include <color_fragment>', 'diffuseColor.rgb*=.7+.75*fbm(vec2(atan(vO.x,vO.z+.1)*16.,vO.y*1.6));'); };
   const rambut = new T.Mesh(jaring(rambutJarak, [-1.1, 1.8, -1.15], [1.1, 4, 1.05], 0.05), bahanRambut); G.add(kulit, rambut);
   return { mata, bahanRambut };
 }

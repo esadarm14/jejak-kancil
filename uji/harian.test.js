@@ -73,3 +73,8 @@ test('pelajaran terpandu: tiap organ diterangkan, dicoba, dan ditanya', async ()
   }
   const jenis = (id) => CERNA[id].langkah.map((s) => s.jenis).filter(Boolean); assert.deepEqual(jenis('mulut'), ['mekanik', 'kimiawi']); assert.ok(jenis('lambung').includes('mekanik') && jenis('lambung').includes('kimiawi') && !jenis('kerongkongan').length);
 });
+test('suara Kancil: setiap kalimat pelajaran punya rekaman dan waktunya', async () => {
+  const { naskah, sidik, kalimat } = await import('../js/lab/naskah.js'), { REKAMAN } = await import('../js/lab/suara-kancil.js'), N = naskah();
+  assert.equal(new Set(N.map(sidik)).size, N.length); assert.deepEqual(Object.keys(REKAMAN).sort(), N.map(sidik).sort());
+  for (const t of N) { const w = REKAMAN[sidik(t)]; assert.equal(w.length, kalimat(t).length, t); w.forEach((x, i) => assert.ok(x > (w[i - 1] ?? 0), t)); assert.ok(readFileSync(`suara/kancil/${sidik(t)}.mp3`).length > 3000, t); }
+});

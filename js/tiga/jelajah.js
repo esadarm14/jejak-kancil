@@ -8,7 +8,8 @@ import { T, dunia } from './panggung.js';
 import { U_TUBUH } from './tubuh.js';
 import { masuk } from './dalam.js';
 import { kapsul } from './reaksi.js';
-import { baca, guru, ketKosong } from './guru.js';
+import { guru, ketKosong, terangkan } from './guru.js';
+import { hentikan, lamaSuara, sedangBicara, siapkanSuara } from '../suara-guru.js';
 import { tanda } from './ruang.js';
 import { kancil } from '../gambar.js';
 
@@ -59,7 +60,7 @@ export function jelajah(p, X) {
   };
   function langkah(dt, t) {
     if (R) { R.maju(dt, t); const lain = []; for (const q of tunjuk) { const f = R.titik(q.k), l = q.l || R.namaLup()[{ zat: 'labelZat', enzim: 'labelEnzim', hasil: 'labelHasil' }[q.k]] || ''; if (q.t.el.textContent !== l) q.t.el.textContent = l; const o = f?.(v); if (o) q.t.pada(o, R.C, !N.sibuk, lain); else q.t.el.hidden = true; } return; }
-    if (jalan) { jalan.t = Math.min(1, jalan.t + dt / (diamSaja() ? 0.3 : jalan.lama)); W.terus(); const k = jalan.t * jalan.t * (3 - 2 * jalan.t); B.jalan(jalan.dari, jalan.ke, k, kaps.position); kaps.position.y += B.G.position.y; B.jalan(jalan.dari, jalan.ke, Math.min(1, k + 0.02), v); v.sub(kaps.position); if (v.lengthSq() > 1e-6) kaps.quaternion.slerp(putar.setFromUnitVectors(ATAS, v.normalize()), Math.min(1, dt * 6)); W.K.pusat.copy(kaps.position).multiplyScalar(0.8); if (jalan.t >= 1 && !N.sibuk) { const f = jalan.f; jalan = null; f(); } }
+    if (jalan) { jalan.t = Math.min(1, jalan.t + dt / (diamSaja() ? 0.3 : jalan.lama)); W.terus(); const k = jalan.t * jalan.t * (3 - 2 * jalan.t); B.jalan(jalan.dari, jalan.ke, k, kaps.position); kaps.position.y += B.G.position.y; B.jalan(jalan.dari, jalan.ke, Math.min(1, k + 0.02), v); v.sub(kaps.position); if (v.lengthSq() > 1e-6) kaps.quaternion.slerp(putar.setFromUnitVectors(ATAS, v.normalize()), Math.min(1, dt * 6)); W.K.pusat.copy(kaps.position).multiplyScalar(0.8); if (jalan.t >= 1 && !N.sibuk && (!sedangBicara() || performance.now() > jalan.batas)) { const f = jalan.f; jalan = null; f(); } }
     kaps.visible = Boolean(jalan);
     U_TUBUH.uT.value = t; for (const a of Object.values(B.organ)) for (const x of a) { const k = (x.tuju || 0) * (0.8 + 0.2 * Math.sin(t * 4)); x.u.uN.value += (k - x.u.uN.value) * Math.min(1, dt * 8); }
     const kd = t % 4.3; for (const m of B.mata) m.scale.y = kd > 4.12 ? 0.12 : 1;
@@ -73,12 +74,12 @@ export function jelajah(p, X) {
     const K = { langkah: (s, aktif) => { if (s.luar || !R) return; tunjukkan(s.tunjuk || []); if (s.mode) { if (aktif) R.kaca(s.mode); } else R.kaca(null); R.mode(aktif && s.aksi && !s.mode ? 'utama' : null); W.minta(); }, jalan: () => { if (!N.sibuk) R?.bantu(); W.minta(); }, ulang: (s) => { if (s.mode) R.kaca(null); }, selesai: () => { R?.akhiri(); tunjukkan([]); G = null; selesai(); } };
     const ajar = (L) => { if (batal || !hidup) return; G = guru(kotak, P.nama, L, K); };
     const awal = P.langkah.filter((s) => s.luar), isi = P.langkah.filter((s) => !s.luar), keRuang = () => { if (!batal) keDalam(id, () => ajar(isi)); };
-    const berangkat = () => { N.jalur = [dari, id]; tulis(); N.nama = false; Object.assign(W.K, { r: tegak() ? 10 : 7.5, ph: 1.5 }); W.K.pusat.copy(B.jalan(dari, id, 0, v)).multiplyScalar(0.8); jalan = { dari, ke: id, t: 0, lama: 4.2, f: () => { N.jalur = null; if (RUANG[id]) keRuang(); else { semua(); tulis(); ajar(isi); } } }; };
+    const berangkat = () => { N.jalur = [dari, id]; tulis(); N.nama = false; Object.assign(W.K, { r: tegak() ? 10 : 7.5, ph: 1.5 }); W.K.pusat.copy(B.jalan(dari, id, 0, v)).multiplyScalar(0.8); jalan = { dari, ke: id, t: 0, lama: Math.min(10, Math.max(4.2, lamaSuara(P.jalan) - 0.6)), batas: performance.now() + 12000, f: () => { N.jalur = null; if (RUANG[id]) keRuang(); else { semua(); tulis(); ajar(isi); } } }; };
     if (awal.length) { if (N.ruang) keLuar(); else { semua(); tulis(); } G = guru(kotak, 'Mulai', awal, { ...K, selesai: () => { G = null; keRuang(); } }); if (awal[0].tunggu) { menunggu = (x) => { if (x === id) { G?.tutup(); G = null; keRuang(); } }; N.saatMasuk = menunggu; } }
-    else { kotak.innerHTML = ketKosong(P.nama, P.jalan || 'Kapsul kita keluar dari tubuh.'); baca(P.jalan || ''); if (dari && B.jalan) { if (N.ruang) tukar(() => { lepasRuang(); berangkat(); }); else berangkat(); } else keRuang(); }
-    return () => { batal = true; jalan = null; N.jalur = null; N.saatMasuk = null; G?.tutup(); G = null; tunjukkan([]); };
+    else { kotak.innerHTML = ketKosong(P.nama, P.jalan); terangkan(kotak, P.jalan); siapkanSuara([isi[0].teks]); if (dari && B.jalan) { if (N.ruang) tukar(() => { lepasRuang(); berangkat(); }); else berangkat(); } else keRuang(); }
+    return () => { batal = true; jalan = null; hentikan(); N.jalur = null; N.saatMasuk = null; G?.tutup(); G = null; tunjukkan([]); };
   } });
-  const kuis = (benar, teks, kata) => ({ teks, oto: true, bisik: true, tunda: 350, siap: () => { N.guru = false; N.tujuan = null; N.kuis = true; N.pilih = null; N.nama = false; if (N.ruang) keLuar(); else { semua(); tulis(); } }, cek: () => (!N.pilih ? '' : benar.includes(N.pilih) ? { kata: `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. ${kata}` } : `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. Coba cari organ yang lain.`) });
+  const kuis = ({ organ, teks, kata }) => ({ teks, oto: true, bisik: true, tunda: 350, siap: () => { N.guru = false; N.tujuan = null; N.kuis = true; N.pilih = null; N.nama = false; if (N.ruang) keLuar(); else { semua(); tulis(); } }, cek: () => (!N.pilih ? '' : organ.some(([o]) => o === N.pilih) ? { kata: `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. ${kata}` } : `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. Coba cari organ yang lain.`) });
   return {
     bersih: () => { hidup = false; lepasRuang(); W.bersih(); }, zum: W.dekat, dunia: W, pilih, keDalam, keadaan: N,
     siap: () => { Object.assign(N, { guru: false, jalur: null, pilih: null, kuis: false, nama: false, alur: Boolean(X.alurAwal), beres: {}, tujuan: X.awal, siapMasuk: !X.tungguAwal }); if (X.bukaAwal) N.bolehMasuk = true; if (N.ruang) keLuar(); else { semua(); tulis(); } },
