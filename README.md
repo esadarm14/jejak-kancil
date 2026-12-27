@@ -2,7 +2,7 @@
 
 Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
 
-Isinya 128 bab, 459 misi, dan 19 lab interaktif, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+Isinya 128 bab, 459 misi, dan 24 lab interaktif (tiga di antaranya 3D satu layar penuh), ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
 
 ## Menjalankan
 
@@ -36,6 +36,7 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Soal bacaan (teks pendek dan pertanyaannya) | `js/soal/data-bacaan.js` |
 | Ringkasan tiap topik | `js/kartu.js` |
 | Lab interaktif | `js/lab/` |
+| Lab 3D (gunung api, Bumi, akuarium) | `js/tiga/` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
 | Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |
@@ -94,3 +95,8 @@ Huruf Grandstander dan Andika memakai SIL Open Font License. Lisensinya ada di `
 ## Tombol Tanya lewat WhatsApp
 
 Nomornya tidak ditulis di situs. Tombolnya membuka Edge Function `tanya` (`server/fungsi/tanya`), yang membaca nomor dari Supabase Vault dengan nama `nomor_wa` lalu meneruskan ke WhatsApp. Untuk mengganti nomor, ubah isi `nomor_wa` di Vault dengan format `62…`.
+
+## Bahan pihak ketiga
+
+- [three.js](https://threejs.org) (lisensi MIT, `pustaka/LISENSI-three.txt`) untuk lab 3D.
+- Citra Bumi siang, malam, dan relief: NASA Blue Marble dan Black Marble (domain publik), diperkecil dari paket three-globe.

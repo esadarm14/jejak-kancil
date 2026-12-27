@@ -1,7 +1,7 @@
 // Menyatukan seluruh situs menjadi satu berkas HTML yang bisa dibuka langsung, tanpa server dan tanpa internet.
 // Pemakaian: npm run satukan. Penggabungnya (esbuild) diunduh npx dari npm pada pemakaian pertama.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KONFIG } from '../js/konfig.js';
@@ -22,7 +22,9 @@ ganti('<link rel="icon" href="gambar/ikon.svg" type="image/svg+xml">', `<link re
 ganti('<link rel="manifest" href="manifest.webmanifest">\n', '');
 ganti('<link rel="preload" href="font/grandstander.woff2" as="font" type="font/woff2" crossorigin>\n', '');
 ganti('<link rel="stylesheet" href="css/gaya.css">', `<!-- Huruf Grandstander dan Andika memakai SIL Open Font License 1.1: https://openfontlicense.org -->\n<style>${css}</style>`);
-ganti('<script type="module" src="js/app.js"></script>', `<script>${js}</script>`);
+// Citra satelit dan foto lab ikut di dalam berkas, dibaca lewat __ASET.
+const ASET = Object.fromEntries(['bumi', 'lab'].flatMap((d) => readdirSync(join(akar, 'gambar', d)).map((f) => [`gambar/${d}/${f}`, data(`gambar/${d}/${f}`, 'image/webp')])));
+ganti('<script type="module" src="js/app.js"></script>', `<script>globalThis.__ASET=${JSON.stringify(ASET)}</script>\n<script>${js}</script>`);
 
 const nama = `${KONFIG.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
 mkdirSync(join(akar, 'rilis'), { recursive: true });

@@ -61,6 +61,7 @@ export const bunyi = {
   sakelar: () => { desis({ lama: 0.03, dari: 3200, q: 2, keras: 0.16 }); luncur(900, 200, 0.05, { keras: 0.08, jenis: 'square' }); },
   koin: () => nada([[1568, 0, 0.12], [2093, 0.05, 0.3]], 'triangle', 0.07),
   kertas: () => desis({ lama: 0.16, dari: 2200, ke: 5200, q: 0.8, keras: 0.06 }),
+  letus: () => { desis({ lama: 4.5, dari: 420, ke: 60, keras: 0.5, q: 0.4, jenis: 'lowpass' }); luncur(90, 28, 1.6, { keras: 0.3 }); for (let i = 0; i < 6; i++) desis({ lama: 0.7, dari: acak(200, 500), ke: 70, keras: 0.22, jenis: 'lowpass', mulai: 0.7 + i * 0.6 }); },
   lompat: () => { luncur(260, 560, 0.13, { keras: 0.09 }); luncur(160, 90, 0.08, { keras: 0.12, mulai: 0.24 }); },
   kring: () => nada([[1319, 0, 0.5], [1760, 0.08, 0.6], [2637, 0.16, 0.7]], 'sine', 0.05),
   burung: () => { const f = acak(2100, 2900); luncur(f, f * 1.35, 0.09, { keras: 0.03 }); luncur(f * 1.2, f * 0.85, 0.12, { keras: 0.03, mulai: 0.12 }); },

@@ -12,7 +12,7 @@ import { htmlSoal, pasangSoal, jawaban, tandai, penjelasan } from '../soal-ui.js
 import { bunyi } from '../suara.js';
 import { profil } from '../simpan.js';
 import { lanjutan, kemajuanBab } from '../maju.js';
-import { LAB } from '../lab/semua.js';
+import { LAB, LAB3, kartuBesar } from '../lab/semua.js';
 import { berakun, aksesBerlaku } from '../akun.js';
 import { cariTujuan } from '../tujuan.js';
 import { pilihKelas } from './tujuan.js';
@@ -52,7 +52,7 @@ const rumput = '<svg class="dasar" viewBox="0 0 1200 120" preserveAspectRatio="x
 /** Enam fitur andalan. Gambarnya diambil dari lab dan stiker yang memang ada di dalam aplikasi. */
 const ANDALAN = () => [
   ['besar w1', '#coba', kancil('lup'), 'Menunjukkan langkah yang salah', 'Bukan hanya benar atau salah. Kancil menandai di langkah mana jalannya berbelok, lalu memberi soal serupa.'],
-  ['w3', '#lab', LAB.find((x) => x.id === 'rantai').gambar, `${LAB.length} lab yang bergerak dan bersuara`, 'Air beriak, dadu berguling, lampu menyala, Bumi berputar.'],
+  ['w3', '#lab', LAB.find((x) => x.id === 'rantai').gambar, `${LAB.length} lab untuk dicoba sendiri`, 'Dari menjaga warung sampai meletuskan gunung api.'],
   ['w2', '#album', `<span class="tiga-stiker">${['harimau', 'penyu', 'pinisi'].map((s) => gambarStiker(s)).join('')}</span>`, 'Misi harian dan stiker', 'Tiga misi kecil sehari, satu stiker baru.'],
   ['w4', '#kelas', `<span class="gelombang">${ikon('suara', 74)}${[1, 2, 3, 4, 5].map((i) => `<i style="--d:${i * 0.14}s"></i>`).join('')}</span>`, 'Soal bisa dibacakan', 'Untuk anak yang belum lancar membaca.'],
   ['w1', '#tujuan', kancil('baca'), 'Siap SAS dan TKA', 'Latihan ujian dengan penghitung waktu.'],
@@ -76,12 +76,13 @@ export function beranda() {
 <div class="selam">${ombak('#0B7484')}${gelembung(14)}
 <section class="pita coba" id="coba"><div class="kepala"><h2>Jawab satu soal. Coba salahkan juga!</h2><p>Pilih jawaban yang keliru, lalu lihat Kancil menunjukkan di langkah mana jalannya berbelok.</p>${kancil('pikir')}</div><div class="papan-demo" data-demo></div></section>
 <section class="pita"><a class="promo-bakso" href="#akses">${bakso}<div><h2>Sebulan belajar, seharga semangkuk bakso</h2><p>${rp(KONFIG.paket[0].harga)} untuk semua anak di rumah.${berakun ? '' : ' Sekarang malah masih gratis.'}</p><span class="tb">Lihat penawarannya</span></div></a></section>
+<section class="pita"><div class="kepala"><h2>Lab yang bisa dimasuki</h2><p>Belah gunung api, putar Bumi dari luar angkasa, atau cemplungkan apel ke akuarium. Semuanya 3D dan bersuara.</p></div><div class="deret-besar">${LAB3.map(kartuBesar).join('')}</div><div class="deret-lab">${['warung', 'batu', 'rantai', 'listrik'].map((id) => LAB.find((x) => x.id === id)).filter(Boolean).map((x) => `<a data-mapel="${x.mapel}" href="#lab-${x.id}"><div class="tajuk">${x.gambar}</div><b>${x.judul}</b></a>`).join('')}</div><p class="susul"><a class="tb garis" href="#lab">Lihat ${LAB.length} lab</a></p></section>
 <section class="pita"><div class="kepala"><h2>Fitur andalan</h2><p>Enam hal yang bisa langsung dicoba hari ini.</p></div>${andalan()}</section>
 <section class="pita"><div class="kepala"><h2>Nilai merah tidak menjelaskan apa-apa</h2><p>Jawaban salahnya sama. Yang didapat anak berbeda.</p></div>${banding()}</section>
 <section class="pita"><div class="kepala"><h2>Minggu ini butuh yang mana?</h2><p>Langkahnya sudah kami urutkan dari dasarnya. Anak tinggal mengikuti.</p></div><div class="papan-janji"><div class="siap">${kancil('baca')}<h3>Siap SAS</h3><p>Latihan akhir semester tiap mata pelajaran. Terlihat mana yang sudah siap dan mana yang belum.</p><p><b>Anakmu kelas berapa?</b></p>${pilihKelas()}</div>${kartuJanji()}</div><p class="susul"><a class="tb garis" href="#tujuan">Lihat tujuan lain</a></p></section>
 <section class="pita"><div class="kepala"><h2>Mau mulai dari kelas berapa?</h2><p>${berakun ? 'Bab 1 di setiap mata pelajaran gratis.' : 'Pilih kelasnya, langsung mulai.'}</p></div><div class="petak-kelas">${ubinKelas(kelas)}</div></section>
 <section class="pita"><div class="kepala"><h2>Paham dulu, baru latihan</h2><p>Setiap bab punya jalur yang sama, jadi anak tidak bingung mulai dari mana.</p></div><div class="papan-putih">${htmlPeragaan()}</div></section>
-<section class="pita"><div class="kepala"><h2>Main dulu juga boleh</h2><p>Jaga warung dan hitung kembaliannya, seberangi sungai lewat batu kelipatan, atau lihat sawah tanpa ular.</p></div><div class="deret-lab">${['warung', 'batu', 'apung', 'rantai', 'blok', 'jam', 'listrik', 'bumi'].map((id) => LAB.find((x) => x.id === id)).filter(Boolean).map((x) => `<a data-mapel="${x.mapel}" href="#lab-${x.id}"><div class="tajuk">${x.gambar}</div><b>${x.judul}</b></a>`).join('')}</div><p class="susul"><a class="tb garis" href="#lab">Lihat ${LAB.length} lab</a></p></section>
+
 <section class="pita"><div class="kepala"><h2>Tiga misi sehari, satu stiker baru</h2><p>Misinya kecil dan bisa selesai dalam sekali duduk. Stikernya tidak ada yang kembar dan tidak bisa dibeli.</p></div><a class="pamer-stiker" href="#album"><span class="deret-stiker">${['penyu', 'harimau', 'gurita', 'hantu', 'pinisi', 'orangutan', 'kuda-laut', 'kancil'].map((s) => gambarStiker(s)).join('')}</span><b>Buka album, ${STIKER.length} stiker menunggu</b></a></section>
 <section class="pita"><div class="kepala"><h2>Orang tua tahu, tanpa harus menunggui</h2></div><div class="guru">
 <article class="w1"><div class="contoh" aria-hidden="true" inert>${contohRapor()}</div><h3>Rapor di HP orang tua</h3><p>Anak menekan satu tombol, tautannya masuk ke WhatsApp. Terlihat topik yang perlu diulang.</p></article>

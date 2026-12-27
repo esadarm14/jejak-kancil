@@ -110,7 +110,7 @@ b(6, 'mtk', 'Rata-rata, median, modus', 'Membaca sekumpulan data.', ['rataRata',
 b(6, 'mtk', 'Lingkaran dan luas', 'Luas lingkaran dan segitiga.', ['luasLingkaran', 'luasSegitiga'], []);
 b(6, 'mtk', 'Pecahan dan jual beli', 'Bagian, diskon, untung, dan rugi.', ['ceritaPecahan', 'diskon', 'untungRugi'], []);
 b(6, 'ipas', 'Listrik dan magnet', 'Rangkaian, bahan, dan magnet.', [Q('listrik'), G('hantar'), Q('magnet')], ['listrik']);
-b(6, 'ipas', 'Bumi dan tata surya', 'Planet, rotasi, dan revolusi.', [P('planet'), G('gerakBumi')], ['bumi']);
+b(6, 'ipas', 'Bumi dan tata surya', 'Planet, rotasi, dan revolusi.', [P('planet'), G('gerakBumi')], ['bumi', 'gunung']);
 b(6, 'bindo', 'Unsur kalimat', 'Subjek, predikat, objek, keterangan.', [G('spok'), G('spok2'), G('aktifPasif')], ['kalimat']);
 b(6, 'bindo', 'Fakta, opini, dan majas', 'Membedakan pendapat dan gaya bahasa.', [G('fakta'), G('majas')], []);
 b(6, 'bindo', 'Memahami teks informasi', 'Isi tersurat, tersirat, dan simpulan.', [Q('bacaInfo'), G('fakta')], []);
@@ -127,7 +127,7 @@ b(7, 'mtk', 'Perbandingan', 'Bagian, skala, dan kecepatan.', ['perbandingan', 's
 b(7, 'mtk', 'Garis dan sudut', 'Sudut berpelurus dan sudut segitiga.', ['sudutPelurus', 'sudutSegitiga'], []);
 b(7, 'mtk', 'Aritmetika sosial', 'Untung, rugi, dan diskon.', ['untungRugi', 'diskon'], []);
 b(7, 'ipas', 'Besaran dan zat', 'Satuan SI, campuran, dan massa jenis.', [P('besaran'), G('unsur'), 'massaJenis'], ['wujud', 'apung']);
-b(7, 'ipas', 'Bumi dan tata surya', 'Planet, gerak Bumi, dan siklus air.', [P('planet'), G('gerakBumi'), Q('siklusAir')], ['bumi']);
+b(7, 'ipas', 'Bumi dan tata surya', 'Planet, gerak Bumi, dan siklus air.', [P('planet'), G('gerakBumi'), Q('siklusAir')], ['bumi', 'gunung']);
 b(7, 'ipas', 'Suhu dan kalor', 'Perpindahan kalor dan satuan suhu.', [Q('suhuKalor'), 'ubahSuhu'], []);
 b(7, 'ipas', 'Klasifikasi dan ekosistem', 'Kelompok hewan dan rantai makanan.', [G('vertebrata'), G('ekosistem'), U('rantai')], ['rantai']);
 b(7, 'bindo', 'Jenis teks', 'Tujuan dan ciri tiap teks.', [G('teks'), Q('idePokok'), G('fakta')], []);

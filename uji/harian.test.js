@@ -43,3 +43,11 @@ test('ulasan orang tua hanya tampil kalau ada isinya, dan keluhan diberi keteran
   const { KONFIG } = await import('../js/konfig.js'); assert.ok(Array.isArray(KONFIG.ulasan)); assert.ok(KONFIG.ulasan.every((u) => u.nama && u.ket && u.kata));
   assert.match(readFileSync('js/tampil/beranda.js', 'utf8'), /keluhan yang umum, bukan ulasan pengguna/);
 });
+test('lab 3D: berkas gambarnya ada, dan bentuk pulau gunung api masuk akal', async () => {
+  const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(LAB3.length, 3); for (const l of LAB3) assert.ok(readFileSync(l.foto).length > 5000, l.foto);
+  for (const f of ['siang', 'malam', 'relief']) assert.ok(readFileSync(`gambar/bumi/${f}.webp`).length > 5000);
+  const { tinggi } = await import('../js/tiga/gunung.js'); assert.ok(tinggi(0.9, 0) > 4.5 && tinggi(0, 0) < tinggi(0.7, 0) + 0.5, 'puncak berkawah'); assert.ok(tinggi(11.9, 0) < 0 && tinggi(-11.9, 0) < 0, 'tepi pulau di bawah laut');
+});
+test('massa jenis di akuarium 3D sama dengan versi datarnya', async () => {
+  const { BENDA3 } = await import('../js/tiga/apung.js'), datar = readFileSync('js/lab/apung.js', 'utf8'); for (const [id, [nama, mj]] of Object.entries(BENDA3)) assert.ok(datar.includes(`${id}: ['${nama}', ${mj},`), nama);
+});

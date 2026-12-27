@@ -18,7 +18,7 @@ const B = {
 };
 const bak = '<path d="M60 40V150Q60 160 70 160H250Q260 160 260 150V40" fill="#fff" opacity=".6"/><path d="M60 78Q110 66 160 78T260 78V150Q260 160 250 160H70Q60 160 60 150z" fill="url(#bh-air)"/><path d="M60 40V150Q60 160 70 160H250Q260 160 260 150V40" fill="none" stroke="#9CC4D0" stroke-width="7" stroke-linecap="round"/>';
 export default {
-  id: 'apung', judul: 'Terapung atau tenggelam', mapel: 'ipas', untuk: 'Kelas 3 sampai 7', ket: 'Tebak dulu, lalu jatuhkan bendanya ke air.', bantu: 'Bandingkan massa jenis bendanya dengan massa jenis air. Airnya bisa diganti.',
+  id: 'apung', tiga: () => import('../tiga/apung.js'), foto: 'gambar/lab/apung.webp', judul: 'Terapung atau tenggelam', mapel: 'ipas', untuk: 'Kelas 3 sampai 7', ket: 'Tebak dulu, lalu jatuhkan bendanya ke air.', bantu: 'Bandingkan massa jenis bendanya dengan massa jenis air. Airnya bisa diganti.',
   gambar: tajuk(`<rect width="320" height="180" fill="#F6E6CB"/><linearGradient id="bh-air" x2="0" y2="1"><stop stop-color="#8ADCEC"/><stop offset="1" stop-color="#146F9C"/></linearGradient><rect y="142" width="320" height="38" fill="#C98B4B"/>${bak}<g class="d-apung"><g transform="translate(98 44)">${GAMBAR.apel[1]}</g></g><radialGradient id="kl" cx=".35" cy=".3"><stop stop-color="#D9F1FF"/><stop offset=".5" stop-color="#4E86D9"/><stop offset="1" stop-color="#14235E"/></radialGradient><circle cx="212" cy="138" r="17" fill="url(#kl)"/>`),
   pasang(p) {
     const N = { benda: 'apel', air: 'tawar', jatuh: false }, W = 620, H = 390, KI = 92, KA = 528, DASAR = 338, MUKA = 150;

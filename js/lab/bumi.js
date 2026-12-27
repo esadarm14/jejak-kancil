@@ -31,7 +31,7 @@ function bolaBumi(u) {
 const campur = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k)), rgb = (a, o = 1) => `rgba(${a.join()},${o})`;
 const LANGIT = [[0, [6, 14, 40], [18, 36, 78]], [4.6, [10, 22, 56], [40, 56, 104]], [5.8, [78, 92, 150], [250, 160, 96]], [7.2, [96, 178, 226], [255, 224, 170]], [10, [62, 158, 226], [190, 232, 246]], [15.5, [62, 158, 226], [196, 232, 240]], [17.4, [96, 120, 178], [255, 176, 92]], [18.4, [50, 44, 96], [226, 96, 70]], [19.6, [10, 20, 52], [36, 44, 92]], [24, [6, 14, 40], [18, 36, 78]]];
 /** Pantai di Indonesia pada pukul tertentu. */
-function pantai(c, jam, t) {
+export function pantai(c, jam, t) {
   const i = Math.max(1, LANGIT.findIndex(([x]) => x >= jam)), [a, a1, a2] = LANGIT[i - 1], [b, b1, b2] = LANGIT[i], k = (jam - a) / (b - a), atas = campur(a1, b1, k), bawah = campur(a2, b2, k), terang = Math.max(0, Math.min(1, 1.15 - Math.abs(jam - 12) / 6.2)), X = 416, L = 186;
   c.fillStyle = lin(c, 0, 26, 0, 206, rgb(atas), rgb(bawah)); c.fillRect(X, 26, L, 190); if (terang < 0.35) for (let q = 0; q < 34; q++) elips(c, X + ((q * 71) % L), 34 + ((q * 43) % 140), 1.1, 1.1, `rgba(255,255,255,${(0.35 - terang) * 2.4 * (0.5 + 0.5 * Math.sin(t * 1.5 + q))})`);
   const s = ((jam - 6) / 12) * Math.PI, mx = X + L / 2 - Math.cos(s) * 78, my = 204 - Math.sin(s) * 142, di = jam > 5.4 && jam < 18.6; if (di) { const m = 1 - terang; c.fillStyle = rad(c, mx, my, 74, `rgba(255,${240 - m * 60},${190 - m * 90},.9)`, 'rgba(255,200,120,0)'); c.fillRect(X, 26, L, 190); bola(c, mx, my, 14, '#fff', '#FFF0B8', m > 0.5 ? '#FF9A3D' : '#FFD75E'); } else { bola(c, X + 132, 74, 13, '#fff', '#F1F0DE', '#B9BCC4'); }
@@ -42,7 +42,7 @@ function pantai(c, jam, t) {
 }
 const nama = (j) => (j === 0 || j === 24 ? 'Tengah malam' : j < 5 ? 'Malam' : j < 7 ? 'Matahari terbit' : j < 11 ? 'Pagi' : j < 14 ? (j === 12 ? 'Tengah hari' : 'Siang') : j < 17 ? 'Sore' : j < 19 ? 'Matahari terbenam' : 'Malam');
 export default {
-  id: 'bumi', judul: 'Siang dan malam', mapel: 'ipas', untuk: 'Kelas 6 dan 7', ket: 'Putar Bumi dan lihat kapan Indonesia terang.', bantu: 'Titik merah adalah Indonesia. Bumi dilihat dari atas Kutub Utara.',
+  id: 'bumi', tiga: () => import('../tiga/bumi.js'), foto: 'gambar/lab/bumi.webp', judul: 'Siang dan malam', mapel: 'ipas', untuk: 'Kelas 6 dan 7', ket: 'Putar Bumi dan lihat kapan Indonesia terang.', bantu: 'Titik merah adalah Indonesia. Bumi dilihat dari atas Kutub Utara.',
   gambar: tajuk(`<rect width="320" height="180" fill="#0B2A45"/>${[[40, 26], [130, 30], [292, 24], [300, 150], [150, 156], [184, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.500" fill="#fff"/>`).join('')}<g class="l-surya">${matahari(60, 92, 34)}</g><g class="l-bumi">${bumi(9, 222, 92, 66)}</g>`),
   pasang(p) {
     const N = { j: 9 }, W = 620, H = 340, X = 262, Y = 168, U = 118; let j = 9, sendiri = 0, hitung = 0;
