@@ -1,5 +1,5 @@
 // Lab situs sejarah: Sangiran, Borobudur, Prambanan, Benteng Rotterdam, Museum Nasional, dan Jam Gadang.
-import { T, V, bahan, balok, batu, benda, bl, bunyi, dua, kayu, kerucut, pasangGaleri, putar, satukan, tb, urut } from './galeri.js';
+import { T, V, bahan, balok, batu, benda, bl, bunyi, dua, kayu, kerucut, pasangGaleri, putar, satukan, tb, urut, kasar } from './galeri.js';
 import { gonjong } from './rumah.js';
 import { kertas } from './panggung.js';
 
@@ -22,7 +22,7 @@ const prambanan = (A) => {
   return { g, s: 1, puncak: 2.9, lihat: [1.25, 8.6], kc: [-2.5, 1.1, 0.5], awal: mati, tinggal: mati, jalan: async (n) => { const i = [1, 2, 0][n]; if (!n) await A.main(1, lg); bunyi.kring(); await A.main(0.5, (k) => { MC[i].emissiveIntensity = 1.1 * k; }); A.tandai([1, 2, 0].slice(0, n + 1).map((j) => [V(D[j][0], 0.3 + 2.3 * D[j][2], 0), D[j][3]])); await A.jeda(0.4); } };
 };
 const sangiran = (A, kc) => {
-  const g = new T.Group(), W = ['#6E4A2C', '#9A6B3E', '#C29258', '#8C7B68'], b = new T.Group(); W.forEach((w, i) => b.add(balok(3.5, 0.3, 2.4 - i * 0.42, bahan(w, { roughness: 1 }), 0, 0.15 + i * 0.3, -0.25 - i * 0.21, 0.05))); for (const i of urut(26)) b.add(bl(0.03 + (i * 7 % 5) * 0.012, bahan(['#8A6A48', '#5A3C22', '#B89A74'][i % 3], { roughness: 1 }), -1.6 + (i * 37 % 32) / 10, 0.3 * (1 + i % 3) + 0.02, 0.85 - (i % 3) * 0.42)); g.add(satukan(b));
+  const g = new T.Group(), W = ['#6E4A2C', '#9A6B3E', '#C29258', '#8C7B68'], b = new T.Group(); W.forEach((w, i) => b.add(balok(3.5, 0.3, 2.4 - i * 0.42, kasar(w, 0.9 + i * 0.25, 0.9, 0.42, 'daging'), 0, 0.15 + i * 0.3, -0.25 - i * 0.21, 0.05))); for (const i of urut(26)) b.add(bl(0.03 + (i * 7 % 5) * 0.012, bahan(['#8A6A48', '#5A3C22', '#B89A74'][i % 3], { roughness: 1 }), -1.6 + (i * 37 % 32) / 10, 0.3 * (1 + i % 3) + 0.02, 0.85 - (i % 3) * 0.42)); g.add(satukan(b));
   const tl = bahan('#EFE3C8', { roughness: 0.8 }), gp = bahan('#4A3424'), tk = new T.Group(); tk.add(bl(0.3, tl, 0, 0.24, 0, [0.9, 0.82, 1.12]), bl(0.2, tl, 0, 0.1, 0.18, [0.95, 0.8, 0.9]), balok(0.44, 0.07, 0.12, tl, 0, 0.25, 0.28, 0.03)); for (const s of [-1, 1]) tk.add(bl(0.075, gp, s * 0.11, 0.17, 0.3, [1, 0.9, 0.6])); tk.add(kerucut(0.04, 0.08, gp, 0, 0.09, 0.36, 3)); for (const i of urut(6)) tk.add(balok(0.045, 0.06, 0.03, '#FFF8E6', -0.125 + i * 0.05, -0.02, 0.33, 0.01));
   const gd = new T.Group(); for (const i of urut(14)) { const a = i / 13; gd.add(bl(0.11 * (1 - a * 0.75), tl, -0.5 + Math.sin(a * 2) * 0.95, 0.1 + (1 - Math.cos(a * 2)) * 0.24, 0)); } const kp = new T.Group(), bt = bahan('#7E8890', { roughness: 0.7 }), q = benda(new T.IcosahedronGeometry(0.24, 1), bt, 0, 0.25, 0); q.scale.set(0.75, 1.25, 0.4); kp.add(q);
   const F = [[tk, -1, 0.62, 0.95], [gd, 0.15, 0.94, 0.3], [kp, 1.2, 0.62, 0.7]].map(([o, x, y, z]) => { const s = satukan(o); s.position.set(x, y, z); g.add(s); s.userData.ke = s.position.clone(); return s; }), M = F.map((o) => { const t = bl(0.5, bahan('#7A5230', { roughness: 1 }), o.position.x, o.position.y - 0.02, o.position.z, [1, 0.42, 0.62]); g.add(t); return t; }); F[0].position.y -= 0;

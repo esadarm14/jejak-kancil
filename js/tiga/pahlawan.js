@@ -1,11 +1,11 @@
 // Lab pahlawan nasional. Tokohnya digambarkan sebagai boneka dengan pakaian khasnya, bukan potret.
-import { T, V, api, atap, bahan, balok, batu, benda, bendera, bl, bunyi, dua, kayu, kerucut, orang, pasangGaleri, pelana, putar, ragam, satukan, tb, urut } from './galeri.js';
+import { T, V, api, atap, bahan, balok, batu, benda, bendera, bl, bunyi, dua, kayu, kerucut, orang, pasangGaleri, pelana, putar, ragam, satukan, tb, urut, kasar } from './galeri.js';
 import { pohon3 } from './kelas.js';
 import { kertas } from './panggung.js';
 
 /** Kapal layar Eropa abad ke-17. */
 export const kapalLayar = () => { const g = new T.Group(), K = kayu(), s = new T.Shape(); s.moveTo(-0.75, 0.42); s.lineTo(-0.62, 0); s.lineTo(0.5, 0); s.lineTo(0.82, 0.34); s.lineTo(0.45, 0.26); s.lineTo(-0.3, 0.26); s.lineTo(-0.36, 0.44); s.lineTo(-0.75, 0.42); g.add(benda(new T.ExtrudeGeometry(s, { depth: 0.24, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.07, bevelSegments: 3 }), K, 0, 0, -0.12)); const ly = dua('#F8F1DE', { roughness: 0.9 }); for (const [x, h] of [[-0.38, 1.05], [0.02, 1.3], [0.4, 1.0]]) { g.add(tb(0.018, 0.024, h, K, x, 0.25 + h / 2, 0, 8)); for (const [y, w, t] of [[0.42, 0.5, 0.36], [0.78, 0.38, 0.28]]) { const q = new T.PlaneGeometry(w, t * (h / 1.1), 8, 6), p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.11 * Math.cos(p.getX(i) / w * 3.1) * Math.cos(p.getY(i) / t * 2)); q.computeVertexNormals(); const o = benda(q, ly, x + 0.03, 0.25 + y * (h / 1.15), 0); o.rotation.y = Math.PI / 2; g.add(o); } } const t = tb(0.014, 0.014, 0.42, K, 0.95, 0.45, 0, 6); t.rotation.z = -1.05; g.add(t); for (const i of urut(4)) g.add(bl(0.03, '#1C140E', -0.42 + i * 0.26, 0.15, 0.2)); const r = satukan(g), w = new T.Group(); w.add(r); return w; };
-const rumputan = (r = 1.95, w = '#8FBF5E') => { const g = new T.Group(); g.add(tb(r, r - 0.1, 0.14, bahan(w, { roughness: 1 }), 0, 0.07, 0, 48)); return g; };
+const rumputan = (r = 1.95, w = '#8FBF5E') => { const g = new T.Group(); g.add(tb(r, r - 0.1, 0.14, kasar(w), 0, 0.07, 0, 48)); return g; };
 const pohon = (L, g, u = 0.3) => { const p = satukan(pohon3(u, u * 1.7)); for (const [x, z, s] of L) { const q = new T.Group(); q.add(...p.children.map((o) => o.clone())); q.position.set(x, 0.12, z); q.scale.setScalar(s); q.rotation.y = x * 5; q.children.forEach((o) => { o.castShadow = false; }); g.add(q); } };
 const peci = (q) => { const c = tb(0.285, 0.3, 0.2, '#16120F', 0, 0.235, -0.015, 28); c.scale.z = 0.98; q.kepala.add(c); };
 const gerakan = (L) => (dt, t) => L.forEach((q) => q.gerak(t));

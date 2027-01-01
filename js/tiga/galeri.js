@@ -5,6 +5,7 @@ import { luas, pembaca, tengah } from '../peta/topo.js';
 import { NUSANTARA } from '../lab/nusantara.js';
 import { T, V, bahan, benda, bunyi, jepit, kapsul, kayu, kelas3, kotak, tabung } from './kelas.js';
 import { derau, kertas, titikan } from './panggung.js';
+import { tekstur } from './tekstur.js';
 import { pendar } from './ruang.js';
 
 export const urut = (n) => Array.from({ length: n }, (_, i) => i);
@@ -18,6 +19,8 @@ export const satukan = (g) => {
   g.traverse((o) => { if (!o.isMesh) return; const w = polos(o.material), m = w || o.material, a = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, d = M.get(m) || M.set(m, { p: [], n: [], u: [], c: [] }).get(m), P = a.attributes.position, N = a.attributes.normal, U = a.attributes.uv, C = a.attributes.color, q = o.material.color; A = P.constructor; m3.getNormalMatrix(o.matrixWorld); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); d.p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(m3).normalize(); d.n.push(v.x, v.y, v.z); d.u.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); if (w) d.c.push(...(C ? [C.getX(i), C.getY(i), C.getZ(i)] : [q.r, q.g, q.b])); } });
   const h = new T.Group(); for (const [m, d] of M) { const b = new T.BufferGeometry(); for (const [n, x, k] of [['position', d.p, 3], ['normal', d.n, 3], ...(d.c.length ? [['color', d.c, 3]] : [['uv', d.u, 2]])]) b.setAttribute(n, new A(new Float32Array(x), k)); h.add(benda(b, m)); } return h;
 };
+/** Bahan berpermukaan kasar (rumput, tanah, batu) yang tidak ikut dilebur ke bahan polos. */
+export const kasar = (w, skala = 2.2, timbul = 0.6, belang = 0.3, jenis = 'bintik') => { const m = tekstur(bahan(w, { roughness: 1 }), jenis, { skala, timbul, belang }); m.userData.tetap = true; return m; };
 export const bl = (r, m, x = 0, y = 0, z = 0, s = null) => { const o = benda(new T.SphereGeometry(r, ...(r < 0.06 ? [12, 8] : RING)), m, x, y, z); if (s) o.scale.set(...s); return o; };
 export const balok = (w, h, d, m, x = 0, y = 0, z = 0, r = 0.02) => { const o = kotak(w, h, d, m, r); o.position.set(x, y, z); return o; };
 export const tb = (a, b, h, m, x = 0, y = 0, z = 0, n = 20) => { const o = tabung(a, b, h, m, n); o.position.set(x, y, z); return o; };

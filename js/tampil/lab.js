@@ -36,7 +36,7 @@ export function halamanLab(id) {
     P0.addEventListener('click', (e) => { sentuh(); const b = e.target.closest('button, [role=button], [data-b]'); if (b && !L.bunyiSendiri) bunyi[/^(1|tambah)$/.test(b.dataset.d || '') || b.dataset.petik !== undefined ? 'petik' : 'klik'](); });
     P0.addEventListener('input', () => { sentuh(); const k = performance.now(); if (k - geserLalu > 60) { geserLalu = k; bunyi.geser(); } });
     const mulai = (pasang) => {
-    const A = pasang($('.panggung', el)) || {}, papan = $('.tugas-lab', el), T = A.tugas || []; let i = 0; const beres = [], ajar = T.some((t) => t.guru); if (ajar) { $('.dunia3', el).classList.add('ajar'); tb.remove(); }
+    const A = pasang($('.panggung', el)) || {}, papan = $('.tugas-lab', el), T = A.tugas || []; let i = 0; const beres = [], ajar = T.some((t) => t.guru); if (ajar || A.dunia) $('.dunia3', el)?.classList.add('ajar'); if (ajar) tb.remove();
     A.siap?.();
     const kepala = () => `<h2>Tantangan</h2><ol class="titik-tugas">${T.map((_, k) => `<li class="${beres[k] ? 'beres' : k === i ? 'kini' : ''}">${T[k].guru ? `<button type="button" data-ke-tugas="${k}" aria-label="${k + 1}, ${T[k].nama}${beres[k] ? ', selesai' : ''}" title="${T[k].nama}">` : ''}${beres[k] ? ikon('centang', 18) : k + 1}${T[k].guru ? '</button>' : `<span class="tersembunyi">${beres[k] ? ', selesai' : ''}</span>`}</li>`).join('')}</ol>`;
     let oto = 0; const lepasOto = () => clearTimeout(oto);

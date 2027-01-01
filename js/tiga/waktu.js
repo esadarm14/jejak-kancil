@@ -1,12 +1,12 @@
 // Lab mesin waktu: enam zaman, dari prasejarah sampai Indonesia modern, masing-masing di atas piringan mesin waktu.
-import { T, V, api, atap, bahan, balok, batu, benda, bendera, bl, bunyi, dua, kayu, kerucut, orang, pasangGaleri, pelana, putar, ragam, satukan, tb, ukir, urut } from './galeri.js';
+import { T, V, api, atap, bahan, balok, batu, benda, bendera, bl, bunyi, dua, kayu, kerucut, orang, pasangGaleri, pelana, putar, ragam, satukan, tb, ukir, urut, kasar } from './galeri.js';
 import { jatuhkan, sembunyi, simpan, utuh } from './rumah.js';
 import { candi } from './situs.js';
 import { kapalLayar } from './pahlawan.js';
 import { pohon3 } from './kelas.js';
 import { kertas } from './panggung.js';
 
-const tanah = (w = '#8FBF5E', r = 1.95) => { const g = new T.Group(); g.add(tb(r, r - 0.12, 0.16, bahan(w, { roughness: 1 }), 0, 0.08, 0, 56), tb(r + 0.1, r + 0.14, 0.1, bahan('#C98A2B', { metalness: 0.75, roughness: 0.3 }), 0, 0.03, 0, 56)); return g; };
+const tanah = (w = '#8FBF5E', r = 1.95) => { const g = new T.Group(); g.add(tb(r, r - 0.12, 0.16, kasar(w), 0, 0.08, 0, 56), tb(r + 0.1, r + 0.14, 0.1, bahan('#C98A2B', { metalness: 0.75, roughness: 0.3 }), 0, 0.03, 0, 56)); return g; };
 const purba = (A) => {
   const g = new T.Group(), b = new T.Group(), m = batu([96, 84, 72], [158, 140, 120], [1, 1]); b.add(tanah('#A9B765')); for (const [x, y, z, r, s] of [[-0.55, 0.7, -0.75, 0.85, [1.15, 1.1, 0.8]], [0.55, 0.6, -0.8, 0.8, [1.1, 1, 0.8]], [0, 1.25, -0.8, 0.75, [1.3, 0.75, 0.8]], [-1.2, 0.35, -0.5, 0.45, [1, 1, 1]], [1.2, 0.35, -0.5, 0.42, [1, 1.1, 1]]]) b.add(benda(new T.IcosahedronGeometry(r, 2), m, x, y, z)), b.children[b.children.length - 1].scale.set(...s); b.add(bl(0.56, '#17100B', 0, 0.55, -0.24, [0.95, 1.1, 0.3])); g.add(satukan(b));
   // Gambar tangan di dinding gua.

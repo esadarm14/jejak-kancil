@@ -1,5 +1,6 @@
 // Adegan 3D untuk lab berhitung: apel, balok, kebun, kue, petak, buku, garis bilangan, jam, warung, dan batu sungai.
 import { T, V, apel3, bahan, benda, bola, bunyi, grup, kayu, kelas3, kotak, satukan, label, pipa, pohon3, tabung, tulisan } from './kelas.js';
+import { kawanan, geoRimbun, geoRumput, pagar, tanah as bahanTanah } from './latar.js';
 import { n as angka } from '../alat.js';
 
 const rupiah = (x) => `Rp${angka(x)}`, urut = (n) => Array.from({ length: n }, (_, i) => i);
@@ -18,7 +19,7 @@ const keranjang = (A) => {
 };
 
 // ---------- Balok nilai tempat ----------
-const U = 0.24, WB = { s: '#FFC62E', p: '#12A0AE', r: '#4B5FD0' }, mb = {}, mBalok = (j) => (mb[j] = bahan(WB[j], { roughness: 0.35, clearcoat: 0.35 })), satuan = () => kotak(U * 0.95, U * 0.95, U * 0.95, mBalok('s'), 0.03);
+const U = 0.24, WB = { s: '#FFB010', p: '#12A0AE', r: '#4B5FD0' }, mb = {}, mBalok = (j) => (mb[j] = bahan(WB[j], { roughness: 0.35, clearcoat: 0.35 })), satuan = () => kotak(U * 0.95, U * 0.95, U * 0.95, mBalok('s'), 0.03);
 const salin = (buat) => { let c = null; return () => { const m = (c ||= satukan(buat())), g = new T.Group(); g.add(...m.children.map((o) => o.clone())); return g; }; };
 const puluhan0 = () => { const m = mBalok('p'), g = new T.Group(); urut(10).forEach((i) => { const q = kotak(U * 0.95, U * 0.95, U * 0.95, m, 0.03); q.position.y = (i + 0.5) * U; g.add(q); }); return g; };
 const ratusan0 = () => { const m = mBalok('r'), g = new T.Group(), geo = new T.RoundedBoxGeometry(U * 0.95, U * 0.95, U * 0.95, 2, 0.03); urut(100).forEach((i) => g.add(benda(geo, m, ((i % 10) - 4.5) * U, (Math.floor(i / 10) + 0.5) * U, 0))); return g; };
@@ -36,7 +37,7 @@ const blok = (A) => {
 };
 const pinjam = (A) => {
   const I = new T.Group(), K = kayu(true); A.S.add(I); const bak = new T.Group(); bak.position.set(3.1, 0, 0.35); [[2.3, 0.1, 2.2, 0, 0.05, 0], [2.3, 0.34, 0.08, 0, 0.2, 1.1], [2.3, 0.34, 0.08, 0, 0.2, -1.1], [0.08, 0.34, 2.2, 1.15, 0.2, 0], [0.08, 0.34, 2.2, -1.15, 0.2, 0]].forEach(([w, h, d, x, y, z]) => { const q = kotak(w, h, d, K); q.position.set(x, y, z); bak.add(q); }); A.S.add(bak);
-  const kb = tulisan('Diambil: 0', { u: 0.5, latar: '#FFE8E1', w: '#B3301F' }), tanda = papan(A, -1, 3.3, -0.5, 0.9), kc = A.kancil(0.95, -4.3, 0, -0.1); kb.position.set(3.1, 2.95, 0); kc.rotation.y = 0.45; A.S.add(kb);
+  const kb = tulisan('Diambil: 0', { u: 0.5, latar: '#FFE8E1', w: '#B3301F' }), tanda = papan(A, -1, 2.95, -0.9, 0.9), kc = A.kancil(0.95, -4.3, 0, -0.1); kb.position.set(3.1, 2.95, 0); kc.rotation.y = 0.45; A.S.add(kb);
   const tp = (i) => V(-3.1 + i * 0.4, 0, 0.1), ts = (i) => V(-0.3 + (i % 5) * 0.36, U / 2, 1.1 - Math.floor(i / 5) * 0.42), kp = (i) => V(2.3 + i * 0.36, 0.1, -0.5), ks = (i) => V(2.3 + (i % 5) * 0.34, 0.1 + U / 2, 0.75 - Math.floor(i / 5) * 0.36);
   let P = [], Q = [], a = [], b = [], asal = 43; const tulis = () => { kb.tulis(`Diambil: ${a.length * 10 + b.length}`); tanda.ganti(P.length * 10 + Q.length); };
   const atur = (n, p, s, x = 0, y = 0) => { I.clear(); asal = n; P = urut(p).map(puluhan); Q = urut(s).map(satuan); a = urut(x).map(puluhan); b = urut(y).map(satuan); P.forEach((o, i) => o.position.copy(tp(i))); Q.forEach((o, i) => o.position.copy(ts(i))); a.forEach((o, i) => o.position.copy(kp(i))); b.forEach((o, i) => o.position.copy(ks(i))); I.add(...P, ...Q, ...a, ...b); tulis(); tanda.langsung(p * 10 + s); };
@@ -49,7 +50,8 @@ const pinjam = (A) => {
 // ---------- Kebun ----------
 const bibit = () => { const g = new T.Group(), h = bahan('#3FA34A', { roughness: 0.6 }); g.add(pipa([[0, 0, 0], [0.01, 0.12, 0], [0, 0.26, 0]], 0.022, h, 8)); for (const s of [-1, 1]) { const d = bola(0.13, s > 0 ? '#63C05A' : h, s * 0.11, 0.3, 0); d.scale.set(1, 0.22, 0.55); d.rotation.z = s * 0.55; g.add(d); } const t = bola(0.1, '#4A2C14'); t.scale.y = 0.35; g.add(t); return g; };
 const kebun = (A) => {
-  const I = new T.Group(); A.S.add(I); const tanda = papan(A, 0, 1.3, -2.1, 0.75), kc = A.kancil(0.9, -2.9, 0, 0.7), G = 0.6; kc.rotation.y = 0.5; let b = 0, k = 4, T0 = [], jml = []; const tanah = bahan('#7A4A24', { roughness: 1 });
+  const I = new T.Group(); A.S.add(I); const tanda = papan(A, 0, 1.3, -2.1, 0.75), kc = A.kancil(0.9, -2.9, 0, 0.7), G = 0.6; kc.rotation.y = 0.5; let b = 0, k = 4, T0 = [], jml = []; const tanah = bahanTanah(true);
+  const bd = kotak(6, 0.1, 4.9, bahanTanah(), 0.05); bd.position.set(0, -0.01, 0.1); const pg = pagar(6.6); pg.position.set(0, 0, -2.75); A.S.add(bd, pg); for (const s of [-1, 1]) { const q = pagar(2.6); q.rotation.y = Math.PI / 2; q.position.set(s * 3.45, 0, -1.45); A.S.add(q); }
   const ps = pohon3(0.9, 1.1); ps.position.set(4.4, 0, -3.2); A.S.add(ps);
   const taruh = (x, y) => V((x - (k - 1) / 2) * G, 0.16, (y - 1) * G), baris = (y) => { const o = kotak(k * G + 0.1, 0.16, G * 0.86, tanah, 0.07); o.position.set(0, 0.07, (y - 1) * G); return o; };
   const pusat = () => { I.position.set(0, 0, -((b - 3) * G) / 2); };
@@ -79,7 +81,7 @@ const pecahan = (A) => {
 
 // ---------- Petak ----------
 const petak = (A) => {
-  const I = new T.Group(), G = 0.72; A.S.add(I); const tanda = papan(A, 0, 0.75, -2, 0.6), kc = A.kancil(0.62, 0, 0, 0), tanah = bahan('#A9845A', { roughness: 1 }), ub = [bahan('#F3E3C2', { roughness: 0.45 }), bahan('#E2784F', { roughness: 0.45 })]; let P = 4, L = 3, isi = 0, sisi = 0, jejak = null;
+  const I = new T.Group(), G = 0.72; A.S.add(I); const tanda = papan(A, 0, 0.75, -2, 0.6), kc = A.kancil(0.62, 0, 0, 0), tanah = bahanTanah(), ub = [bahan('#F3E3C2', { roughness: 0.45 }), bahan('#E2784F', { roughness: 0.45 })]; let P = 4, L = 3, isi = 0, sisi = 0, jejak = null; const pg = pagar(6.6); pg.position.set(0, 0, -2.9); A.S.add(pg);
   const sudut = (i) => { const x = (P * G) / 2 + 0.2, z = (L * G) / 2 + 0.2; return [V(-x, 0, z), V(x, 0, z), V(x, 0, -z), V(-x, 0, -z)][i % 4]; }, tempat = (i) => V(((i % P) - (P - 1) / 2) * G, 0.1, ((L - 1) / 2 - Math.floor(i / P)) * G);
   const ubin = (i) => { const u = kotak(G * 0.95, 0.1, G * 0.95, ub[(i + Math.floor(i / P) * (P % 2 ? 0 : 1)) % 2], 0.03); u.position.copy(tempat(i)); return u; };
   const atur = (p, l, n) => { I.clear(); P = p; L = l; isi = n; sisi = 0; const d = kotak(P * G + 0.06, 0.08, L * G + 0.06, tanah, 0.03); d.position.y = 0.03; I.add(d, ...urut(n).map(ubin)); kc.position.copy(sudut(0)); kc.rotation.y = 0.6; };
@@ -137,7 +139,8 @@ const warung = (A) => {
 // ---------- Batu sungai ----------
 const batu = (A) => {
   const { S } = A, air = benda(new T.PlaneGeometry(40, 7.1, 90, 22).rotateX(-Math.PI / 2), bahan('#1E8FA6', { roughness: 0.08, transparent: true, opacity: 0.93, envMapIntensity: 1.4 }), 0, 0.13, -0.55), g0 = air.geometry.attributes.position, a0 = g0.array.slice(); air.castShadow = false; S.add(air);
-  const Z = (r) => 1.85 - r * 1.45, X = (i) => (i - 1) * 1.75, kc = A.kancil(0.85, 0, 0.12, 3.3), J = { 3: [[3, 4, 5], [7, 6, 8], [10, 11, 9], [13, 12, 14]], 4: [[6, 4, 5], [8, 9, 10], [13, 14, 12], [15, 16, 18]], 6: [[6, 8, 9], [14, 15, 12], [18, 16, 20], [22, 24, 21]] }; for (const [z, w] of [[3.3, 1.1], [-4.45, 1.4]]) { const q = kotak(40, 0.35, w, bahan('#6FB552', { roughness: 1 }), 0.15); q.position.set(0, 0.02, z); S.add(q); } [[-4.5, -4.6], [4.3, -4.7]].forEach(([x, z]) => { const q = pohon3(0.9, 1.1); q.position.set(x, 0, z - 0.4); S.add(q); });
+  const Z = (r) => 1.85 - r * 1.45, X = (i) => (i - 1) * 1.75, kc = A.kancil(0.85, 0, 0.12, 3.3), J = { 3: [[3, 4, 5], [7, 6, 8], [10, 11, 9], [13, 12, 14]], 4: [[6, 4, 5], [8, 9, 10], [13, 14, 12], [15, 16, 18]], 6: [[6, 8, 9], [14, 15, 12], [18, 16, 20], [22, 24, 21]] }; for (const [z, w] of [[3.3, 1.1], [-4.45, 1.4]]) { const q = kotak(40, 0.35, w, bahan('#8DBF62', { roughness: 1 }), 0.15); q.position.set(0, 0.02, z); S.add(q); }
+  { let b = 7; const r = () => (b = (b * 16807) % 2147483647) / 2147483647, K = [], R = []; for (const [z, s] of [[2.78, 1], [-3.72, -1]]) for (let i = 0; i < 64; i++) { const u = 0.1 + r() * 0.22, x = -11 + i * 0.35 + r() * 0.2; if (s > 0 && Math.abs(x) < 0.7) continue; K.push([x, 0.13, z + (r() - 0.5) * 0.3, u * 1.25, u * 0.7, u, r() * 6, ['#A9AFAA', '#8F9A98', '#C4BBA6', '#9DA79A'][i % 4]]); if (i % 2) { const v = 1.3 + r() * 1.3; R.push([x, 0.18, z + s * (0.3 + r() * 0.5), v, v, v, r() * 6, ['#5FA347', '#7DB84F'][i % 4 > 1 ? 1 : 0]]); } } const kr = kawanan(geoRimbun(9), bahan('#fff', { roughness: 0.85, vertexColors: true }), K); kr.castShadow = kr.receiveShadow = true; S.add(kr, kawanan(geoRumput(), bahan('#fff', { side: T.DoubleSide }), R)); } [[-4.5, -4.6], [4.3, -4.7]].forEach(([x, z]) => { const q = pohon3(0.9, 1.1); q.position.set(x, 0, z - 0.4); S.add(q); });
   let n = 3, r = 0, B = [], tetes = []; const mt = bahan('#BFEAF2', { roughness: 0.1, transparent: true, opacity: 0.85 }), I = new T.Group(); S.add(I);
   const atur = (k, mulai = 0) => { I.clear(); tetes = []; n = k; r = mulai; B = J[k].flatMap((b, y) => b.map((v, i) => { const g = new T.Group(), q = benda(new T.SphereGeometry(0.58, 32, 20), bahan(['#9AA5A8', '#87949A', '#A9ABA0'][(i + y) % 3], { roughness: 0.9 })); q.scale.y = 0.36; const l = label(String(v), 0.72, 0.5, { latar: null, u: 0.95, w: '#0B2730' }); l.rotation.x = -Math.PI / 2 + 0.25; l.position.set(0, 0.24, 0.12); g.add(q, l); g.position.set(X(i), 0.12, Z(y)); g.userData = { kunci: String(v), v, y, i, q }; I.add(g); return g; })); const s = B.find((b) => b.userData.y === mulai - 1 && b.userData.v % k === 0); kc.position.copy(s ? V(s.position.x, 0.32, s.position.z) : V(0, 0.2, 3.1)); kc.rotation.y = Math.PI * 0.86; B.forEach((b) => { if (b.userData.y < mulai && b.userData.v % k === 0) b.userData.q.material.color.set('#FFC62E'); }); };
   const cipratan = (x, z) => { for (let i = 0; i < 16; i++) { const q = bola(0.05 + Math.random() * 0.05, mt, x, 0.15, z), a = Math.random() * 6.28; q.castShadow = false; I.add(q); tetes.push([q, Math.cos(a) * 1.3, 2 + Math.random() * 2, Math.sin(a) * 1.3]); } };
