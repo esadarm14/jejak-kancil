@@ -86,7 +86,7 @@ export function kelas3(p, o) {
   k0.r *= 1.2;
   const W = dunia(p, { label: o.label, fov: 34, paparan: o.latar === 'luar' ? 0.84 : 0.92, lebarAcuan: (k0.sisi || 4) / (0.263 * k0.r), kamera: k0, langkah: (dt, t) => {
     terakhir = t; for (const g of [...gerakan]) { if (!gerakan.has(g)) continue; if (g.tunda > 0 && !diamSaja()) { g.tunda -= dt; continue; } g.t = diamSaja() ? 1 : Math.min(1, g.t + dt / g.lama); g.pada(g.t); if (g.t >= 1) { gerakan.delete(g); g.ya(); } } if (gerakan.size) W.terus();
-    karakter.forEach((c) => c.hidup(t)); B?.langkah?.(dt, t); const kotakLabel = []; for (const [n, q] of L) { const a = B.titik?.[n]; if (a) q.pada(typeof a === 'function' ? a() : a, W.C, true, kotakLabel); }
+    karakter.forEach((c) => c.hidup(t)); B?.langkah?.(dt, t); const kotakLabel = []; for (const [n, q] of L) { const a = typeof n === 'string' ? B.titik?.[n] : n; if (a) q.pada(typeof a === 'function' ? a() : a, W.C, true, kotakLabel); }
   } });
   const A = { W, S: W.S, p, T,
     /** Menjalankan pada(k) dari 0 sampai 1. */
@@ -105,10 +105,12 @@ export function kelas3(p, o) {
     sorak: (k, d = 1.6) => { k.sikap = 'sorak'; return A.jeda(d).then(() => { k.sikap = 'diam'; }); },
     kamera: (x) => { Object.assign(W.K, x); W.minta(); }, acak: (a) => a[Math.floor(Math.random() * a.length)],
     /** Dipanggil setelah satu aksi selesai dianimasikan. */
-    hitung: () => G?.hitung(), segar: () => G?.segar(), latar: null, saatIni: () => kini };
+    hitung: () => G?.hitung(),
+    /** Mengganti label di adegan. D: [[titik atau fungsi, teks], ...]. */
+    tandai: (D) => { bersihLabel(); L = D.map(([v, t]) => [v, tanda(p, t)]); W.minta(); }, segar: () => G?.segar(), latar: null, saatIni: () => kini };
   A.latar = pasangLatar(W.S, o.latar || 'meja'); B = o.buat(A);
-  W.label(o.label); const ketuk = (e) => { if (!B.ketuk || !kini || !G) return; const h = W.sinar(e, B.ketuk.map((x) => x)); if (!h) return; let q = h.object; while (q && q.userData.kunci === undefined) q = q.parent; if (q) B.diketuk(q.userData.kunci, kini); };
-  let bawah = null; W.tangkap = { turun(e) { bawah = [e.clientX, e.clientY]; }, lewat(e) { if (B.ketuk) W.el.style.cursor = W.sinar(e, B.ketuk) ? 'pointer' : ''; }, naik(e) { if (bawah && Math.hypot(e.clientX - bawah[0], e.clientY - bawah[1]) < 8) ketuk(e); bawah = null; } };
+  W.label(o.label); const ketuk = (e) => { if (!B.ketuk || !kini || !G) return; const h = W.sinar(e, B.ketuk.map((x) => x)); if (!h) return; let q = h.object; while (q && q.userData.kunci === undefined) q = q.parent; if (!q) return; const k = typeof q.userData.kunci === 'function' ? q.userData.kunci(h.point) : q.userData.kunci; if (k !== null) (B.diketuk || A.tekan)(k, kini); };
+  let bawah = null; W.tangkap = { gerak: (e, dx, dy) => B.geser?.(dx, dy), turun(e) { bawah = [e.clientX, e.clientY]; }, lewat(e) { if (B.ketuk) W.el.style.cursor = W.sinar(e, B.ketuk) ? 'pointer' : ''; }, naik(e) { if (bawah && Math.hypot(e.clientX - bawah[0], e.clientY - bawah[1]) < 8) ketuk(e); bawah = null; } };
   const bersihLabel = () => { L.forEach(([, q]) => q.buang()); L = []; };
   return { bersih() { hidup = false; gerakan.clear(); bersihLabel(); W.bersih(); }, zum: W.dekat, dunia: W, tamat: M.tamat, adegan: B, siap: () => B.awal?.(),
     tugas: M.topik.map((q) => ({ nama: q.nama, teks: q.nama, guru(el, selesai) {

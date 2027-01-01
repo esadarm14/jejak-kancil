@@ -164,4 +164,53 @@ export const MATERI = {
     { k: 'urut', coba: 'urut', teks: 'Sekarang kamu yang menjalankan siklusnya. Ketuk tahapnya sesuai urutan, mulai dari laut.', hasil: 'Evaporasi, kondensasi, presipitasi, lalu infiltrasi. Urutannya tepat!' },
     { k: 'gundul', coba: 'rimba', teks: 'Hutannya habis ditebang, jadi air hujan meluncur deras ke sungai. Buat lebih banyak air meresap ke tanah.', hasil: 'Akar pohon membantu air meresap. Sungainya tidak meluap, dan tanah menyimpan air.', tunjuk: [['tanah', 'Air tanah']] },
     { k: 'lengkap', teks: 'Terakhir. Uap air menjadi titik-titik air di awan. Apa nama tahap ini?', opsi: ['Kondensasi', 'Evaporasi', 'Infiltrasi'], benar: 0, jelas: 'Kondensasi terjadi karena udara di atas dingin.' }], 'Jalankan siklusnya') },
+  // ---------- IPS kelas 1 ----------
+  globe: { tamat: 'Kamu sudah keliling dunia bersama Kancil! Ayo ceritakan perjalananmu kepada keluarga.', topik: dua([
+    { k: 'awal', teks: 'Halo! Ini globe, tiruan Bumi yang kecil. Bumi kita bulat seperti bola.', lanjut: 'Ayo mulai' },
+    { k: 'awal', teks: 'Geser globenya dengan jarimu, atau tekan tombol ini.', aksi: 'Putar globe', perlu: 2, hasil: 'Yang biru itu air. Yang hijau dan cokelat itu daratan.' },
+    { k: 'benua', teks: 'Daratan yang sangat luas namanya benua. Ayo nyalakan semuanya.', aksi: 'Nyalakan benua', perlu: 7, hasil: 'Ada tujuh benua! Asia yang paling luas.' },
+    { k: 'samudra', teks: 'Air yang sangat luas namanya samudra. Ayo terbang melewatinya.', aksi: 'Terbang ke samudra', perlu: 5, hasil: 'Ada lima samudra. Yang paling luas Samudra Pasifik.' },
+    { k: 'garis', teks: 'Di tengah Bumi ada garis khayal. Tidak terlihat, tetapi penting.', aksi: 'Gambar garisnya', perlu: 1, hasil: 'Namanya garis khatulistiwa. Garis ini membagi Bumi menjadi bagian utara dan selatan.' },
+    { k: 'kita', teks: 'Di mana negara kita? Ayo cari bersama.', aksi: 'Cari Indonesia', perlu: 1, hasil: 'Ini Indonesia! Letaknya di benua Asia, dan dilewati garis khatulistiwa.' },
+    { k: 'kita2', teks: 'Jadi, Indonesia ada di benua apa?', opsi: ['Asia', 'Afrika', 'Eropa'], benar: 0, jelas: 'Indonesia ada di benua Asia.' }], [
+    { k: 'cari', coba: 'b1', teks: 'Putar globenya, lalu ketuk benua Afrika.', hasil: 'Betul, itu Afrika! Di sana ada singa dan jerapah.' },
+    { k: 'cari', coba: 'pasifik', teks: 'Sekarang ketuk Samudra Pasifik, samudra yang paling luas.', hasil: 'Betul, itu Samudra Pasifik!' },
+    { k: 'cari', coba: 'Indonesia', teks: 'Cari dan ketuk Indonesia.', hasil: 'Hebat! Kamu menemukan negara kita.' },
+    { k: 'bebas', bebas: true, teks: 'Sekarang jelajahi dunia. Ketuk negara atau laut mana saja, Kancil akan menyebut namanya.' }], 'Jelajahi dunia') },
+  peta: { tamat: 'Hebat, kamu sudah menjelajahi Indonesia! Negara kita sangat luas dan indah.', topik: dua([
+    { k: 'awal', teks: 'Halo! Ini peta Indonesia, negara kita. Warna biru itu laut, yang lain daratan.', lanjut: 'Ayo mulai' },
+    { k: 'pulau', teks: 'Indonesia punya banyak sekali pulau. Ayo kunjungi lima pulau besar.', aksi: 'Kunjungi pulau', perlu: 5, hasil: 'Sumatra, Jawa, Kalimantan, Sulawesi, dan Papua. Itulah lima pulau besar.' },
+    { k: 'provinsi', teks: 'Negara kita dibagi menjadi provinsi. Di Pulau Jawa ada berapa, ya?', aksi: 'Angkat provinsi', perlu: 6, hasil: 'Ada enam provinsi di Pulau Jawa. Di seluruh Indonesia ada 38 provinsi.' },
+    { k: 'ibu', teks: 'Tiap provinsi punya ibu kota. Di sana gubernur bekerja.', aksi: 'Pasang bendera', perlu: 1, hasil: 'Ibu kota Jawa Barat adalah Bandung. Ibu kota Jawa Timur adalah Surabaya.' },
+    { k: 'kab', teks: 'Provinsi dibagi lagi menjadi kabupaten dan kota. Ini Yogyakarta.', aksi: 'Buka wilayahnya', perlu: 1, hasil: 'Ada empat kabupaten dan satu kota. Tempat tinggalmu juga punya kabupaten atau kota.' },
+    { k: 'batas', teks: 'Ujung wilayah sebuah negara namanya batas. Siapa tetangga kita di darat?', aksi: 'Lihat batasnya', perlu: 3, hasil: 'Tetangga kita di darat adalah Malaysia, Papua Nugini, dan Timor Leste.' },
+    { k: 'awal', teks: 'Negara kita dibagi menjadi wilayah yang namanya apa?', opsi: ['Provinsi', 'Samudra', 'Benua'], benar: 0, jelas: 'Indonesia punya 38 provinsi.' }], [
+    { k: 'cari', coba: 'kalimantan', teks: 'Ayo ketuk Pulau Kalimantan.', hasil: 'Betul! Di Kalimantan ada hutan lebat dan orang utan.' },
+    { k: 'cari', coba: 'papua', teks: 'Sekarang ketuk Pulau Papua, di ujung timur.', hasil: 'Betul, itu Papua! Di sana ada burung cenderawasih.' },
+    { k: 'cari', coba: 'jawa', teks: 'Terakhir, ketuk Pulau Jawa.', hasil: 'Betul, itu Pulau Jawa! Penduduknya paling banyak.' },
+    { k: 'bebas', bebas: true, teks: 'Ketuk provinsi mana saja. Setelah itu, buka untuk melihat kabupaten dan kotanya.' }], 'Jelajahi Indonesia') },
+  bentang: { tamat: 'Kamu penjelajah yang hebat! Coba lihat ke luar, bentang alam apa yang ada di dekat rumahmu?', topik: dua([
+    { k: 'awal', teks: 'Halo! Permukaan Bumi tidak rata. Ada yang tinggi dan ada yang rendah. Namanya bentang alam.', lanjut: 'Ayo jelajahi' },
+    { k: 'gunung', teks: 'Ini gunung. Bentuknya sangat tinggi, dan puncaknya runcing.', aksi: 'Daki gunungnya', perlu: 3, hasil: 'Kancil sampai di puncak! Udara di atas gunung dingin sekali.', tunjuk: [['gunung', 'Gunung']] },
+    { k: 'tinggi', teks: 'Ini dataran tinggi. Tanahnya datar, tetapi letaknya tinggi.', aksi: 'Tanam sayur', perlu: 3, hasil: 'Udaranya sejuk. Kol dan wortel tumbuh subur di sini.', tunjuk: [['tinggi', 'Dataran tinggi']] },
+    { k: 'sungai', teks: 'Ini sungai. Ke mana airnya mengalir? Ayo hanyutkan perahu kertas.', aksi: 'Hanyutkan perahu', perlu: 1, hasil: 'Perahunya sampai ke laut! Air mengalir dari tempat tinggi ke tempat rendah.', tunjuk: [['sungai', 'Sungai']] },
+    { k: 'rendah', teks: 'Ini dataran rendah. Tanahnya datar, dan letaknya dekat dengan laut.', aksi: 'Bangun rumah', perlu: 3, hasil: 'Banyak orang tinggal di dataran rendah. Di sini juga ada sawah.', tunjuk: [['rendah', 'Dataran rendah']] },
+    { k: 'pantai', teks: 'Ini pantai, tempat daratan bertemu laut.', aksi: 'Buat istana pasir', perlu: 3, hasil: 'Istananya jadi! Di pantai ada pasir, ombak, dan pohon kelapa.', tunjuk: [['pantai', 'Pantai']] },
+    { k: 'awal', teks: 'Tempat daratan bertemu laut namanya apa?', opsi: ['Pantai', 'Gunung', 'Sungai'], benar: 0, jelas: 'Daratan bertemu laut di pantai.' }], [
+    { k: 'cari', coba: 'gunung', teks: 'Ayo ketuk tempat yang paling tinggi.', hasil: 'Betul, itu gunung!' },
+    { k: 'cari', coba: 'sungai', teks: 'Ketuk air yang mengalir dari gunung ke laut.', hasil: 'Betul, itu sungai!' },
+    { k: 'cari', coba: 'tinggi', teks: 'Ketuk tanah datar yang letaknya tinggi.', hasil: 'Betul, itu dataran tinggi!' },
+    { k: 'bebas', bebas: true, teks: 'Sekarang jelajahi sesukamu. Ketuk tempat mana saja.' }], 'Cari tempatnya') },
+  cuaca: { tamat: 'Hebat, kamu sudah mengenal cuaca! Besok pagi, lihat langit dan sebutkan cuacanya.', topik: dua([
+    { k: 'cerah', teks: 'Halo! Lihat langitnya. Keadaan udara dan langit hari ini namanya cuaca.', lanjut: 'Ayo mulai' },
+    { k: 'ganti', teks: 'Cuaca bisa berubah. Ayo ganti cuacanya dan lihat apa yang terjadi.', aksi: 'Ganti cuaca', perlu: 4, hasil: 'Ada cuaca cerah, berawan, berangin, hujan, dan badai petir.' },
+    { k: 'hujan', teks: 'Hujan turun. Kancil perlu apa supaya tidak basah?', opsi: ['Payung', 'Kipas', 'Topi pantai'], benar: 0, jelas: 'Dengan payung, badan Kancil tetap kering.' },
+    { k: 'musim', teks: 'Di Indonesia ada dua musim. Ayo lihat bedanya.', aksi: 'Ganti musim', perlu: 2, hasil: 'Musim kemarau jarang hujan. Musim hujan sering turun hujan.' },
+    { k: 'padi', teks: 'Cuaca berpengaruh pada pekerjaan. Petani butuh air untuk menanam padi.', aksi: 'Tanam padi', perlu: 3, hasil: 'Padinya tumbuh karena cukup air. Saat kemarau panjang, sawah bisa kering.' },
+    { k: 'iklim', teks: 'Cuaca yang biasa terjadi di suatu tempat selama bertahun-tahun namanya iklim.', aksi: 'Jelajahi iklim', perlu: 3, hasil: 'Indonesia beriklim tropis, hangat sepanjang tahun. Gurun panas dan kering. Kutub dingin dan bersalju.' },
+    { k: 'cerah', teks: 'Di Indonesia ada berapa musim?', opsi: ['Dua', 'Empat', 'Tujuh'], benar: 0, jelas: 'Musim kemarau dan musim hujan.' }], [
+    { k: 'atur', coba: 'cerah', teks: 'Kancil mau menjemur baju. Pilih cuaca yang cocok.', hasil: 'Betul! Saat cerah, bajunya cepat kering.' },
+    { k: 'atur', coba: 'hujan', teks: 'Sawahnya kering. Pilih cuaca yang membantu petani.', hasil: 'Betul! Air hujan membuat sawah basah lagi.' },
+    { k: 'atur', coba: 'angin', teks: 'Kancil mau main layang-layang. Cuaca apa yang cocok?', hasil: 'Betul! Angin membuat layang-layang terbang tinggi.' },
+    { k: 'bebas', bebas: true, teks: 'Sekarang kamu yang mengatur langit. Pilih cuaca sesukamu.' }], 'Atur cuacanya') },
 };
