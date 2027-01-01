@@ -1,5 +1,7 @@
 // Ujian bab dan latihan sumatif: sepuluh soal pilihan ganda, dengan atau tanpa batas waktu.
 import { kelasSendiri } from '../maju.js';
+import { hentikan } from '../suara-guru.js';
+import { KELAS_BERSUARA } from '../soal/ucapan.js';
 import { KONFIG } from '../konfig.js';
 import { $, $$, aman } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
@@ -13,11 +15,11 @@ import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
 export function ujianBab(id) {
   const b = cariBab(id); if (!b) return null;
-  return layarUjian({ id, judul: `Ujian ${b.judul}`, isi: b.isi, mapel: b.mapel, besar: b.kelas <= 2, pulang: `#bab-${id}`, lanjut: kelasSendiri(b), cakupan: `Soalnya dari semua topik di bab ${b.judul}.` });
+  return layarUjian({ id, judul: `Ujian ${b.judul}`, isi: b.isi, mapel: b.mapel, besar: b.kelas <= 2, pulang: `#bab-${id}`, bersuara: b.kelas <= KELAS_BERSUARA, lanjut: kelasSendiri(b), cakupan: `Soalnya dari semua topik di bab ${b.judul}.` });
 }
 export function sumatif(kelas, m, jenis, sem = 0) {
   const pakai = babSumatif(kelas, m, jenis, sem); if (!pakai.length) return null;
-  return layarUjian({ id: `s-${kelas}-${m}-${jenis}${sem ? `-${sem}` : ''}`, judul: `Latihan ${jenis.toUpperCase()}${sem ? ` semester ${sem}` : ''} ${namaMapel(m, kelas)} ${KELAS[kelas].nama}`, isi: pakai.flatMap((b) => b.isi), mapel: m, besar: kelas <= 2, pulang: `#mapel-${kelas}-${m}`, cakupan: `Soalnya dari bab ${pakai.map((b) => b.judul).join(', ')}.` });
+  return layarUjian({ id: `s-${kelas}-${m}-${jenis}${sem ? `-${sem}` : ''}`, judul: `Latihan ${jenis.toUpperCase()}${sem ? ` semester ${sem}` : ''} ${namaMapel(m, kelas)} ${KELAS[kelas].nama}`, isi: pakai.flatMap((b) => b.isi), mapel: m, besar: kelas <= 2, pulang: `#mapel-${kelas}-${m}`, bersuara: kelas <= KELAS_BERSUARA, cakupan: `Soalnya dari bab ${pakai.map((b) => b.judul).join(', ')}.` });
 }
 export function tka(kelas, m) {
   const B = babTka(kelas, m); if (!B.length) return null;
@@ -25,7 +27,7 @@ export function tka(kelas, m) {
 }
 const jamnya = (d) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`;
 
-function layarUjian({ lanjut = false, id, judul, isi, mapel, besar, pulang, cakupan, jumlah = KONFIG.soalPerUjian, menitnya = KONFIG.menitUjian }) {
+function layarUjian({ lanjut = false, bersuara = false, id, judul, isi, mapel, besar, pulang, cakupan, jumlah = KONFIG.soalPerUjian, menitnya = KONFIG.menitUjian }) {
   const kisi = [...new Set(isi.map(([r, p]) => judulMisi(r, p)))];
   const kunci = `ujian-${id}`, lama = data().ujian[id];
   const html = `<div class="layar"><h1 class="tersembunyi">${aman(judul)}</h1><div class="palang"><div class="nama"><a class="bulat" href="${pulang}" aria-label="Keluar dari ujian">${ikon('tutup')}</a><span>${aman(judul)}</span></div><div data-waktu></div><div></div></div><div class="tubuh"></div><div class="bawah"></div></div>`;
@@ -45,8 +47,8 @@ function layarUjian({ lanjut = false, id, judul, isi, mapel, besar, pulang, caku
     };
     const nomor = () => `<nav class="nomor-soal" aria-label="Nomor soal">${soal.map((_, i) => { const a = S.jawab[i] != null, r = S.ragu[i]; return `<button type="button" data-ke="${i}" class="${r ? 'ragu' : a ? 'isi' : ''}" ${i === S.i ? 'aria-current="true"' : ''} aria-label="Soal ${i + 1}, ${r ? 'ragu-ragu' : a ? 'sudah dijawab' : 'belum dijawab'}">${i + 1}</button>`; }).join('')}</nav>`;
     const buka = (i) => {
-      S.i = i; simpan(); diam(); const q = soal[i], akhir = i === soal.length - 1;
-      tubuh.innerHTML = `${nomor()}${htmlSoal(q, { besar })}`; const f = $('#jawab', el); isikan(f, q, S.jawab[i]); pasangSoal(f, q);
+      S.i = i; simpan(); if (bersuara) hentikan(); else diam(); const q = soal[i], akhir = i === soal.length - 1;
+      tubuh.innerHTML = `${nomor()}${htmlSoal(q, { besar, bersuara })}`; const f = $('#jawab', el); isikan(f, q, S.jawab[i]); pasangSoal(f, q, undefined, { bersuara });
       f.addEventListener('change', () => { S.jawab[i] = jawaban(f, q); simpan(); $('.nomor-soal', el).outerHTML = nomor(); ikat(); tombol(); });
       f.addEventListener('submit', (e) => { e.preventDefault(); if (!akhir) buka(i + 1); });
       ikat(); tombol(); window.scrollTo(0, 0); if (document.activeElement === document.body) $('.tanya', tubuh).focus({ preventScroll: true });
@@ -61,7 +63,7 @@ function layarUjian({ lanjut = false, id, judul, isi, mapel, besar, pulang, caku
       if (akhir && !cukup) bawah.insertAdjacentHTML('afterbegin', `<span class="kecil" style="width:100%">Jawab paling sedikit ${Math.ceil(soal.length / 2)} soal untuk mengumpulkan.</span>`);
     };
     const kumpul = (habis) => {
-      clearInterval(detak); $$('dialog').forEach((d) => d.close()); papan.innerHTML = '';
+      if (bersuara) hentikan(); clearInterval(detak); $$('dialog').forEach((d) => d.close()); papan.innerHTML = '';
       const hasil = soal.map((q, i) => (S.jawab[i] == null ? { benar: false, belok: null, jelas: 'Soal ini belum dijawab.' } : periksa(q, S.jawab[i]))), benar = hasil.filter((x) => x.benar).length, nilai = Math.round((benar / soal.length) * 100), menit = Math.min(menitnya, Math.max(1, Math.round((Date.now() - S.mulai) / 60000)));
       soal.forEach((q, i) => { if (S.jawab[i] != null) catatSoal(q, hasil[i], S.jawab[i]); }); catatUjian(id, nilai, S.cara === 'simulasi' ? menit : 0); hapusSesi(kunci); bunyi.selesai();
       const T = {}; soal.forEach((q, i) => { const t = (T[q.topik] ||= [0, 0]); t[1]++; if (hasil[i].benar) t[0]++; });
