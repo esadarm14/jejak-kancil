@@ -58,4 +58,4 @@ def main():
         for f in os.listdir(KE):
             if f.split('.')[0] not in I: os.remove(os.path.join(KE, f))
         print(len(I), 'rekaman', round(sum(v[-1] for v in I.values())), 'detik')
-main()
+if __name__ == '__main__': main()
