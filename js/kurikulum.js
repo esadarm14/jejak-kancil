@@ -76,13 +76,13 @@ b(4, 'mtk', 'Pecahan senilai', 'Pecahan yang tulisannya berbeda, besarnya sama.'
 b(4, 'mtk', 'Luas dan keliling', 'Mengukur bidang dan tepinya.', ['luasPP', 'kelilingPP', ['ubahSatuan', { jenis: 'berat' }]], ['petak']);
 b(4, 'mtk', 'Diagram dan pola bilangan', 'Membaca data dan mencari pola.', ['bacaDiagram', 'pola', 'ceritaDua'], ['diagram']);
 b(4, 'ipas', 'Gaya dan perubahan wujud', 'Dorongan, tarikan, panas, dan dingin.', [G('gaya'), P('ubahWujud')], ['wujud']);
-b(4, 'ipas', 'Kekayaan Indonesia', 'Provinsi, ibu kota, dan rumah adat.', [P('ibuKota', true), P('rumahAdat')], ['peta', 'globe', 'bentang']);
+b(4, 'ipas', 'Kekayaan Indonesia', 'Provinsi, ibu kota, dan rumah adat.', [P('ibuKota', true), P('rumahAdat')], ['peta', 'rumah', 'situs', 'waktu', 'globe', 'bentang']);
 b(4, 'bindo', 'Ide pokok paragraf', 'Menemukan inti bacaan.', [Q('idePokok'), Q('hubung')], []);
 b(4, 'bindo', 'Ungkapan dan kata baku', 'Arti ungkapan dan tulisan yang baku.', [P('ungkapan'), 'kataBaku'], []);
 b(4, 'bindo', 'Cerita dan teks informasi', 'Membaca cerita dan bacaan pengetahuan.', [Q('bacaCerita'), Q('bacaInfo')], []);
 b(4, 'bing', 'Am, is, are', 'Kalimat dengan to be.', ['tobe', P('kegiatan', true)], ['kata']);
 b(4, 'bing', 'Where is it?', 'Letak benda dan percakapan pendek.', ['letak', Q('dialog')], []);
-b(4, 'ppkn', 'Keberagaman budaya', 'Tari, rumah adat, dan sikap menghargai.', [P('tarian'), P('rumahAdat'), Q('rukun')], []);
+b(4, 'ppkn', 'Keberagaman budaya', 'Tari, rumah adat, dan sikap menghargai.', [P('tarian'), P('rumahAdat'), Q('rukun')], ['budaya', 'busana', 'rumah']);
 b(4, 'ppkn', 'Bhinneka Tunggal Ika', 'Semboyan negara dan hidup rukun.', [Q('bhinneka'), Q('rukun')], ['sila']);
 // ---------- Kelas 5 ----------
 b(5, 'mtk', 'Operasi campuran, FPB, dan KPK', 'Urutan hitung, faktor, dan kelipatan.', ['operasiCampur', 'cariFpb', 'cariKpk'], ['batu']);
@@ -117,7 +117,7 @@ b(6, 'bindo', 'Memahami teks informasi', 'Isi tersurat, tersirat, dan simpulan.'
 b(6, 'bing', 'Yesterday', 'Kejadian yang sudah lewat.', ['past', U('sentence')], []);
 b(6, 'bing', 'Bigger than', 'Membandingkan dua hal.', ['lebihDari', 'sedang'], []);
 b(6, 'bing', 'Reading stories', 'Membaca cerita dan kejadian lampau.', [Q('readShort'), 'past'], []);
-b(6, 'ppkn', 'Lahirnya Pancasila', 'Perumusan dan tanggal pentingnya.', [Q('lahirPancasila'), P('peristiwa', true)], []);
+b(6, 'ppkn', 'Lahirnya Pancasila', 'Perumusan dan tanggal pentingnya.', [Q('lahirPancasila'), P('peristiwa', true)], ['pahlawan', 'waktu']);
 b(6, 'ppkn', 'Persatuan dalam keberagaman', 'Sumpah Pemuda dan sikap sesuai sila.', [Q('bhinneka'), G('sikapSila')], ['sila']);
 // ---------- Kelas 7 ----------
 b(7, 'mtk', 'Bilangan bulat', 'Tambah, kurang, dan kali bilangan negatif.', ['bulatTambah', 'bulatKurang', 'bulatKali'], ['garis']);
@@ -151,7 +151,7 @@ b(8, 'bindo', 'Kalimat aktif, pasif, dan imbuhan', 'Mengubah kalimat dan kata.',
 b(8, 'bindo', 'Membaca kritis', 'Menilai alasan, data, dan simpulan.', [Q('bacaKritis'), G('teks')], []);
 b(8, 'bing', 'Past and comparison', 'Kejadian lampau dan perbandingan.', ['past', 'lebihDari'], []);
 b(8, 'bing', 'Rules and plans', 'Kewajiban, saran, dan rencana.', [Q('modal'), Q('masaDepan')], []);
-b(8, 'ppkn', 'Lembaga negara', 'Pembagian kekuasaan dan peristiwa penting.', [G('lembaga'), P('peristiwa', true)], []);
+b(8, 'ppkn', 'Lembaga negara', 'Pembagian kekuasaan dan peristiwa penting.', [G('lembaga'), P('peristiwa', true)], ['pahlawan', 'waktu']);
 b(8, 'ppkn', 'Negara hukum dan konstitusi', 'UUD 1945 dan lembaga negara.', [Q('konstitusi'), G('lembaga')], []);
 // ---------- Kelas 9 ----------
 b(9, 'mtk', 'Pangkat dan bentuk akar', 'Sifat pangkat dan menyederhanakan akar.', ['pangkatKali', 'sederhanaAkar'], []);
