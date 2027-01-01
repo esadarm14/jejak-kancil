@@ -7,7 +7,7 @@ const bola = (x, y, r, w = '#0A7C8C') => `<circle cx="${x.toFixed(1)}" cy="${y.t
 const wujud = (t) => (t <= 0 ? 'padat' : t < 100 ? 'cair' : 'gas');
 const NAMA = { padat: ['Es, wujud padat', 'Partikelnya rapat dan hanya bergetar di tempat.'], cair: ['Air, wujud cair', 'Partikelnya masih dekat, tetapi bisa bergeser.'], gas: ['Uap air, wujud gas', 'Partikelnya berjauhan dan bergerak bebas.'] };
 export default {
-  id: 'wujud', judul: 'Es, air, dan uap', mapel: 'ipas', untuk: 'Kelas 3 sampai 7', ket: 'Ubah suhunya dan lihat gerak partikelnya.', bantu: 'Air membeku di 0 °C dan mendidih di 100 °C.',
+  id: 'wujud', tiga: () => import('../tiga/alam.js').then((m) => ({ pasang: m.pasang('wujud') })), foto: 'gambar/lab/wujud.webp', judul: 'Es, air, dan uap', mapel: 'ipas', untuk: 'Kelas 3 sampai 7', ket: 'Ubah suhunya dan lihat gerak partikelnya.', bantu: 'Air membeku di 0 °C dan mendidih di 100 °C.',
   gambar: tajuk(`<rect width="320" height="180" fill="#DDF3DF"/><path d="M36 60V150H100V60M128 60V150H192V60M220 60V150H284V60" fill="none" stroke="${T}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => bola(52 + (i % 3) * 16, 104 + Math.floor(i / 3) * 16, 7.5)).join('')}${[[140, 138], [157, 140], [175, 138], [148, 122], [167, 123], [182, 124], [138, 121]].map(([x, y]) => bola(x, y, 7.5)).join('')}${[[232, 40], [270, 56], [240, 86], [268, 118], [234, 134], [290, 28]].map(([x, y]) => bola(x, y, 7.5)).join('')}`),
   pasang(p) {
     const N = { t: 25 }, P = Array.from({ length: 30 }, (_, i) => ({ i, a: i * 2.4, b: i * 1.7 })), W = 620, H = 340; let w = 0, suhu = 25, beku = 0, sembur = 0, letup = 0;

@@ -7,7 +7,7 @@ import { diamSaja } from '../gerak.js';
 const BARIS = 4, KALI = [2, 3, 4, 6, 7];
 const batu = (x, y, t, w = '#B9C4CB') => `<ellipse cx="${x}" cy="${y + 7}" rx="37" ry="21" fill="#04566A" opacity=".4"/><ellipse cx="${x}" cy="${y}" rx="36" ry="20" fill="${w}"/>${teks(x, y + 8, t, { u: 24 })}`;
 export default {
-  id: 'batu', bunyiSendiri: true, suasana: 'sungai', judul: 'Lompat batu', mapel: 'mtk', untuk: 'Kelas 2 sampai 5', ket: 'Bantu Kancil menyeberang lewat batu kelipatan.', bantu: 'Di setiap baris hanya satu batu yang kuat. Pilih yang merupakan kelipatan.',
+  id: 'batu', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('batu') })), foto: 'gambar/lab/batu.webp', bunyiSendiri: true, suasana: 'sungai', judul: 'Lompat batu', mapel: 'mtk', untuk: 'Kelas 2 sampai 5', ket: 'Bantu Kancil menyeberang lewat batu kelipatan.', bantu: 'Di setiap baris hanya satu batu yang kuat. Pilih yang merupakan kelipatan.',
   gambar: tajuk(`<rect width="320" height="180" fill="#1D94A0"/><path d="M0 0H320V26Q160 44 0 26z" fill="#2E9A57"/><path d="M0 180H320V160Q160 142 0 160z" fill="#2E9A57"/>${batu(70, 70, 14)}${batu(160, 62, 18, '#FFC62E')}${batu(250, 70, 20)}${batu(110, 118, 9, '#FFC62E')}${batu(210, 120, 10)}${kancil('sorak').replace('<svg ', '<svg x="124" y="-2" width="72" height="66" ')}`),
   pasang(p) {
     let n = 2, di = 0, R = [], jatuh = 0;

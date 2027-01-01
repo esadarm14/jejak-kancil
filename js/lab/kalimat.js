@@ -15,7 +15,7 @@ export function janggal({ S, P, O, K }) {
   return '';
 }
 export default {
-  id: 'kalimat', judul: 'Pabrik kalimat', mapel: 'bindo', untuk: 'Kelas 4 sampai 8', ket: 'Rangkai subjek, predikat, objek, dan keterangan.', bantu: 'Pilih satu kata di tiap kolom. Objek dan keterangan boleh kosong.',
+  id: 'kalimat', tiga: () => import('../tiga/alam.js').then((m) => ({ pasang: m.pasang('kalimat') })), foto: 'gambar/lab/kalimat.webp', judul: 'Pabrik kalimat', mapel: 'bindo', untuk: 'Kelas 4 sampai 8', ket: 'Rangkai subjek, predikat, objek, dan keterangan.', bantu: 'Pilih satu kata di tiap kolom. Objek dan keterangan boleh kosong.',
   gambar: tajuk(`<rect width="320" height="180" fill="#FBE1EB"/>${[['S', 'Rina', 14, 66], ['P', 'membaca', 84, 100], ['O', 'buku', 188, 60]].map(([k, t, x, w]) => `<rect x="${x}" y="58" width="${w}" height="48" rx="10" fill="${W[k]}"/>${teks(x + w / 2, 89, t, { u: 20, w: '#fff' })}`).join('')}<rect x="252" y="58" width="56" height="48" rx="10" fill="none" stroke="${W.K}" stroke-width="4" stroke-dasharray="8 7"/>${teks(280, 90, '?', { u: 26, w: W.K })}<path d="M10 128H310" stroke="#12323B" stroke-width="9" stroke-linecap="round"/>${[34, 97, 160, 223, 286].map((x) => `<circle cx="${x}" cy="142" r="11" fill="#12323B"/><circle cx="${x}" cy="142" r="4" fill="#FFC62E"/>`).join('')}`),
   pasang(p) {
     const N = { S: 'Rina', P: 'membaca', O: '', K: '' };

@@ -1,0 +1,155 @@
+// Materi lab 3D untuk SD. Kancil menerangkan, anak menggerakkan bendanya, lalu mencoba sendiri.
+// Langkah: { k: keadaan adegan, teks, tunjuk?: [[titik, label]], aksi?, perlu?, hasil?, opsi?, benar?, jelas?, coba?, lanjut? }
+// coba: tantangan bebas; syaratnya diperiksa oleh adegannya di js/tiga.
+const dua = (belajar, coba, nama = 'Coba sendiri') => [{ nama: 'Belajar', langkah: belajar }, { nama, langkah: coba }];
+
+export const MATERI = {
+  keranjang: { tamat: 'Hebat, keranjangmu penuh! Kamu sudah bisa menghitung sampai belasan.', topik: dua([
+    { k: 'awal', teks: 'Halo, aku Kancil! Hari ini kita memetik apel. Tiap apel yang masuk, kita hitung bersama.', lanjut: 'Ayo petik' },
+    { k: 'kosong', teks: 'Petik lima apel. Lihat angkanya bertambah satu setiap kali apel masuk.', aksi: 'Petik satu', perlu: 5, hasil: 'Satu, dua, tiga, empat, lima. Ada lima apel di keranjang.' },
+    { k: 'lima', teks: 'Kalau aku memetik satu lagi, apelnya jadi berapa?', opsi: ['6', '4', '10'], benar: 0, jelas: 'Setelah lima adalah enam.' },
+    { k: 'lima', teks: 'Petik lima lagi sampai satu baris penuh.', aksi: 'Petik satu', perlu: 5, hasil: 'Satu baris penuh berisi sepuluh apel.' },
+    { k: 'sepuluh', teks: 'Sekarang isi baris kedua. Petik tiga apel lagi.', aksi: 'Petik satu', perlu: 3, hasil: 'Sepuluh dan tiga menjadi tiga belas.' }], [
+    { k: 'kosong', coba: 8, teks: 'Sekarang kamu sendiri. Isi keranjangnya dengan delapan apel.', hasil: 'Tepat, ada delapan apel!' },
+    { k: 'delapan', coba: 6, teks: 'Kelebihan! Kembalikan dua apel supaya sisanya enam.', hasil: 'Delapan dikurangi dua sama dengan enam.' },
+    { k: 'sepuluh', coba: 15, teks: 'Terakhir. Buat isinya lima belas apel.', hasil: 'Satu baris penuh, lalu lima lagi. Itu lima belas!' }]) },
+  blok: { tamat: 'Selesai! Sepuluh satuan jadi satu puluhan, sepuluh puluhan jadi satu ratusan.', topik: dua([
+    { k: 'satuan', teks: 'Halo! Kubus kecil ini namanya satuan. Satu kubus nilainya satu.', tunjuk: [['satuan', 'Satuan']] },
+    { k: 'sembilan', teks: 'Di sini ada sembilan kubus. Tambahkan satu lagi, lalu perhatikan apa yang terjadi.', aksi: 'Tambah satu', perlu: 1, hasil: 'Sepuluh satuan menempel menjadi satu batang. Namanya satu puluhan.', tunjuk: [['puluhan', 'Puluhan']] },
+    { k: 'puluh3', teks: 'Sekarang ada tiga batang puluhan dan empat satuan. Bilangan berapa ini?', opsi: ['34', '43', '7'], benar: 0, jelas: 'Tiga puluhan nilainya tiga puluh, ditambah empat menjadi tiga puluh empat.' },
+    { k: 'puluh9', teks: 'Ada sembilan batang puluhan. Tambahkan satu batang lagi.', aksi: 'Tambah puluhan', perlu: 1, hasil: 'Sepuluh puluhan menyatu menjadi satu lempeng. Namanya satu ratusan.', tunjuk: [['ratusan', 'Ratusan']] }], [
+    { k: 'kosong', coba: 52, teks: 'Buat bilangan 52 dengan batang dan kubus.', hasil: 'Lima puluhan dan dua satuan. Itu lima puluh dua!' },
+    { k: 'kosong', coba: 126, teks: 'Sekarang buat bilangan 126.', hasil: 'Satu ratusan, dua puluhan, enam satuan. Tepat!' },
+    { k: 'isi126', teks: 'Pada bilangan 126, angka 2 nilainya berapa?', opsi: ['20', '2', '200'], benar: 0, jelas: 'Angka dua ada di tempat puluhan, jadi nilainya dua puluh.' }]) },
+  pinjam: { tamat: 'Mantap! Kalau satuannya kurang, pecah satu puluhan dulu.', topik: dua([
+    { k: 's43', teks: 'Halo! Kita mau menghitung 43 dikurangi 15. Ini 43: empat batang puluhan dan tiga satuan.', tunjuk: [['puluhan', '4 puluhan'], ['satuan', '3 satuan']] },
+    { k: 's43', teks: 'Kita harus mengambil lima satuan. Yang ada hanya tiga. Apa yang bisa kita lakukan?', opsi: ['Pecah satu puluhan', 'Ambil tiga saja'], benar: 0, jelas: 'Satu puluhan bisa ditukar dengan sepuluh satuan.' },
+    { k: 's43', teks: 'Ayo pecah satu batang puluhan.', aksi: 'Pecah puluhan', perlu: 1, hasil: 'Sekarang ada tiga puluhan dan tiga belas satuan. Nilainya tetap 43.' },
+    { k: 'pecah', teks: 'Satuannya sudah cukup. Ambil lima satuan ke dalam kotak.', aksi: 'Ambil satuan', perlu: 5, hasil: 'Tiga belas diambil lima, sisanya delapan.' },
+    { k: 'ambil5', teks: 'Lalu ambil satu puluhan.', aksi: 'Ambil puluhan', perlu: 1, hasil: 'Semuanya sudah diambil: satu puluhan dan lima satuan.' },
+    { k: 'sisa', teks: 'Lihat yang tersisa di meja. Jadi 43 dikurangi 15 berapa?', opsi: ['28', '32', '38'], benar: 0, jelas: 'Sisanya dua puluhan dan delapan satuan.' }], [
+    { k: 's52', coba: 27, teks: 'Sekarang kamu sendiri. Hitung 52 dikurangi 27. Pindahkan dua puluhan dan tujuh satuan ke kotak.', hasil: '52 dikurangi 27 sama dengan 25.' },
+    { k: 's61', coba: 34, teks: 'Satu lagi: 61 dikurangi 34.', hasil: '61 dikurangi 34 sama dengan 27.' }]) },
+  kebun: { tamat: 'Kebunnya tumbuh subur! Perkalian adalah penjumlahan berulang.', topik: dua([
+    { k: 'kosong', teks: 'Halo! Kita akan menanam bibit berbaris-baris. Tiap baris berisi empat bibit.', lanjut: 'Mulai menanam' },
+    { k: 'kosong', teks: 'Tanam tiga baris, satu per satu. Lihat papan jumlahnya.', aksi: 'Tanam satu baris', perlu: 3, hasil: 'Empat, delapan, dua belas. Empat tambah empat tambah empat sama dengan dua belas.' },
+    { k: 'tiga', teks: 'Tiga baris, tiap baris empat bibit. Kita menulisnya …', opsi: ['3 × 4', '4 + 3', '3 × 3'], benar: 0, jelas: 'Tiga kali empat artinya empat diambil tiga kali.' },
+    { k: 'tiga', teks: 'Sekarang putar kebunnya. Apakah banyak bibitnya berubah?', aksi: 'Putar kebun', perlu: 1, hasil: 'Sekarang empat baris, tiap baris tiga. Hasilnya tetap dua belas.' }], [
+    { k: 'mulai', coba: [0, 0, 15], teks: 'Buat kebun yang isinya 15 bibit.', hasil: 'Tepat, ada lima belas bibit!' },
+    { k: 'mulai', coba: [0, 0, 24], teks: 'Sekarang buat 24 bibit. Ada beberapa cara, pilih yang kamu suka.', hasil: 'Betul, 24 bibit! Cara lain juga bisa, misalnya 3 kali 8 atau 4 kali 6.' },
+    { k: 'mulai', coba: [4, 4, 16], teks: 'Terakhir. Buat 16 bibit, dengan banyak baris dan isi tiap baris yang sama.', hasil: 'Empat kali empat sama dengan enam belas. Bentuknya persegi!' }]) },
+  pecahan: { tamat: 'Kuenya habis dibagi adil! Pecahan adalah bagian dari satu benda utuh.', topik: dua([
+    { k: 'utuh', teks: 'Halo! Ini satu kue utuh. Aku mau membaginya dengan temanku, sama besar.' },
+    { k: 'utuh', teks: 'Potong kuenya menjadi dua bagian yang sama.', aksi: 'Potong', perlu: 1, hasil: 'Tiap bagian namanya setengah, atau satu per dua.' },
+    { k: 'dua', teks: 'Kue yang satu lagi sama besar. Potong dua kali supaya jadi empat bagian.', aksi: 'Potong', perlu: 2, hasil: 'Sekarang ada empat bagian. Tiap bagian namanya seperempat, atau satu per empat.' },
+    { k: 'banding', teks: 'Mana yang lebih besar, satu per dua atau satu per empat?', opsi: ['Satu per dua', 'Satu per empat'], benar: 0, jelas: 'Makin banyak potongannya, makin kecil tiap bagiannya.' },
+    { k: 'banding', teks: 'Ambil dua potong dari kue yang dipotong empat, lalu bandingkan dengan setengah.', aksi: 'Ambil sepotong', perlu: 2, hasil: 'Ternyata sama besar! Dua per empat sama dengan satu per dua.' }], [
+    { k: 'bebas', coba: [3, 4], teks: 'Ambil tiga per empat kue. Atur dulu banyak potongannya, lalu ambil.', hasil: 'Kuenya dipotong empat, diambil tiga. Itu tiga per empat.' },
+    { k: 'bebas', coba: [2, 6], teks: 'Sekarang ambil dua per enam kue.', hasil: 'Tepat! Dua per enam sama besar dengan satu per tiga.' }]) },
+  petak: { tamat: 'Petaknya selesai! Luas adalah isinya, keliling adalah panjang tepinya.', topik: dua([
+    { k: 'kosong', teks: 'Halo! Ini halaman berbentuk persegi panjang. Panjangnya empat meter dan lebarnya tiga meter.', tunjuk: [['panjang', '4 meter'], ['lebar', '3 meter']] },
+    { k: 'kosong', teks: 'Kita tutup dengan ubin. Satu ubin luasnya satu meter persegi. Pasang baris demi baris.', aksi: 'Pasang sebaris', perlu: 3, hasil: 'Ada 12 ubin, jadi luasnya 12 meter persegi. Cepatnya, 4 kali 3.' },
+    { k: 'penuh', teks: 'Sekarang aku mau berjalan di tepinya. Hitung langkahku di setiap sisi.', aksi: 'Jalan satu sisi', perlu: 4, hasil: 'Empat, tujuh, sebelas, empat belas. Kelilingnya 14 meter.' },
+    { k: 'penuh', teks: 'Mau memasang pagar di tepi halaman. Yang dihitung apa?', opsi: ['Kelilingnya', 'Luasnya'], benar: 0, jelas: 'Pagar mengikuti tepi. Kalau memasang rumput, baru hitung luasnya.' }], [
+    { k: 'atur', coba: [12, 16], teks: 'Buat petak yang luasnya 12 dan kelilingnya 16.', hasil: 'Enam kali dua juga 12, tapi kelilingnya lebih panjang. Luas sama belum tentu kelilingnya sama.' },
+    { k: 'atur', coba: [16, 16], teks: 'Sekarang kelilingnya tetap 16, tetapi buat luasnya paling besar.', hasil: 'Bentuknya persegi, empat kali empat. Itu yang paling luas.' }]) },
+  diagram: { tamat: 'Bukunya sudah rata! Rata-rata artinya semua dibuat sama banyak.', topik: dua([
+    { k: 'data', teks: 'Halo! Tumpukan ini menunjukkan banyak buku yang dipinjam tiap hari. Makin tinggi, makin banyak.', tunjuk: [['tinggi', 'Paling banyak']] },
+    { k: 'data', teks: 'Hari apa buku paling banyak dipinjam?', opsi: ['Kamis', 'Senin', 'Rabu'], benar: 0, jelas: 'Tumpukan hari Kamis paling tinggi, ada enam buku.' },
+    { k: 'data', teks: 'Kalau semua hari harus sama banyak, bagaimana caranya? Pindahkan buku dari yang tinggi ke yang rendah.', aksi: 'Pindahkan satu', perlu: 3, hasil: 'Sekarang semuanya empat. Empat adalah rata-ratanya.' },
+    { k: 'rata', teks: 'Cara menghitungnya: jumlahkan semua buku, ada dua puluh. Lalu bagi lima hari. Hasilnya berapa?', opsi: ['4', '5', '20'], benar: 0, jelas: 'Dua puluh dibagi lima sama dengan empat.' }], [
+    { k: 'kosong', coba: 3, teks: 'Ketuk nama harinya untuk menambah buku. Buat rata-ratanya tiga.', hasil: 'Jumlahnya lima belas, dibagi lima sama dengan tiga.' },
+    { k: 'kosong', coba: 5, teks: 'Sekarang buat rata-ratanya lima.', hasil: 'Jumlahnya dua puluh lima, dibagi lima sama dengan lima.' }]) },
+  garis: { tamat: 'Lompatanmu jitu! Tambah ke kanan, kurang ke kiri.', topik: dua([
+    { k: 'nol', teks: 'Halo! Ini garis bilangan. Nol ada di tengah. Makin ke kanan makin besar.', tunjuk: [['nol', 'Nol']] },
+    { k: 'dua', teks: 'Aku berdiri di angka dua. Kita hitung dua tambah tiga. Tambah artinya melompat ke kanan.', aksi: 'Lompat ke kanan', perlu: 3, hasil: 'Aku sampai di lima. Dua tambah tiga sama dengan lima.' },
+    { k: 'lima', teks: 'Sekarang lima dikurangi empat. Kurang artinya melompat ke arah mana?', opsi: ['Ke kiri', 'Ke kanan'], benar: 0, jelas: 'Bilangannya jadi lebih kecil.' },
+    { k: 'lima', teks: 'Ayo lompat empat kali ke kiri.', aksi: 'Lompat ke kiri', perlu: 4, hasil: 'Lima dikurangi empat sama dengan satu.' },
+    { k: 'satu', teks: 'Bagaimana kalau satu dikurangi tiga? Terus saja melompat ke kiri.', aksi: 'Lompat ke kiri', perlu: 3, hasil: 'Aku melewati nol dan sampai di negatif dua. Bilangan di kiri nol namanya bilangan negatif.', tunjuk: [['negatif', 'Bilangan negatif']] }], [
+    { k: 'tiga', coba: 7, teks: 'Kamu yang memimpin. Hitung tiga tambah empat.', hasil: 'Tiga tambah empat sama dengan tujuh.' },
+    { k: 'enam', coba: 1, teks: 'Sekarang enam dikurangi lima.', hasil: 'Enam dikurangi lima sama dengan satu.' },
+    { k: 'min3', coba: 2, teks: 'Yang ini untuk pemberani. Negatif tiga tambah lima.', hasil: 'Negatif tiga tambah lima sama dengan dua.' }]) },
+  jam: { tamat: 'Jamnya sudah tepat! Sekarang coba baca jam di rumahmu.', topik: dua([
+    { k: 'tiga', teks: 'Halo! Jarum pendek menunjukkan jam. Jarum panjang menunjukkan menit.', tunjuk: [['pendek', 'Jam'], ['panjang', 'Menit']] },
+    { k: 'tiga', teks: 'Jarum panjang di angka 12, jarum pendek di angka 3. Pukul berapa?', opsi: ['Pukul 3', 'Pukul 12'], benar: 0, jelas: 'Kalau jarum panjang di angka 12, menitnya nol.' },
+    { k: 'tiga', teks: 'Putar jarum panjang satu putaran penuh. Perhatikan jarum pendeknya.', aksi: 'Putar 15 menit', perlu: 4, hasil: 'Satu putaran ada 60 menit, yaitu satu jam. Jarum pendek pindah ke angka 4.' },
+    { k: 'empat', teks: 'Tiap angka untuk jarum panjang berarti lima menit. Gerakkan sampai angka 6.', aksi: 'Maju 5 menit', perlu: 6, hasil: 'Lewat tiga puluh menit. Jadi pukul setengah lima.' },
+    { k: 'setengah', teks: 'Kenapa namanya setengah lima?', opsi: ['Karena setengah jam lagi pukul lima', 'Karena jarumnya di angka lima'], benar: 0, jelas: 'Jarum pendeknya ada di antara empat dan lima.' }], [
+    { k: 'tiga', coba: 420, teks: 'Atur jamnya menjadi pukul 7 tepat.', hasil: 'Jarum pendek di tujuh, jarum panjang di dua belas.' },
+    { k: 'tujuh', coba: 495, teks: 'Sekarang atur menjadi pukul 8 lewat 15 menit.', hasil: 'Jarum panjang di angka tiga artinya lima belas menit.' },
+    { k: 'tujuh', coba: 630, teks: 'Terakhir, atur menjadi setengah sebelas.', hasil: 'Setengah sebelas berarti pukul sepuluh lewat tiga puluh menit.' }]) },
+  warung: { tamat: 'Warungnya ramai! Kamu kasir yang teliti.', topik: dua([
+    { k: 'beli1', teks: 'Halo, selamat datang di warungku! Apel ini harganya 3.000 rupiah. Pembeli membayar dengan uang 5.000 rupiah.', tunjuk: [['barang', 'Harga'], ['bayar', 'Uang pembeli']] },
+    { k: 'beli1', teks: 'Uangnya lebih, jadi ada kembalian. Hitung maju dari harganya sampai uang yang dibayar. Taruh seribu demi seribu.', aksi: 'Taruh 1.000', perlu: 2, hasil: 'Tiga ribu, empat ribu, lima ribu. Kembaliannya 2.000 rupiah.' },
+    { k: 'kembali1', teks: 'Cara lainnya, uang pembeli dikurangi harga. Lima ribu dikurangi tiga ribu berapa?', opsi: ['2.000', '8.000', '3.000'], benar: 0, jelas: 'Hasilnya sama dengan menghitung maju.' }], [
+    { k: 'beli2', coba: 1000, teks: 'Ada pembeli baru. Timun 4.000 dan jeruk 5.000 rupiah, dibayar 10.000. Berikan kembaliannya.', hasil: 'Belanjanya 9.000 rupiah. Kembaliannya 1.000 rupiah.' },
+    { k: 'beli3', coba: 1500, teks: 'Bola ini 8.500 rupiah, dibayar 10.000. Berapa kembaliannya?', hasil: 'Kembaliannya 1.500 rupiah.' },
+    { k: 'beli4', coba: 13000, teks: 'Apel 3.000 dan jeruk 4.000 rupiah, dibayar 20.000. Berapa kembaliannya?', hasil: 'Belanjanya 7.000 rupiah. Kembaliannya 13.000 rupiah.' }], 'Jadi kasir') },
+  batu: { tamat: 'Sampai di seberang! Kelipatan adalah hasil perkalian sebuah bilangan.', topik: dua([
+    { k: 'tiga', teks: 'Halo! Aku mau menyeberang sungai. Batu yang kuat hanya kelipatan tiga. Kelipatan tiga artinya bilangan hasil tiga dikali satu, dua, tiga, dan seterusnya.' },
+    { k: 'tiga', teks: 'Lompat ke kelipatan tiga satu per satu. Tiap lompatan bertambah tiga.', aksi: 'Lompat', perlu: 4, hasil: 'Tiga, enam, sembilan, dua belas. Semuanya habis dibagi tiga.' },
+    { k: 'tiga4', teks: 'Setelah dua belas, kelipatan tiga berikutnya berapa?', opsi: ['15', '13', '14'], benar: 0, jelas: 'Dua belas ditambah tiga sama dengan lima belas.' }], [
+    { k: 'main4', coba: 4, teks: 'Sekarang kamu yang memilih. Ketuk batu kelipatan empat. Kalau salah, batunya tenggelam.', hasil: 'Empat, delapan, dua belas, enam belas. Kamu hafal kelipatan empat!' },
+    { k: 'main6', coba: 6, teks: 'Seberangi lagi lewat kelipatan enam.', hasil: 'Enam, dua belas, delapan belas, dua puluh empat. Hebat!' }], 'Menyeberang') },
+  rantai: { tamat: 'Sawahnya seimbang lagi! Semua makhluk hidup saling membutuhkan.', topik: dua([
+    { k: 'padi', teks: 'Halo! Kita ada di sawah. Padi membuat makanannya sendiri dengan bantuan cahaya Matahari. Padi disebut produsen.', tunjuk: [['padi', 'Padi, produsen']] },
+    { k: 'padi', teks: 'Siapa memakan siapa? Panggil hewannya satu per satu.', aksi: 'Panggil', perlu: 4, hasil: 'Belalang makan padi, katak makan belalang, ular makan katak, elang makan ular. Ini namanya rantai makanan.', tunjuk: [['belalang', 'Belalang'], ['katak', 'Katak'], ['ular', 'Ular'], ['elang', 'Elang']] },
+    { k: 'semua', teks: 'Belalang memakan tumbuhan, jadi ia konsumen tingkat …', opsi: ['pertama', 'kedua', 'ketiga'], benar: 0, jelas: 'Konsumen pertama memakan produsen langsung. Katak konsumen kedua.', tunjuk: [['belalang', 'Belalang']] },
+    { k: 'semua', teks: 'Apa yang terjadi kalau semua ular diburu manusia? Coba hilangkan ularnya.', aksi: 'Hilangkan ular', perlu: 1, hasil: 'Katak bertambah banyak karena tidak dimakan. Belalang jadi berkurang, dan elang kehilangan makanan.', tunjuk: [['katak', 'Katak bertambah']] }], [
+    { k: 'semua', coba: 'belalang', teks: 'Hilangkan satu hewan supaya belalangnya bertambah banyak.', hasil: 'Tanpa katak, belalang bertambah banyak dan padi bisa rusak.' },
+    { k: 'semua', coba: 'padi', teks: 'Sekarang hilangkan satu makhluk yang membuat semua hewan kelaparan.', hasil: 'Tanpa padi, tidak ada sumber makanan. Produsen adalah awal dari rantai makanan.' }]) },
+  wujud: { tamat: 'Selesai! Benda bisa berubah wujud kalau dipanaskan atau didinginkan.', topik: dua([
+    { k: 'es', teks: 'Halo! Ini es batu, air yang membeku. Lewat kaca pembesar, partikelnya rapat dan hanya bergetar di tempat.', tunjuk: [['gelas', 'Es, padat'], ['partikel', 'Partikel air']] },
+    { k: 'es', teks: 'Nyalakan apinya. Apa yang terjadi pada es dan partikelnya?', aksi: 'Panaskan', perlu: 2, hasil: 'Esnya mencair menjadi air. Partikelnya sekarang bisa bergeser.' },
+    { k: 'air', teks: 'Perubahan dari padat menjadi cair namanya apa?', opsi: ['Mencair', 'Membeku', 'Menguap'], benar: 0, jelas: 'Mencair juga disebut melebur. Terjadi karena benda menerima panas.' },
+    { k: 'air', teks: 'Panaskan terus sampai airnya mendidih.', aksi: 'Panaskan', perlu: 2, hasil: 'Air mendidih pada suhu 100 derajat Celsius dan menjadi uap. Partikelnya terbang bebas berjauhan.', tunjuk: [['uap', 'Uap air, gas']] },
+    { k: 'uap', teks: 'Sekarang dinginkan. Uap yang menyentuh tutup dingin menjadi titik air.', aksi: 'Dinginkan', perlu: 1, hasil: 'Gas berubah menjadi cair. Namanya mengembun, seperti embun pagi.', tunjuk: [['tutup', 'Titik air']] }], [
+    { k: 'atur', coba: 'padat', teks: 'Atur suhunya sendiri. Buat airnya membeku menjadi es.', hasil: 'Di bawah nol derajat, air membeku menjadi es.' },
+    { k: 'atur', coba: 'gas', teks: 'Sekarang ubah menjadi uap.', hasil: 'Di atas seratus derajat, semua air menjadi uap.' }]) },
+  cermin: { tamat: 'Bintangnya menyala semua! Cahaya memantul dengan sudut yang sama.', topik: dua([
+    { k: 'mati', teks: 'Halo! Ini senter dan cermin. Nyalakan senternya, lalu ikuti jalan cahayanya.', aksi: 'Nyalakan senter', perlu: 1, hasil: 'Cahaya merambat lurus, mengenai cermin, lalu memantul.', tunjuk: [['senter', 'Senter'], ['cermin', 'Cermin']] },
+    { k: 'tiga', teks: 'Garis putih ini namanya garis normal. Sudut datang dihitung dari garis ini, begitu juga sudut pantul.', tunjuk: [['normal', 'Garis normal']] },
+    { k: 'tiga', teks: 'Miringkan senternya dan perhatikan kedua sudutnya.', aksi: 'Miringkan', perlu: 3, hasil: 'Sudut datang dan sudut pantul selalu sama besar. Itu hukum pemantulan.' },
+    { k: 'tiga', teks: 'Kalau sudut datangnya 30 derajat, sudut pantulnya berapa?', opsi: ['30 derajat', '60 derajat', '90 derajat'], benar: 0, jelas: 'Sudut pantul sama dengan sudut datang.' }], [
+    { k: 'main', coba: 40, teks: 'Arahkan pantulan cahayanya ke bintang.', hasil: 'Kena! Sudutnya 40 derajat.' },
+    { k: 'main2', coba: 60, teks: 'Bintangnya pindah. Kenai lagi!', hasil: 'Tepat! Sekarang sudutnya 60 derajat.' }]) },
+  listrik: { tamat: 'Lampunya terang! Ingat, jangan pernah bermain dengan stopkontak di rumah.', topik: dua([
+    { k: 'buka', teks: 'Halo! Ini baterai, kabel, lampu, dan sakelar. Baterai adalah sumber energi listriknya.', tunjuk: [['baterai', 'Baterai'], ['lampu', 'Lampu'], ['sakelar', 'Sakelar']] },
+    { k: 'buka', teks: 'Lampunya mati karena jalurnya terputus di sakelar. Tutup sakelarnya.', aksi: 'Tutup sakelar', perlu: 1, hasil: 'Jalurnya tersambung, arus mengalir, dan lampunya menyala. Ini namanya rangkaian tertutup.', tunjuk: [['arus', 'Arus listrik']] },
+    { k: 'nyala', teks: 'Tambahkan satu lampu berurutan di jalur yang sama. Namanya rangkaian seri.', aksi: 'Pasang seri', perlu: 1, hasil: 'Kedua lampu jadi lebih redup, karena tenaga baterai dibagi berdua.' },
+    { k: 'seri', teks: 'Sekarang lampunya diberi jalur sendiri-sendiri. Namanya rangkaian paralel.', aksi: 'Pasang paralel', perlu: 1, hasil: 'Kedua lampu sama terang, karena masing-masing punya jalur sendiri.' },
+    { k: 'paralel', teks: 'Lampu di rumah kita dipasang paralel. Apa untungnya?', opsi: ['Kalau satu mati, yang lain tetap menyala', 'Semua lampu mati bersama'], benar: 0, jelas: 'Setiap lampu punya jalur arus sendiri.' }], [
+    { k: 'uji', coba: 'hantar', teks: 'Kabelnya terputus. Sambung dengan benda yang bisa menghantarkan listrik.', hasil: 'Logam menghantarkan listrik dengan baik. Namanya konduktor.' },
+    { k: 'uji', coba: 'sekat', teks: 'Sekarang pilih benda yang tidak bisa menghantarkan listrik.', hasil: 'Lampunya tetap mati. Benda seperti ini namanya isolator, dipakai untuk membungkus kabel.' }]) },
+  kalimat: { tamat: 'Ceritanya jadi! Setiap kalimat punya siapa dan melakukan apa.', topik: dua([
+    { k: 'S', teks: 'Halo! Di panggung ini, kalimat menjadi hidup. Ini Rina. Rina adalah subjek, yaitu siapa yang dibicarakan.', tunjuk: [['orang', 'Subjek: Rina']] },
+    { k: 'S', teks: 'Rina sedang apa? Tambahkan predikatnya.', aksi: 'Tambah "membaca"', perlu: 1, hasil: 'Rina membaca. Predikat memberi tahu apa yang dilakukan subjek.' },
+    { k: 'SP', teks: 'Membaca apa? Tambahkan objeknya.', aksi: 'Tambah "buku"', perlu: 1, hasil: 'Rina membaca buku. Objek adalah yang dikenai perbuatan.', tunjuk: [['benda', 'Objek: buku']] },
+    { k: 'SPO', teks: 'Di mana Rina membaca? Tambahkan keterangannya.', aksi: 'Tambah "di taman"', perlu: 1, hasil: 'Rina membaca buku di taman. Keterangan memberi tahu tempat atau waktu.' },
+    { k: 'SPOK', teks: 'Dalam kalimat ini, kata mana yang menjadi subjek?', opsi: ['Rina', 'Membaca', 'Di taman'], benar: 0, jelas: 'Subjek menjawab pertanyaan siapa.' }], [
+    { k: 'bebas', coba: ['Petani', 'menanam', 'padi'], teks: 'Sekarang kamu sutradaranya. Buat kalimat: Petani menanam padi.', hasil: 'Petani menanam padi. Kalimatnya masuk akal!' },
+    { k: 'bebas', coba: ['Kucing', 'makan', 'ikan'], teks: 'Sekarang buat: Kucing makan ikan.', hasil: 'Kucing makan ikan. Kucingnya kenyang!' },
+    { k: 'bebas', coba: ['Ayah', 'tidur', ''], teks: 'Terakhir, buat Ayah tidur. Ingat, tidur tidak butuh objek.', hasil: 'Ayah tidur. Kalimat ini cukup dengan subjek dan predikat.' }], 'Jadi sutradara') },
+  kata: { tamat: 'Kamu sudah mengenal enam kata bahasa Inggris. Great job!', topik: dua([
+    { k: 'pamer', teks: 'Halo! Ayo belajar bahasa Inggris. Ketuk tombolnya, lalu tirukan ucapanku.', lanjut: 'Mulai' },
+    { k: 'pamer1', teks: 'Ball. Ball artinya bola. Pantulkan bolanya!', aksi: 'Pantulkan', perlu: 2, hasil: 'Ball. Pintar!' },
+    { k: 'pamer2', teks: 'Fish. Fish artinya ikan. Ajak ikannya berenang.', aksi: 'Berenang', perlu: 2, hasil: 'Fish. Bagus!' },
+    { k: 'pamer3', teks: 'Apple. Apple artinya apel.', aksi: 'Gigit', perlu: 2, hasil: 'Apple. Enak!' },
+    { k: 'pamer4', teks: 'Balloon. Balloon artinya balon.', aksi: 'Terbangkan', perlu: 2, hasil: 'Balloon. Tinggi sekali!' },
+    { k: 'pamer5', teks: 'Umbrella. Umbrella artinya payung.', aksi: 'Buka dan tutup', perlu: 2, hasil: 'Umbrella. Siap kalau hujan!' },
+    { k: 'pamer6', teks: 'Hat. Hat artinya topi. Pakaikan topinya padaku!', aksi: 'Pakai topi', perlu: 1, hasil: 'Hat. Aku jadi keren!' }], [
+    { k: 'main', coba: 'ikan', teks: 'Sekarang giliranmu. Ketuk bendanya. Fish!', hasil: 'Fish. Itu ikan!' },
+    { k: 'main', coba: 'payung', teks: 'Umbrella! Yang mana?', hasil: 'Umbrella. Itu payung!' },
+    { k: 'main', coba: 'bola', teks: 'Ball! Yang mana?', hasil: 'Ball. Itu bola!' },
+    { k: 'main', coba: 'topi', teks: 'Hat! Yang mana?', hasil: 'Hat. Itu topi!' }], 'Tebak benda') },
+  sila: { tamat: 'Perisainya lengkap! Ayo amalkan Pancasila setiap hari.', topik: dua([
+    { k: 'kosong', teks: 'Halo! Ini perisai di dada burung Garuda. Ada lima lambang, satu untuk setiap sila Pancasila.' },
+    { k: 'isi0', teks: 'Sila pertama, Ketuhanan Yang Maha Esa. Lambangnya bintang, letaknya di tengah.', aksi: 'Pasang bintang', perlu: 1, hasil: 'Contohnya berdoa dan menghormati teman yang beribadah.' },
+    { k: 'isi1', teks: 'Sila kedua, Kemanusiaan yang adil dan beradab. Lambangnya rantai.', aksi: 'Pasang rantai', perlu: 1, hasil: 'Contohnya menolong teman yang jatuh.' },
+    { k: 'isi2', teks: 'Sila ketiga, Persatuan Indonesia. Lambangnya pohon beringin.', aksi: 'Pasang beringin', perlu: 1, hasil: 'Contohnya bermain bersama tanpa membedakan suku.' },
+    { k: 'isi3', teks: 'Sila keempat, Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan perwakilan. Lambangnya kepala banteng.', aksi: 'Pasang banteng', perlu: 1, hasil: 'Contohnya bermusyawarah saat memilih ketua kelas.' },
+    { k: 'isi4', teks: 'Sila kelima, Keadilan sosial bagi seluruh rakyat Indonesia. Lambangnya padi dan kapas.', aksi: 'Pasang padi dan kapas', perlu: 1, hasil: 'Contohnya berbagi makanan dengan adil.' }], [
+    { k: 'penuh', coba: 'beringin', teks: 'Ketuk lambang untuk sila Persatuan Indonesia.', hasil: 'Pohon beringin, tempat berteduh bersama.' },
+    { k: 'penuh', coba: 'banteng', teks: 'Ketuk lambang yang cocok dengan musyawarah.', hasil: 'Kepala banteng, lambang sila keempat.' },
+    { k: 'penuh', coba: 'rantai', teks: 'Ketuk lambang sila kemanusiaan.', hasil: 'Rantai, tanda manusia saling membutuhkan.' }], 'Tebak lambang') },
+};

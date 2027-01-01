@@ -7,7 +7,7 @@ const KERANJANG = '<path d="M30 60H290L268 168Q266 176 256 176H64Q54 176 52 168z
 /** Daun yang bertumpuk supaya pohonnya rimbun. Letaknya tetap, jadi tidak berkedip saat digambar ulang. */
 const RIMBUN = Array.from({ length: 62 }, (_, i) => { const s = i * 2.399, q = Math.sqrt((i + 0.5) / 62), x = 310 + Math.cos(s) * q * 268, y = 86 + Math.sin(s) * q * 56; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${30 + (i * 7) % 12}" fill="${['#2E9A57', '#43AF69', '#1F7A43', '#4BA84F'][i % 4]}"/>`; }).join('');
 export default {
-  id: 'keranjang', judul: 'Keranjang apel', mapel: 'mtk', untuk: 'TK sampai kelas 1', ket: 'Petik apel dan hitung isinya sampai 20.', bantu: 'Ketuk apel di pohon untuk memetiknya. Ketuk apel di keranjang untuk mengembalikannya.',
+  id: 'keranjang', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('keranjang') })), foto: 'gambar/lab/keranjang.webp', judul: 'Keranjang apel', mapel: 'mtk', untuk: 'TK sampai kelas 1', ket: 'Petik apel dan hitung isinya sampai 20.', bantu: 'Ketuk apel di pohon untuk memetiknya. Ketuk apel di keranjang untuk mengembalikannya.',
   gambar: tajuk(`<rect width="320" height="180" fill="#BFEBE4"/><g transform="translate(0 6)">${KERANJANG}</g>${[60, 106, 152, 198].map((x) => apel(x, 14, 58)).join('')}`),
   pasang(p) {
     let ada = 0; const MAKS = 20;

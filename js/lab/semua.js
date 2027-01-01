@@ -11,5 +11,7 @@ export const namaLab = (id) => cariLab(id)?.judul || null;
 /** Lab yang berupa dunia 3D satu layar penuh. */
 export const LAB3 = LAB.filter((l) => l.tiga);
 const foto = (l) => globalThis.__ASET?.[l.foto] ?? l.foto;
+/** Gambar kecil sebuah lab: foto adegannya kalau 3D, gambar garis kalau tidak. */
+export const gambarLab = (l) => (l.foto ? `<img src="${foto(l)}" alt="" width="960" height="640" loading="lazy">` : l.gambar);
 export const kartuBesar = (l) => `<a class="kartu-besar" data-mapel="${l.mapel}" href="#lab-${l.id}"><img src="${foto(l)}" alt="" width="960" height="640" loading="lazy"><div><span>3D, ${l.untuk.toLowerCase()}</span><h3>${l.judul}</h3><p>${l.ket}</p></div></a>`;
-export const kartuLab = (l) => `<a class="kartu-lab" data-mapel="${l.mapel}" href="#lab-${l.id}"><div class="tajuk">${l.gambar}</div><div><h3>${l.judul}</h3><p>${l.ket}</p><p class="redup">${l.untuk}</p></div></a>`;
+export const kartuLab = (l) => `<a class="kartu-lab" data-mapel="${l.mapel}" href="#lab-${l.id}"><div class="tajuk">${gambarLab(l)}</div><div><h3>${l.judul}</h3><p>${l.ket}</p><p class="redup">${l.untuk}</p></div></a>`;

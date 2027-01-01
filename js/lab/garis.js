@@ -4,7 +4,7 @@ import { svg, tajuk, teks, sempit, T, LAUT, KUNYIT, CABAI, DAUN } from './alat-l
 let R = 12; const X = (v) => 300 + v * (270 / R), t = (v) => String(v).replace('-', '−');
 const kuku = 'M14.5 3C8 6 4.500 14 6 22.500 7 28 13 29 14.300 24.500 15.500 19 15.500 9 14.500 3zM17.500 3C24 6 27.500 14 26 22.500 25 28 19 29 17.700 24.500 16.500 19 16.500 9 17.500 3z';
 export default {
-  id: 'garis', judul: 'Garis bilangan', mapel: 'mtk', untuk: 'Kelas 5 sampai 7', ket: 'Lompat maju dan mundur melewati nol.', bantu: 'Tambah berarti maju ke kanan, kurang berarti mundur ke kiri. Ketuk angka tempat kamu berhenti.',
+  id: 'garis', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('garis') })), foto: 'gambar/lab/garis.webp', judul: 'Garis bilangan', mapel: 'mtk', untuk: 'Kelas 5 sampai 7', ket: 'Lompat maju dan mundur melewati nol.', bantu: 'Tambah berarti maju ke kanan, kurang berarti mundur ke kiri. Ketuk angka tempat kamu berhenti.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/><path d="M14 120H306" stroke="${T}" stroke-width="6" stroke-linecap="round"/>${[-3, -2, -1, 0, 1, 2, 3].map((v, i) => `<path d="M${40 + i * 40} 108v24" stroke="${T}" stroke-width="5" stroke-linecap="round"/>${teks(40 + i * 40, 160, t(v), { u: 21, w: v < 0 ? CABAI : v ? DAUN : T })}`).join('')}<path d="M240 100Q220 40 200 100M200 100Q180 40 160 100M160 100Q140 40 120 100M120 100Q100 40 80 100" stroke="${LAUT}" stroke-width="6" fill="none" stroke-linecap="round"/>`),
   pasang(p) {
     let a = 3, d = 5, mulai = 3, kini = 3; const S = [[2, 6], [3, -7], [-4, 9], [-2, -6], [5, -11]];

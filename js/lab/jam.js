@@ -8,7 +8,7 @@ const muka = (m) => { const mn = m % 60, h = (m / 60) % 12, [ax, ay] = arah(h * 
 <g data-pegang="jam" style="cursor:grab;touch-action:none"><path d="M160 160L${ax} ${ay}" stroke="transparent" stroke-width="44"/><path d="M160 160L${ax} ${ay}" stroke="${CABAI}" stroke-width="14" stroke-linecap="round"/></g><g data-pegang="menit" style="cursor:grab;touch-action:none"><path d="M160 160L${bx} ${by}" stroke="transparent" stroke-width="44"/><path d="M160 160L${bx} ${by}" stroke="${T}" stroke-width="8" stroke-linecap="round"/><circle cx="${bx}" cy="${by}" r="13" fill="${KUNYIT}" stroke="${T}" stroke-width="4"/></g><circle cx="160" cy="160" r="11" fill="${T}"/>`; };
 const dua = (x) => String(x).padStart(2, '0');
 export default {
-  id: 'jam', judul: 'Putar jarum jam', mapel: 'mtk', untuk: 'Kelas 1 sampai 4', ket: 'Geser jarum panjang, jarum pendek ikut bergerak.', bantu: 'Geser jarum panjang untuk menit. Jarum merah yang pendek menunjukkan jam.',
+  id: 'jam', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('jam') })), foto: 'gambar/lab/jam.webp', judul: 'Putar jarum jam', mapel: 'mtk', untuk: 'Kelas 1 sampai 4', ket: 'Putar jarumnya, lalu baca pukul berapa.', bantu: 'Geser jarum panjang untuk menit. Jarum merah yang pendek menunjukkan jam.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/><g transform="translate(80 10) scale(.5)">${muka(10 * 60 + 10)}</g>`),
   pasang(p) {
     let m = 180, lihat = false;

@@ -2,7 +2,7 @@
 import { $, $$ } from '../alat.js';
 import { ikon, kancil } from '../gambar.js';
 import { MAPEL, BAB } from '../kurikulum.js';
-import { LAB, LAB3, cariLab, kartuBesar, kartuLab } from '../lab/semua.js';
+import { LAB, cariLab, kartuLab } from '../lab/semua.js';
 import { ombak, remah } from '../ui.js';
 import { bunyi, suasana, ucapkan, bisaBicara, diam } from '../suara.js';
 import { teksBaca } from '../alat.js';
@@ -18,7 +18,7 @@ import { jatahStiker } from '../stiker.js';
 
 export function galeriLab() {
   const M = Object.keys(MAPEL).filter((m) => LAB.some((l) => l.mapel === m));
-  const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab dan permainan</h1><p>Masuk ke dalam lambung, meluncur bersama sel darah, atau berdiri di Bulan saat gerhana.</p></div><h2 class="tersembunyi">Lab 3D</h2><div class="deret-besar">${LAB3.map(kartuBesar).join('')}</div></section><section class="pita buih">${ombak('var(--buih)')}<div class="kepala"><h2>Lab lainnya</h2></div><div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><div class="galeri-lab">${LAB.filter((l) => !l.tiga).map(kartuLab).join('')}</div></section>`;
+  const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab dan permainan</h1><p>Pilih satu, lalu belajar bersama Kancil. Ia menerangkan, kamu yang menggerakkan.</p></div></section><section class="pita buih">${ombak('var(--buih)')}<h2 class="tersembunyi">Semua lab</h2><div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><div class="galeri-lab">${LAB.map(kartuLab).join('')}</div></section>`;
   return { judul: 'Lab', html, pasang(el) { pasangBahan(); $('.saring', el).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.saring button', el).forEach((x) => x.setAttribute('aria-pressed', x === b)); $$('.kartu-lab, .kartu-besar', el).forEach((k) => { k.hidden = Boolean(b.dataset.m) && k.dataset.mapel !== b.dataset.m; }); }); } };
 }
 export function halamanLab(id) {

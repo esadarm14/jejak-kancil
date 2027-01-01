@@ -3,7 +3,7 @@ import { svg, tajuk, teks, T, CABAI } from './alat-lab.js';
 
 const NAMA = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'], W = ['#3B4BA8', '#1F7A43', '#B52B62', '#6F3A8E', '#A9561E'];
 export default {
-  id: 'diagram', judul: 'Diagram dan rata-rata', mapel: 'mtk', untuk: 'Kelas 4 sampai 8', ket: 'Tarik batangnya dan lihat rata-ratanya ikut bergerak.', bantu: 'Ketuk tinggi batang yang kamu mau, atau pakai tombol tambah dan kurang.',
+  id: 'diagram', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('diagram') })), foto: 'gambar/lab/diagram.webp', judul: 'Diagram dan rata-rata', mapel: 'mtk', untuk: 'Kelas 4 sampai 8', ket: 'Ratakan tumpukan buku, lalu temukan rata-ratanya.', bantu: 'Ketuk tinggi batang yang kamu mau, atau pakai tombol tambah dan kurang.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${[70, 110, 56, 128, 90].map((h, i) => `<rect x="${36 + i * 52}" y="${156 - h}" width="38" height="${h}" rx="4" fill="${W[i]}"/>`).join('')}<path d="M24 65H296" stroke="${CABAI}" stroke-width="5" stroke-dasharray="11 8"/><path d="M24 156H296" stroke="${T}" stroke-width="5" stroke-linecap="round"/>`),
   pasang(p) {
     const v = [3, 5, 2, 6, 4], Y = (x) => 270 - x * 23;

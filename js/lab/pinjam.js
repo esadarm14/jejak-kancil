@@ -4,7 +4,7 @@ import { satuan, puluhan } from './blok.js';
 
 const SOAL = [[43, 15], [52, 27], [72, 38], [60, 24], [81, 46]];
 export default {
-  id: 'pinjam', judul: 'Pinjam puluhan', mapel: 'mtk', untuk: 'Kelas 2 sampai 4', ket: 'Kurangi dengan balok. Pecah satu puluhan saat satuannya tidak cukup.', bantu: 'Ambil balok sebanyak bilangan pengurangnya. Kalau satuannya tidak cukup, pecah 1 puluhan dulu.',
+  id: 'pinjam', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('pinjam') })), foto: 'gambar/lab/pinjam.webp', judul: 'Pinjam puluhan', mapel: 'mtk', untuk: 'Kelas 2 sampai 4', ket: 'Kurangi dengan balok. Pecah satu puluhan saat satuannya tidak cukup.', bantu: 'Ambil balok sebanyak bilangan pengurangnya. Kalau satuannya tidak cukup, pecah 1 puluhan dulu.',
   gambar: tajuk(`<rect width="320" height="180" fill="#FBE9DA"/>${puluhan(40, 34, 11)}${puluhan(62, 34, 11)}${puluhan(84, 34, 11)}<path d="M122 90h52M160 74l16 16-16 16" stroke="#C93A26" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${Array.from({ length: 10 }, (_, i) => satuan(204 + (i % 2) * 24, 32 + Math.floor(i / 2) * 24, 20)).join('')}`),
   pasang(p) {
     let k = 0, a, b, P, S, ap, as;
