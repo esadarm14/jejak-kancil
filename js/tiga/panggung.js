@@ -3,8 +3,7 @@ import * as T from '../../pustaka/tiga.js';
 import { diamSaja } from '../gerak.js';
 
 export { T };
-/** Alamat berkas. Di versi satu berkas, isinya sudah ikut di dalam halaman. */
-export const aset = (p) => globalThis.__ASET?.[p] ?? p;
+export { aset, bisaTiga } from '../alat3.js';
 export const jepit = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const halus = (a, b, x) => { const t = jepit((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** Derau halus dua dimensi, hasilnya 0 sampai 1. */
@@ -22,15 +21,13 @@ export const titikan = (w, h, f) => (c) => { const I = c.createImageData(w, h); 
 /** Gumpalan lembut untuk asap, awan, dan uap. */
 export const gumpal = () => { const D = derau(3); return kertas(128, 128, titikan(128, 128, (u, v) => { const x = u * 2 - 1, y = v * 2 - 1, r = Math.hypot(x, y) + (D(u * 5, v * 5) - 0.5) * 0.55, l = 150 + 105 * jepit(0.55 - x * 0.35 - y * 0.6 + (D(u * 9, v * 9) - 0.5) * 0.7); return [l, l, l, 255 * halus(0.95, 0.35, r)]; })); };
 
-let bisa = null;
-export function bisaTiga() { if (bisa === null) { try { bisa = Boolean(document.createElement('canvas').getContext('webgl2')); } catch { bisa = false; } } return bisa; }
 
 /**
  * wadah: elemen berukuran tetap. langkah(dt, t) dipanggil tiap bingkai.
  * kamera: { th, ph, r, pusat, minR, maksR, minPh, maksPh }, sudut dalam radian.
  */
-export function dunia(wadah, { label, fov = 38, kamera, langkah, seret = true, paparan = 1.05, lebarAcuan = 1.25 }) {
-  const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }), S = new T.Scene(), C = new T.PerspectiveCamera(fov, 1, 0.1, 400), el = R.domElement;
+export function dunia(wadah, { label, fov = 38, kamera, langkah, seret = true, paparan = 1.05, lebarAcuan = 1.25, bening = false }) {
+  const R = new T.WebGLRenderer({ antialias: true, alpha: bening, powerPreference: 'high-performance' }), S = new T.Scene(), C = new T.PerspectiveCamera(fov, 1, 0.1, 400), el = R.domElement;
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = paparan; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.localClippingEnabled = true;
   el.className = 'kanvas3'; el.tabIndex = 0; el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); wadah.prepend(el);
   const pm = new T.PMREMGenerator(R), ruang = new T.RoomEnvironment(), env = pm.fromScene(ruang, 0.04); S.environment = env.texture; pm.dispose();

@@ -5,7 +5,7 @@ import { kancil } from './gambar.js';
 import { pulauHenti, gambarCap } from './adegan.js';
 import { diamSaja, pantau, saatGerak } from './gerak.js';
 
-const T = (x, y, u, t, w = '#12323B', a = 'middle', k = '') => `<text x="${x}" y="${y}" font-family="Grandstander,sans-serif" font-weight="800" font-size="${u}" fill="${w}" text-anchor="${a}" ${k}>${t}</text>`;
+const T = (x, y, u, t, w = '#12323B', a = 'middle', k = '') => `<text x="${x}" y="${y}" font-family="Baloo,sans-serif" font-weight="800" font-size="${u}" fill="${w}" text-anchor="${a}" ${k}>${t}</text>`;
 const m = (kelas, d) => `class="${kelas}" style="--d:${d}s"`;
 const batang = (x, y) => `<rect x="${x}" y="${y}" width="22" height="150" rx="5" fill="#3B4BA8"/><path d="M${x + 3} ${y + 15}h16${'m-16 15h16'.repeat(8)}" stroke="#8794DC" stroke-width="2"/><path d="M${x + 4} ${y + 5}v140" stroke="#6E7FE0" stroke-width="3" stroke-linecap="round"/>`;
 const dadu = (x, y, w = '#FFC62E', g = '#D79A00') => `<rect x="${x}" y="${y}" width="24" height="24" rx="5" fill="${w}"/><path d="M${x} ${y + 18}h24v1q0 5-5 5H${x + 5}q-5 0-5-5z" fill="${g}"/>`;

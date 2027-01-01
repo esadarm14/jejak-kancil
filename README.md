@@ -46,7 +46,7 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Suara soal TK sampai kelas 6: penyusun ucapan, rekaman, dan alatnya | `js/soal/ucapan.js`, `suara/soal/`, `alat/naskah-soal.mjs`, `alat/rekam-soal.py` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
-| Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |
+| Penyu pembawa pulau dan rakit di beranda | `js/tiga/penyu.js`, gambar diamnya di `gambar/beranda/` |
 | Peragaan empat perhentian di beranda | `js/peragaan.js` |
 | Laut yang bergerak (WebGL) | `js/laut.js` |
 | Jeda gerak, sapuan ombak, percikan | `js/gerak.js`, `js/hidup.js`, bagian "Gerak" di `css/gaya.css` |
@@ -97,7 +97,7 @@ Jangan membuka penjualan saat Midtrans masih mode sandbox: pembayaran percobaan 
 - Matematika paling lengkap (46 bab). IPAS 23 bab, Bahasa Indonesia 26, Bahasa Inggris 17, Pendidikan Pancasila 16.
 - Soal TK sampai kelas 6 dibacakan dari rekaman. Mulai kelas 7, suara pembacanya memakai suara bawaan perangkat, jadi mutunya berbeda-beda.
 
-Huruf Grandstander dan Andika memakai SIL Open Font License. Lisensinya ada di `font/LISENSI-OFL.txt`.
+Huruf Baloo 2 dan Andika memakai SIL Open Font License. Lisensinya ada di `font/LISENSI-OFL.txt`.
 
 ## Tombol Tanya lewat WhatsApp
 

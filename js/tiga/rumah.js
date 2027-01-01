@@ -14,7 +14,7 @@ const jendela = (g, X, y, z, m = '#3A2414') => { for (const x of X) g.add(balok(
 /** Atap gonjong Minangkabau: pelana yang ujungnya naik runcing. */
 export const gonjong = (p, l, t, naik, m = IJUK()) => { const g = pelana({ p, l, t, naik, ujung: 0.28, pangkat: 2.6, m, mu: ragam(ukir('#8E2A1C', '#F2C14E', '#2F7A4D'), [2, 1]) }); for (const s of [-1, 1]) { const c = kerucut(0.05, 0.42, '#D9A441', s * (p / 2 + 0.26), t + naik + 0.1, 0, 10); c.rotation.z = -s * 0.28; g.add(c); } return satukan(g); };
 
-const gadang = (A) => {
+export const gadang = (A) => {
   const g = new T.Group(), b = new T.Group(), K = kayu(), U = ragam(ukir('#9C2F1E', '#F2C14E', '#2F7A4D'), [7, 2]);
   for (const x of urut(6)) for (const z of [-0.42, 0.42]) b.add(tb(0.045, 0.055, 0.5, K, -1.25 + x * 0.5, 0.25, z, 10)); b.add(balok(2.85, 0.08, 1.1, K, 0, 0.52, 0), balok(2.7, 0.72, 0.95, U, 0, 0.9, 0)); jendela(b, [-1.05, -0.62, 0.62, 1.05], 0.92, 0.49); b.add(balok(0.3, 0.55, 0.03, '#3A2414', 0, 0.84, 0.49));
   const t = tangga(5, 0.42, kayu(true), 0.52, 0.55); t.position.set(0, 0, 0.72); g.add(satukan(b), t);

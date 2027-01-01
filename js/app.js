@@ -51,7 +51,9 @@ const TANYA_DI = /^(|beranda|tentang|akses|bayar.*|pendamping|bantuan)$/, tanya 
 if (KONFIG.tanya) { Object.assign(tanya, { className: 'tanya-wa', target: '_blank', rel: 'noopener', href: tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`), innerHTML: `${ikon('obrol', 26)}<span>Tanya via WA</span>` }); $('.kaki').append(tanya); }
 // Pita kecil yang selalu ada di bawah, kecuali saat anak sedang belajar, di halaman pembayaran, dan untuk yang sudah berlangganan.
 const PITA_TIDAK = /^(lab-|misi|latihan|pr-|ujian|sumatif|tka-|ringkasan|lembar|akses|bayar|akun|pengelola|rapor-)/, pita = document.createElement('a');
-Object.assign(pita, { className: 'pita-bakso', href: '#akses', innerHTML: `${bakso}<span><b>Seharga semangkuk bakso</b><small>${rp(KONFIG.paket[0].harga)} sebulan${berjualan ? ' untuk semua anak' : ', kini masih gratis'}</small></span><i>Lihat</i>` }); $('.kaki').append(pita);
+Object.assign(pita, { className: 'pita-bakso', href: '#akses', innerHTML: `${bakso}<span><b>Seharga semangkuk bakso</b><small>${rp(KONFIG.paket[0].harga)} sebulan${berjualan ? ' untuk semua anak' : ', kini gratis'}</small></span><i>Lihat</i>` }); $('.kaki').append(pita);
+// Di beranda, catatannya baru naik setelah gambar pembuka terlewati.
+const aturPita = () => { const t = Boolean($('.awal', utama)) && scrollY < innerHeight * 0.5; pita.classList.toggle('turun', t); tanya.classList.toggle('turun', t); }; addEventListener('scroll', aturPita, { passive: true });
 const tulisMasuk = () => { const a = $('.masuk'); if (a) a.textContent = pengguna() ? 'Akun' : 'Masuk'; };
 document.addEventListener('click', (e) => { if (e.target.closest('[data-lompat]')) { e.preventDefault(); utama.focus(); } });
 
@@ -69,7 +71,7 @@ export function tampil() {
   document.body.classList.toggle('di-lab', /^lab-/.test(nama)); const promo = !v.fokus && !PITA_TIDAK.test(nama) && !(berjualan && aksesBerlaku()); pita.hidden = !promo; document.body.classList.toggle('berpita', promo);
   tanya.hidden = Boolean(v.anak) || !TANYA_DI.test(nama);
   utama.innerHTML = v.html; window.scrollTo(0, 0);
-  const lepasHalaman = v.pasang?.(utama), tidurkan = hidupkan(utama); bersihkan = () => { lepasHalaman?.(); tidurkan(); };
+  const lepasHalaman = v.pasang?.(utama), tidurkan = hidupkan(utama); bersihkan = () => { lepasHalaman?.(); tidurkan(); }; aturPita();
   if (!pertama) sapu();
   if (!pertama) { const j = $('h1', utama); if (j && !v.fokusSendiri) { j.tabIndex = -1; j.focus({ preventScroll: true }); } }
   pertama = false;

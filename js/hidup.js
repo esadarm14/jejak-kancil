@@ -6,6 +6,6 @@ import { pasangLaut } from './laut.js';
 /** Bagian halaman yang di luar layar ditidurkan supaya baterai tidak terbuang; yang pertama kali terlihat diberi kelas "tiba". */
 export function hidupkan(utama) {
   const lepas = $$('.pita.laut, .panji:not([style])', utama).map((s) => { const k = document.createElement('canvas'); k.className = 'air'; k.setAttribute('aria-hidden', 'true'); s.prepend(k); return pasangLaut(k, { atas: true }); });
-  lepas.push(...$$('.pembuka, .pita, .panji', utama).map((s) => { s.classList.add('lelap'); return pantau(s, (t) => { s.classList.toggle('lelap', !t); if (t) s.classList.add('tiba'); }); }));
+  lepas.push(...$$('.awal, .babak, .pita, .panji', utama).map((s) => { s.classList.add('lelap'); return pantau(s, (t) => { s.classList.toggle('lelap', !t); if (t) s.classList.add('tiba'); }); }));
   return () => lepas.forEach((f) => f());
 }

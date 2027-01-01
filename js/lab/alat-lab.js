@@ -6,7 +6,7 @@ export const T = '#12323B', LAUT = '#0A7C8C', KUNYIT = '#FFC62E', BUIH = '#DDF5F
 export const sempit = (p) => p.clientWidth > 0 && p.clientWidth < 480;
 export const svg = (w, h, isi, label = '', kelas = '') => `<svg class="${kelas}" viewBox="0 0 ${w} ${h}" width="100%" style="--vb:${w}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${isi}</svg>`;
 /** Tulisan di dalam gambar. Di panggung lab ukurannya tidak pernah tampil di bawah 13 px (--kecil diatur di gaya.css); hias = boleh hilang di layar sempit. */
-export const teks = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-family="Grandstander,sans-serif" font-weight="800" ${o.hias ? `class="hias" font-size="${o.u}"` : `style="font-size:max(${o.u || 18}px, var(--kecil, 0px))"`} fill="${o.w || T}" text-anchor="${o.a || 'middle'}">${t}</text>`;
+export const teks = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-family="Baloo,sans-serif" font-weight="800" ${o.hias ? `class="hias" font-size="${o.u}"` : `style="font-size:max(${o.u || 18}px, var(--kecil, 0px))"`} fill="${o.w || T}" text-anchor="${o.a || 'middle'}">${t}</text>`;
 /** Tajuk kartu lab: latar datar dengan satu gambar. */
 export const tajuk = (isi) => `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${isi}</svg>`;
 

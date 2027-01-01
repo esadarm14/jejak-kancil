@@ -20,10 +20,10 @@ let html = baca('index.html');
 const ganti = (lama, baru) => { if (!html.includes(lama)) throw new Error(`Tidak ketemu di index.html: ${lama}`); html = html.replace(lama, () => baru); };
 ganti('<link rel="icon" href="gambar/ikon.svg" type="image/svg+xml">', `<link rel="icon" href="${data('gambar/ikon.svg', 'image/svg+xml')}">`);
 ganti('<link rel="manifest" href="manifest.webmanifest">\n', '');
-ganti('<link rel="preload" href="font/grandstander.woff2" as="font" type="font/woff2" crossorigin>\n', '');
-ganti('<link rel="stylesheet" href="css/gaya.css">', `<!-- Huruf Grandstander dan Andika memakai SIL Open Font License 1.1: https://openfontlicense.org -->\n<style>${css}</style>`);
+ganti('<link rel="preload" href="font/baloo2.woff2" as="font" type="font/woff2" crossorigin>\n', '');
+ganti('<link rel="stylesheet" href="css/gaya.css">', `<!-- Huruf Baloo 2 dan Andika memakai SIL Open Font License 1.1: https://openfontlicense.org -->\n<style>${css}</style>`);
 // Citra satelit dan foto lab ikut di dalam berkas, dibaca lewat __ASET.
-const ASET = Object.fromEntries(['bumi', 'lab'].flatMap((d) => readdirSync(join(akar, 'gambar', d)).map((f) => [`gambar/${d}/${f}`, data(`gambar/${d}/${f}`, 'image/webp')])));
+const ASET = Object.fromEntries(['bumi', 'lab', 'beranda'].flatMap((d) => readdirSync(join(akar, 'gambar', d)).map((f) => [`gambar/${d}/${f}`, data(`gambar/${d}/${f}`, 'image/webp')])));
 ganti('<script type="module" src="js/app.js"></script>', `<script>globalThis.__ASET=${JSON.stringify(ASET)}</script>\n<script>${js}</script>`);
 
 const nama = `${KONFIG.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;

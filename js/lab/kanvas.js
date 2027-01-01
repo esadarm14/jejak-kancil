@@ -6,7 +6,7 @@ export function kanvas(wadah, { w, h, label = '', langkah = () => {}, lukis }) {
   const c = el.getContext('2d'); let skala = 1, t = 0, lalu = 0, id = 0, tampak = true, habis = false;
   const A = {
     /** Tulisan yang di layar tidak pernah lebih kecil dari 13 px. */
-    teks(x, y, isi, { u = 18, w: warna = '#12323B', a = 'center' } = {}) { c.save(); c.font = `800 ${Math.max(u, 13 / skala)}px Grandstander, sans-serif`; c.textAlign = a; c.fillStyle = warna; c.fillText(isi, x, y); c.restore(); },
+    teks(x, y, isi, { u = 18, w: warna = '#12323B', a = 'center' } = {}) { c.save(); c.font = `800 ${Math.max(u, 13 / skala)}px Baloo, sans-serif`; c.textAlign = a; c.fillStyle = warna; c.fillText(isi, x, y); c.restore(); },
   };
   const ukur = () => { const l = el.clientWidth; if (!l) return; const d = Math.min(2, globalThis.devicePixelRatio || 1); skala = l / w; el.width = Math.round(l * d); el.height = Math.round((l * h / w) * d); gambar(); };
   const gambar = () => { if (habis || !el.width) return; c.setTransform(el.width / w, 0, 0, el.height / h, 0, 0); c.clearRect(0, 0, w, h); lukis(c, t, A); };
