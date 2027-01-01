@@ -1,3 +1,4 @@
 node_modules/
 *.zip
 suara/kancil/*.json
+__pycache__/
