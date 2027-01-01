@@ -7,7 +7,7 @@ import { rute } from '../soal-ui.js';
 import { jejakMaju, tenang } from '../ui.js';
 import { bunyi } from '../suara.js';
 import { catatAngka } from '../simpan.js';
-import { bisaPR } from '../maju.js';
+import { bisaPR, kelasSendiri } from '../maju.js';
 import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
 const JUMLAH = 5;
@@ -53,7 +53,7 @@ export function prKancil(id) {
     const tombolMaju = (kelas, kata) => { bawah.className = `bawah ${kelas}`; bawah.innerHTML = `<span class="kata-hasil" role="status">${kata}</span><button type="button" class="tb" data-maju>${S.i + 1 >= N ? 'Lihat hasil' : 'Lanjut'}</button>`; const m = $('[data-maju]', bawah); m.addEventListener('click', maju); m.focus({ preventScroll: true }); };
     const maju = () => { S.i++; simpan(); if (S.i >= N) tamat(); else { tampilkan(); $('.soalnya', tubuh).focus({ preventScroll: true }); } window.scrollTo(0, 0); };
     const tamat = () => { jejaknya(); const t = S.hasil.filter(Boolean).length; hapusSesi(kunci); catatAngka('pr', id, Math.max(1, t)); bunyi.selesai();
-      tubuh.innerHTML = `<div class="hasil">${kancil(t >= 4 ? 'sorak' : 'halo')}<h2 tabindex="-1">Terima kasih sudah memeriksa!</h2><p>${t} dari ${N} pekerjaan Kancil kamu nilai dengan tepat.</p></div>`; bawah.className = 'bawah'; bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Periksa lagi</button><a class="tb" href="#bab-${id}">Kembali ke peta bab</a>`;
+      tubuh.innerHTML = `<div class="hasil">${kancil(t >= 4 ? 'sorak' : 'halo')}<h2 tabindex="-1">Terima kasih sudah memeriksa!</h2><p>${t} dari ${N} pekerjaan Kancil kamu nilai dengan tepat.</p></div>`; bawah.className = 'bawah'; bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Periksa lagi</button>${kelasSendiri(b) ? '<a class="tb" href="#mulai">Lanjut belajar</a>' : `<a class="tb" href="#bab-${id}">Kembali ke peta bab</a>`}`;
       $('[data-ulang]', bawah).addEventListener('click', () => document.dispatchEvent(new Event('jk:ulang'))); $('h2', tubuh).focus({ preventScroll: true }); };
     if (S.i >= N) tamat(); else if (S.hasil[S.i] !== undefined) maju(); else tampilkan();
   } };

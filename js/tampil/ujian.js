@@ -1,4 +1,5 @@
 // Ujian bab dan latihan sumatif: sepuluh soal pilihan ganda, dengan atau tanpa batas waktu.
+import { kelasSendiri } from '../maju.js';
 import { KONFIG } from '../konfig.js';
 import { $, $$, aman } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
@@ -12,7 +13,7 @@ import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
 export function ujianBab(id) {
   const b = cariBab(id); if (!b) return null;
-  return layarUjian({ id, judul: `Ujian ${b.judul}`, isi: b.isi, mapel: b.mapel, besar: b.kelas <= 2, pulang: `#bab-${id}`, cakupan: `Soalnya dari semua topik di bab ${b.judul}.` });
+  return layarUjian({ id, judul: `Ujian ${b.judul}`, isi: b.isi, mapel: b.mapel, besar: b.kelas <= 2, pulang: `#bab-${id}`, lanjut: kelasSendiri(b), cakupan: `Soalnya dari semua topik di bab ${b.judul}.` });
 }
 export function sumatif(kelas, m, jenis, sem = 0) {
   const pakai = babSumatif(kelas, m, jenis, sem); if (!pakai.length) return null;
@@ -24,7 +25,7 @@ export function tka(kelas, m) {
 }
 const jamnya = (d) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`;
 
-function layarUjian({ id, judul, isi, mapel, besar, pulang, cakupan, jumlah = KONFIG.soalPerUjian, menitnya = KONFIG.menitUjian }) {
+function layarUjian({ lanjut = false, id, judul, isi, mapel, besar, pulang, cakupan, jumlah = KONFIG.soalPerUjian, menitnya = KONFIG.menitUjian }) {
   const kisi = [...new Set(isi.map(([r, p]) => judulMisi(r, p)))];
   const kunci = `ujian-${id}`, lama = data().ujian[id];
   const html = `<div class="layar"><h1 class="tersembunyi">${aman(judul)}</h1><div class="palang"><div class="nama"><a class="bulat" href="${pulang}" aria-label="Keluar dari ujian">${ikon('tutup')}</a><span>${aman(judul)}</span></div><div data-waktu></div><div></div></div><div class="tubuh"></div><div class="bawah"></div></div>`;
@@ -68,7 +69,7 @@ function layarUjian({ id, judul, isi, mapel, besar, pulang, cakupan, jumlah = KO
       tubuh.innerHTML = `<div class="hasil">${kancil(nilai >= 80 ? 'sorak' : nilai >= 50 ? 'halo' : 'baca')}<h2 tabindex="-1">${habis ? 'Waktunya habis' : 'Ujian selesai'}</h2><p class="nilai-besar"><span class="tersembunyi">Nilai </span>${nilai}<small>dari 100</small></p><p>${benar} dari ${soal.length} soal benar${waktunya ? `, dalam ${menit} menit` : ''}.</p></div>
 <div class="kotak" style="margin-top:22px"><h2>Per topik</h2>${Object.entries(T).map(([t, [b, n]]) => `<div class="topik-baris"><p><b>${t}</b></p><p>${b} dari ${n}</p><div class="bilah" style="grid-column:1/-1"><i style="width:${(b / n) * 100}%"></i></div></div>`).join('')}</div>
 <div class="tumpuk"><h2 style="font-size:26px">Pembahasan</h2>${soal.map((q, i) => `<details class="ulas ${hasil[i].benar ? '' : 'salah'}"><summary><span class="nomor">${i + 1}</span><span>${q.tanya}<span class="tersembunyi">, ${hasil[i].benar ? 'benar' : 'belum tepat'}</span></span>${ikon('lanjut')}</summary><div class="isi">${q.gambar ? `<div class="gambar">${q.gambar}</div>` : ''}<p>Jawabanmu: <b>${jawabTampil(q, J[i])}</b>${hasil[i].benar ? ', tepat.' : hasil[i].belok == null ? '' : '.'}</p>${rute(q, hasil[i], J[i])}</div></details>`).join('')}</div>`;
-      bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Soal baru</button><a class="tb" href="${pulang}">Selesai</a>`;
+      bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Soal baru</button>${lanjut ? '<a class="tb" href="#mulai">Lanjut belajar</a>' : `<a class="tb" href="${pulang}">Selesai</a>`}`;
       $('[data-ulang]', bawah).addEventListener('click', () => document.dispatchEvent(new Event('jk:ulang'))); window.scrollTo(0, 0); $('h2', tubuh).focus({ preventScroll: true });
     };
     if (S) jalan(); else pembuka();

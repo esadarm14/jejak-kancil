@@ -3,7 +3,7 @@ import { KONFIG } from '../konfig.js';
 import { $, aman } from '../alat.js';
 import { kancil, ikon, barisTimun } from '../gambar.js';
 import { cariBab, misiBab } from '../kurikulum.js';
-import { capBab, kemajuanBab } from '../maju.js';
+import { capBab, kelasSendiri, kemajuanBab } from '../maju.js';
 import { capUntuk } from './paspor.js';
 import { buatMisi, buatSoal, periksa } from '../soal/mesin.js';
 import { htmlSoal, pasangSoal, jawaban, tandai, penjelasan, dengarJawaban } from '../soal-ui.js';
@@ -30,7 +30,7 @@ export function misi(idBab, no) {
   const b = cariBab(idBab), daftar = b && misiBab(b), m = daftar?.[no - 1]; if (!m) return null;
   const lanjut = daftar[no];
   return layar({ kunci: `misi-${idBab}-${no}`, judul: m.judul, sub: b.judul, isi: m.isi, jenis: m.jenis, besar: b.kelas <= 2, pulang: `#bab-${idBab}`, mapel: b.mapel,
-    selesai: (h) => tamatkan(b, no, hitungTimun(h)), berikut: lanjut ? { teks: `Lanjut: ${lanjut.judul}`, url: `#misi-${idBab}-${no + 1}` } : { teks: 'Coba ujian bab', url: `#ujian-${idBab}` } });
+    selesai: (h) => tamatkan(b, no, hitungTimun(h)), berikut: lanjut ? { teks: `Lanjut: ${lanjut.judul}`, url: `#misi-${idBab}-${no + 1}` } : kelasSendiri(b) ? { teks: 'Lanjut belajar', url: '#mulai' } : { teks: 'Coba ujian bab', url: `#ujian-${idBab}` } });
 }
 /** Latihan dari rapor: satu topik saja, tidak memberi timun. */
 export function latihan() {

@@ -6,7 +6,8 @@ import { diam } from './suara.js';
 import { hidupkan } from './hidup.js';
 import { sapu } from './gerak.js';
 import { semuaSesi, isiSesi } from './sesi.js';
-import { beranda } from './tampil/beranda.js';
+import { beranda, tentang } from './tampil/beranda.js';
+import { mulai as mulaiBelajar, gantiKelas } from './tampil/mulai.js';
 import { berakun, berjualan, pengguna, aksesBerlaku, babTerbuka, ujianTerbuka, perbarui, terimaTautan } from './akun.js';
 import { cariBab } from './kurikulum.js';
 import { akses, bayar, akun, pengelola, terkunci, aturTautan } from './tampil/akun.js';
@@ -30,7 +31,7 @@ import { bakso } from './adegan-promo.js';
 const jaga = (f) => (id, ...x) => { const b = cariBab(id); return b && !babTerbuka(b) ? terkunci(b.judul, `#bab-${id}`) : f(id, ...x); };
 const jagaUjian = (judul, pulang, f) => (...x) => (ujianTerbuka() ? f(...x) : terkunci(judul, pulang(...x)));
 const RUTE = [
-  [/^(?:beranda)?$/, beranda], [/^kelas$/, petaKelas], [/^kelas-(\d)$/, (k) => halamanKelas(+k)], [/^mapel-(\d)-([a-z]+)$/, (k, m) => halamanKelas(+k, m)],
+  [/^(?:beranda)?$/, beranda], [/^tentang$/, tentang], [/^mulai$/, mulaiBelajar], [/^mulai-kelas$/, gantiKelas], [/^kelas$/, petaKelas], [/^kelas-(\d)$/, (k) => halamanKelas(+k)], [/^mapel-(\d)-([a-z]+)$/, (k, m) => halamanKelas(+k, m)],
   [/^bab-(\d-[a-z]+-\d+)$/, halamanBab], [/^ringkasan-(\d-[a-z]+-\d+)$/, jaga(ringkasan)], [/^misi-(\d-[a-z]+-\d+)-(\d+)$/, jaga((b, n) => misi(b, +n))], [/^latihan$/, latihan],
   [/^pr-(\d-[a-z]+-\d+)$/, jaga(prKancil)], [/^ujian-(\d-[a-z]+-\d+)$/, jaga(ujianBab)], [/^sumatif-(\d)-([a-z]+)-(sts|sas)(?:-([12]))?$/, jagaUjian('Latihan ujian', (k, m) => `#mapel-${k}-${m}`, (k, m, j, s) => sumatif(+k, m, j, +(s || 0)))],
   [/^tka$/, halamanTka], [/^tka-([69])-(mtk|bindo)$/, jagaUjian('Latihan TKA', () => '#tka', (k, m) => tka(+k, m))],
@@ -43,10 +44,10 @@ const hilang = () => ({ judul: 'Halaman tidak ditemukan', html: `<section class=
 const utama = $('main');
 // Kepala situs hanya nama dan tombol Masuk. Di halaman lab namanya ikut hilang supaya anak fokus.
 $('.situs').innerHTML = `<a class="merek" href="#beranda"><span>${jejak(26)}</span><span>${KONFIG.nama}</span></a>${berakun ? '<a class="masuk" href="#akun"></a>' : ''}`;
-$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berjualan ? '' : 'Kemajuan belajar tersimpan di perangkat ini.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.tanya ? ` <a href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`)}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#kelas">Belajar</a><a href="#rapor">Rapor</a><a href="#pendamping">Orang tua dan guru</a><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#akses">Harga</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
+$('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}${berjualan ? '' : 'Kemajuan belajar tersimpan di perangkat ini.'}${KONFIG.kontak ? ` Hubungi: ${aman(KONFIG.kontak)}.` : ''}${KONFIG.tanya ? ` <a href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`)}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ''}</p><nav aria-label="Menu bawah"><a href="#mulai">Belajar</a><a href="#rapor">Rapor</a><a href="#pendamping">Orang tua dan guru</a><a href="#bantuan">Bantuan</a><a href="#privasi">Privasi</a>${berakun ? '<a href="#syarat">Syarat</a>' : ''}<a href="#akses">Harga</a><claude-comment></claude-comment><claude-share></claude-share></nav>`;
 
 // Tombol tanya melayang hanya di halaman untuk orang tua, tidak di halaman belajar anak.
-const TANYA_DI = /^(|beranda|akses|bayar.*|pendamping|bantuan)$/, tanya = document.createElement('a');
+const TANYA_DI = /^(|beranda|tentang|akses|bayar.*|pendamping|bantuan)$/, tanya = document.createElement('a');
 if (KONFIG.tanya) { Object.assign(tanya, { className: 'tanya-wa', target: '_blank', rel: 'noopener', href: tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`), innerHTML: `${ikon('obrol', 26)}<span>Tanya via WA</span>` }); $('.kaki').append(tanya); }
 // Pita kecil yang selalu ada di bawah, kecuali saat anak sedang belajar, di halaman pembayaran, dan untuk yang sudah berlangganan.
 const PITA_TIDAK = /^(lab-|misi|latihan|pr-|ujian|sumatif|tka-|ringkasan|lembar|akses|bayar|akun|pengelola|rapor-)/, pita = document.createElement('a');
@@ -66,7 +67,7 @@ export function tampil() {
   document.title = v.judul === KONFIG.nama ? KONFIG.nama : `${v.judul} · ${KONFIG.nama}`;
   document.body.classList.toggle('fokus', Boolean(v.fokus)); if (v.mapel) utama.dataset.mapel = v.mapel; else delete utama.dataset.mapel;
   document.body.classList.toggle('di-lab', /^lab-/.test(nama)); const promo = !v.fokus && !PITA_TIDAK.test(nama) && !(berjualan && aksesBerlaku()); pita.hidden = !promo; document.body.classList.toggle('berpita', promo);
-  tanya.hidden = !TANYA_DI.test(nama);
+  tanya.hidden = Boolean(v.anak) || !TANYA_DI.test(nama);
   utama.innerHTML = v.html; window.scrollTo(0, 0);
   const lepasHalaman = v.pasang?.(utama), tidurkan = hidupkan(utama); bersihkan = () => { lepasHalaman?.(); tidurkan(); };
   if (!pertama) sapu();

@@ -5,13 +5,14 @@ import { kancil, pulau, ikon } from '../gambar.js';
 import { htmlDongeng, pasangDongeng } from '../dongeng.js';
 import { htmlPeragaan, pasangPeragaan } from '../peragaan.js';
 import { percik, aturGerak, diamSaja, bisaBergerak } from '../gerak.js';
-import { KELAS, BAB, JUMLAH_MISI, babKelas } from '../kurikulum.js';
+import { KELAS, BAB, JUMLAH_MISI, babKelas, namaMapel } from '../kurikulum.js';
 import { ombak, tenang, h as elemen } from '../ui.js';
 import { buatSoal, periksa } from '../soal/mesin.js';
 import { htmlSoal, pasangSoal, jawaban, tandai, penjelasan } from '../soal-ui.js';
 import { bunyi } from '../suara.js';
 import { profil } from '../simpan.js';
-import { lanjutan, kemajuanBab } from '../maju.js';
+import { kelasKini, kemajuanBab } from '../maju.js';
+import { langkahKini } from './mulai.js';
 import { LAB, LAB3, kartuBesar } from '../lab/semua.js';
 import { berakun, berjualan, aksesBerlaku } from '../akun.js';
 import { cariTujuan } from '../tujuan.js';
@@ -67,11 +68,26 @@ const KELUHAN = [
 const kataOrangTua = () => `<section class="pita"><div class="kepala"><h2>Pernah berkata begini di rumah?</h2><p>Ini keluhan yang umum, bukan ulasan pengguna.</p></div><div class="keluhan">${KELUHAN.map(([k, j, u, t]) => `<article><p class="ucap">“${k}”</p><p>${j}</p><a href="${u}">${t}</a></article>`).join('')}</div>
 ${KONFIG.ulasan.length ? `<h3 class="judul-ulasan">Kata orang tua</h3><div class="keluhan ulasan">${KONFIG.ulasan.map((x) => `<article><p class="ucap">“${aman(x.kata)}”</p><p><b>${aman(x.nama)}</b><br>${aman(x.ket)}</p></article>`).join('')}</div>` : ''}${KONFIG.tanya ? `<p class="susul"><a class="tb garis" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, saya mau cerita pengalaman anak saya memakai ${KONFIG.nama}.`)}">Sudah mencoba? Kirim ceritamu</a></p>` : ''}</section>`;
 
-export function beranda() {
-  const l = lanjutan(), p = profil(), kelas = p.kelas ?? l?.bab.kelas ?? null, jual = berjualan && !aksesBerlaku();
-  const utama = l ? `<a class="tb besar" href="#misi-${l.bab.id}-${l.misi.no}">Lanjut: ${aman(l.bab.judul)}</a><a class="tb garis" href="#bab-${l.bab.id}">Lihat petanya</a>` : `<button type="button" class="tb besar" data-ke="coba">Coba satu soal, gratis</button><a class="tb garis" href="${p.kelas != null ? `#kelas-${p.kelas}` : '#kelas'}">${p.kelas != null ? `Buka ${KELAS[p.kelas].nama}` : 'Pilih kelas'}</a>`;
+const SEBUT = { ringkasan: 'Ringkasan', lab: 'Lab', misi: 'Misi', pr: 'PR Kancil', ujian: 'Ujian bab' };
+/** Pembuka beranda: gambar laut dengan satu tombol besar. */
+const pembuka = (kata, kelas = '') => `<section class="pembuka ${kelas}">${htmlDongeng()}<div class="kata">${kata}</div>${bisaBergerak() ? '<button type="button" class="tb-jeda" data-jeda></button>' : ''}</section>`;
+function pasangPembuka(el) {
+  const jeda = $('[data-jeda]', el), tulisJeda = () => { if (jeda) jeda.innerHTML = `${ikon(diamSaja() ? 'putar' : 'jeda', 20)}<span>${diamSaja() ? 'Putar gerak' : 'Jeda gerak'}</span>`; }; tulisJeda();
+  jeda?.addEventListener('click', () => { aturGerak(diamSaja()); tulisJeda(); }); return pasangDongeng($('.pembuka', el));
+}
+const tombolMulai = (teks) => `<a class="tb mulai" href="#mulai">${ikon('putar', 30)}${teks}</a>`;
+/** Anak yang sudah memilih kelas melihat beranda pendek: satu tombol, dan tiga pilihan lain. Yang belum melihat penjelasan lengkapnya. */
+export const beranda = () => (kelasKini() === null ? tentang() : berandaAnak());
+function berandaAnak() {
+  const p = profil(), kelas = kelasKini(), x = langkahKini(kelas), h = x?.henti;
+  const kata = `<h1>${p.nama ? `Halo, ${aman(p.nama)}!` : 'Halo! Siap belajar?'}</h1>${x ? `<p class="berikut"><b>${h.jenis === 'ringkasan' || h.jenis === 'ujian' || h.jenis === 'pr' ? SEBUT[h.jenis] : `${SEBUT[h.jenis]}: ${h.judul}`}</b>${namaMapel(x.bab.mapel, kelas)}, ${x.bab.judul}</p><div class="jejak-bab" role="img" aria-label="Langkah ${x.no} dari ${x.total} di bab ini">${x.jejak.map((s, i) => `<i class="${s ? 'sudah' : i === x.no - 1 ? 'kini' : ''}"></i>`).join('')}</div>` : `<p class="berikut"><b>Semua bab ${KELAS[kelas].nama} sudah tamat!</b>Pilih bab mana saja untuk mengulang.</p>`}<div class="baris">${tombolMulai(!x ? 'Pilih bab' : x.jejak.some(Boolean) ? 'Lanjut belajar' : 'Mulai belajar')}</div><p class="kecil"><a href="#mulai-kelas">${KELAS[kelas].nama}. Ganti kelas</a></p>`;
+  const html = `${pembuka(kata, 'anak')}<section class="pita putih pilihan-anak">${ombak('#fff')}<h2>Atau pilih sendiri</h2><div class="andalan">${[['w3', '#lab', LAB.find((l) => l.id === 'rantai').gambar, 'Main di lab'], ['w1', `#kelas-${kelas}`, `<span class="pulau-pilih">${pulau(kelas)}</span>`, `Semua bab ${KELAS[kelas].nama}`], ['w2', '#album', `<span class="tiga-stiker">${['harimau', 'penyu', 'pinisi'].map((s) => gambarStiker(s)).join('')}</span>`, 'Album stiker']].map(([w, u, g, t]) => `<a class="${w}" href="${u}"><div class="gbr" aria-hidden="true">${g}</div><b>${t}</b></a>`).join('')}</div><p class="susul"><a class="taut" href="#tentang">Untuk orang tua: kenali ${KONFIG.nama}</a></p></section>`;
+  return { judul: KONFIG.nama, anak: true, html, pasang(el) { pasangBahan(); return pasangPembuka(el); } };
+}
+export function tentang() {
+  const kelas = kelasKini(), jual = berjualan && !aksesBerlaku();
   const html = `
-<section class="pembuka">${htmlDongeng()}<div class="kata"><h1>PR anak salah terus? Kita cari <mark>letak salahnya.</mark></h1><p>Latihan soal TK sampai kelas 9 yang menunjukkan langkah mana yang keliru, bukan cuma nilai merah.</p><div class="baris">${utama}</div></div>${bisaBergerak() ? '<button type="button" class="tb-jeda" data-jeda></button>' : ''}</section>
+${pembuka(`<h1>PR anak salah terus? Kita cari <mark>letak salahnya.</mark></h1><p>Latihan soal TK sampai kelas 9 yang menunjukkan langkah mana yang keliru, bukan cuma nilai merah.</p><div class="baris">${tombolMulai('Mulai belajar')}<button type="button" class="tb garis" data-ke="coba">Coba satu soal dulu</button></div>`)}
 <div class="selam">${ombak('#0B7484')}${gelembung(14)}
 <section class="pita coba" id="coba"><div class="kepala"><h2>Jawab satu soal. Coba salahkan juga!</h2><p>Pilih jawaban yang keliru, lalu lihat Kancil menunjukkan di langkah mana jalannya berbelok.</p>${kancil('pikir')}</div><div class="papan-demo" data-demo></div></section>
 <section class="pita"><div class="kepala"><h2>Lab yang bisa dimasuki</h2><p>Masuk ke dalam lambung, meluncur bersama sel darah, atau berdiri di Bulan saat gerhana. Semuanya 3D dan bersuara.</p></div><div class="deret-besar">${LAB3.map(kartuBesar).join('')}</div><div class="deret-lab">${['warung', 'batu', 'rantai', 'listrik'].map((id) => LAB.find((x) => x.id === id)).filter(Boolean).map((x) => `<a data-mapel="${x.mapel}" href="#lab-${x.id}"><div class="tajuk">${x.gambar}</div><b>${x.judul}</b></a>`).join('')}</div><p class="susul"><a class="tb garis" href="#lab">Lihat ${LAB.length} lab</a></p></section>
@@ -87,14 +103,12 @@ export function beranda() {
 <article class="w2"><div class="contoh" aria-hidden="true" inert>${contohUjian()}</div><h3>Latihan STS, SAS, dan TKA</h3><p>Ada penghitung waktu, nomor yang bisa dilompati, dan tanda ragu-ragu.</p></article>
 <article class="w3"><div class="contoh" aria-hidden="true" inert>${isiLembar(BAB.find((x) => x.kelas === 3 && x.mapel === 'mtk' && x.isi.some(([r]) => r === 'kurangSusun')) || BAB[20], { jumlah: 4, benih: 11, kunci: false, ringkas: true })}</div><h3>Lembar latihan siap cetak</h3><p>Angkanya selalu baru, dan kuncinya di halaman terpisah.</p></article></div></section>
 ${kataOrangTua()}
-<section class="pita tawaran-akhir"><div class="kepala"><h2>${jual ? 'Satu akses untuk semua anak di rumah' : berjualan ? 'Semua kelas sudah terbuka' : 'Sekarang semuanya terbuka, gratis'}</h2><p>${jual ? 'Kakak dan adik memakai satu akun, tanpa biaya tambahan per anak.' : berjualan ? 'Aksesmu aktif. Lanjutkan dari kelas mana saja.' : 'Tidak perlu akun dan tidak perlu membayar. Pilih kelas, lalu mulai.'}</p></div>${isiPaket()}${jual ? harga() : ''}<p class="susul">${jual ? `<a class="tb besar" href="#bayar-6b">Ambil 6 bulan</a><a class="tb garis" href="#kelas">Coba Bab 1 gratis dulu</a>` : `<a class="tb besar" href="${kelas != null ? `#kelas-${kelas}` : '#kelas'}">Mulai belajar</a>`}</p></section>
+<section class="pita tawaran-akhir"><div class="kepala"><h2>${jual ? 'Satu akses untuk semua anak di rumah' : berjualan ? 'Semua kelas sudah terbuka' : 'Sekarang semuanya terbuka, gratis'}</h2><p>${jual ? 'Kakak dan adik memakai satu akun, tanpa biaya tambahan per anak.' : berjualan ? 'Aksesmu aktif. Lanjutkan dari kelas mana saja.' : 'Tidak perlu akun dan tidak perlu membayar. Pilih kelas, lalu mulai.'}</p></div>${isiPaket()}${jual ? harga() : ''}<p class="susul">${jual ? `<a class="tb besar" href="#bayar-6b">Ambil 6 bulan</a><a class="tb garis" href="#kelas">Coba Bab 1 gratis dulu</a>` : `<a class="tb besar" href="#mulai">Mulai belajar</a>`}</p></section>
 <section class="pita"><div class="papan-putih tanya"><h2>Yang sering ditanyakan</h2>${TANYA.map(([t, j]) => `<details class="tanya-jawab"><summary>${t}</summary><p>${j}</p></details>`).join('')}</div></section>${rumput}</div>`;
   return { judul: KONFIG.nama, html, pasang(el) {
     el.querySelectorAll('[data-ke=coba]').forEach((x) => x.addEventListener('click', (e) => { e.preventDefault(); $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }); }));
-    const jeda = $('[data-jeda]', el), tulisJeda = () => { if (jeda) jeda.innerHTML = `${ikon(diamSaja() ? 'putar' : 'jeda', 20)}<span>${diamSaja() ? 'Putar gerak' : 'Jeda gerak'}</span>`; }; tulisJeda();
-    jeda?.addEventListener('click', () => { aturGerak(diamSaja()); tulisJeda(); });
     pasangBahan(); pasangDemo($('[data-demo]', el));
-    const lepas = [pasangDongeng($('.pembuka', el)), pasangPeragaan($('.peragaan', el))]; return () => lepas.forEach((f) => f());
+    const lepas = [pasangPembuka(el), pasangPeragaan($('.peragaan', el))]; return () => lepas.forEach((f) => f());
   } };
 }
 /** Jalur sepuluh pulau. kini = kelas yang sedang dipakai. */

@@ -1,5 +1,5 @@
 // Perhitungan kemajuan dari data yang tersimpan: per bab, per topik, dan apa yang sebaiknya dikerjakan berikutnya.
-import { BAB, misiBab, cariBab, punyaLangkah, judulMisi } from './kurikulum.js';
+import { BAB, mapelKelas, misiBab, cariBab, punyaLangkah, judulMisi } from './kurikulum.js';
 import { data, profil, kunciTopik, timunMisi, hariIni } from './simpan.js';
 
 /** Semua perhentian sebuah bab, berurutan, beserta status selesainya. */
@@ -30,6 +30,18 @@ export function lanjutan() {
   if (!m) { const l = BAB.filter((x) => x.kelas === bab.kelas && x.mapel === bab.mapel); bab = l.slice(l.indexOf(bab) + 1).find(cari) || null; if (!bab) return null; m = cari(bab); }
   return { bab, misi: m };
 }
+/** Kelas yang dipakai tombol Mulai belajar: pilihan anak, atau kelas dari misi terakhirnya. */
+export const kelasKini = () => profil().kelas ?? lanjutan()?.bab.kelas ?? null;
+/** Satu langkah berikutnya untuk tombol Mulai belajar: { bab, henti, no, total }, atau null bila semua bab kelas itu tamat.
+ *  Bab yang sudah dimulai diselesaikan dulu. Setelah itu giliran mata pelajaran yang paling sedikit tamatnya. */
+export function berikutnya(kelas, namaLab, boleh = () => true) {
+  const d = data(), L = BAB.filter((b) => b.kelas === kelas && boleh(b)).map((bab) => { const H = hentiBab(bab, namaLab), ts = Math.max(0, ...misiBab(bab).map((m) => d.misi[`${bab.id}#${m.no}`]?.ts || 0)); return { bab, H, ts, mulai: H.some((h) => h.jenis !== 'lab' && h.selesai), kini: H.findIndex((h) => !h.selesai) }; });
+  const belum = L.filter((x) => x.kini >= 0), M = mapelKelas(kelas), tamat = (m) => L.filter((x) => x.bab.mapel === m && x.kini < 0).length;
+  const x = belum.filter((y) => y.mulai).sort((a, b) => b.ts - a.ts)[0] || belum.sort((a, b) => tamat(a.bab.mapel) - tamat(b.bab.mapel) || M.indexOf(a.bab.mapel) - M.indexOf(b.bab.mapel))[0];
+  return x ? { bab: x.bab, henti: x.H[x.kini], no: x.kini + 1, total: x.H.length, jejak: x.H.map((h) => h.selesai) } : null;
+}
+/** true bila bab ini milik kelas anak, jadi sesudahnya tombol Lanjut belajar menunjuk ke tempat yang benar. */
+export const kelasSendiri = (bab) => profil().kelas === bab.kelas;
 /** Daftar topik yang pernah dikerjakan. Topik yang muncul di beberapa kelas dicatat pada kelas anak, atau kelas yang paling dekat.
  *  Bentuknya { kunci, resep, p, judul, mapel, kelas, b, s, persen, belok }. */
 export function daftarTopik(T = data().topik, k0 = profil().kelas ?? lanjutan()?.bab.kelas ?? 0) {

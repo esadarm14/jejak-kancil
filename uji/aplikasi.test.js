@@ -6,7 +6,7 @@ import { buatMisi, buatSoal, periksa } from '../js/soal/mesin.js';
 import { buatPR } from '../js/tampil/pr.js';
 import { isiLembar, pilihanJumlah } from '../js/tampil/lembar.js';
 import { LAB } from '../js/lab/semua.js';
-import { bisaPR, capBab, daftarTopik, lanjutan } from '../js/maju.js';
+import { berikutnya, bisaPR, capBab, daftarTopik, kelasKini, lanjutan } from '../js/maju.js';
 import * as G from '../js/simpan.js';
 
 const ANEH = /undefined|NaN|\[object|null/;
@@ -97,4 +97,15 @@ test('rapor memakai kelas anak, dan tombol lanjut menunjuk misi berikutnya', () 
   assert.deepEqual(daftarTopik().map((t) => t.kelas), [3]);
   G.catatMisi('3-mtk-2', 1, 3); const l = lanjutan(); assert.equal(l.bab.id, '3-mtk-2'); assert.equal(l.misi.no, 2);
   assert.equal(KELAS.length, 10); G.kosongkan();
+});
+
+test('tombol Mulai belajar menuntaskan satu bab, lalu bergantian mata pelajaran', () => {
+  G.kosongkan(); assert.equal(kelasKini(), null); G.ubahProfil(G.profil().id, { kelas: 3 }); assert.equal(kelasKini(), 3);
+  const nama = (id) => LAB.find((l) => l.id === id)?.judul, buka = [];
+  for (let i = 0; i < 400; i++) {
+    const x = berikutnya(3, nama); if (!x) break; const [j, b] = [x.henti.jenis, x.bab.id]; if (buka[buka.length - 1] !== b) buka.push(b);
+    if (j === 'ringkasan') G.catatAngka('lab', `ringkas-${b}`, 1); else if (j === 'lab') G.catatAngka('lab', x.henti.url.slice(5), 1); else if (j === 'misi') G.catatMisi(b, x.henti.no, 2); else if (j === 'pr') G.catatAngka('pr', b, 4); else G.catatUjian(b, 70, 5);
+  }
+  assert.equal(berikutnya(3, nama), null); const semua = BAB.filter((b) => b.kelas === 3); assert.equal(buka.length, semua.length); assert.equal(new Set(buka.slice(0, 5).map((b) => b.split('-')[1])).size, 5);
+  assert.equal(berikutnya(4, nama, (b) => b.urut === 1).bab.urut, 1); G.kosongkan();
 });

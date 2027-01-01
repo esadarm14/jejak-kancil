@@ -13,6 +13,7 @@ import { takarir, terangkan } from '../tiga/guru.js';
 import { TAMAT } from '../lab/naskah.js';
 import { catatAngka, profil, suaraNyala, aturSuara } from '../simpan.js';
 import { lanjutan } from '../maju.js';
+import { langkahKini } from './mulai.js';
 import { jatahStiker } from '../stiker.js';
 
 export function galeriLab() {
@@ -23,7 +24,7 @@ export function galeriLab() {
 export function halamanLab(id) {
   const L = cariLab(id); if (!L) return null;
   const l = lanjutan(), kelas = profil().kelas ?? l?.bab.kelas, asal = BAB.find((b) => b.lab.includes(id) && b.id === l?.bab.id) || BAB.find((b) => b.lab.includes(id) && b.kelas === kelas) || BAB.find((b) => b.lab.includes(id));
-  const penuh = Boolean(L.tiga);
+  const penuh = Boolean(L.tiga), jalur = langkahKini(), ikut = Boolean(jalur?.bab.lab.includes(id)) && profil().kelas !== null;
   const html = penuh ? `<section class="dunia3"><div class="panggung"><p class="muat3" role="status">${kancil('halo')}Menyiapkan labnya…</p></div><div class="atas3"><a class="bulat3" href="#lab" aria-label="Kembali ke daftar lab">${ikon('kembali', 26)}</a><h1>${L.judul}</h1><button type="button" class="bulat3" data-bunyi></button></div><div class="zum3"><button type="button" data-zum=".8" aria-label="Perbesar">+</button><button type="button" data-zum="1.25" aria-label="Perkecil">−</button></div><div class="pandu3">${kancil('halo')}<aside class="tugas-lab" aria-label="Tantangan"></aside></div></section>` : `<div class="bingkai-lab"><section class="panji" style="background:var(--m);padding-bottom:40px">${remah([['Lab', '#lab'], [L.judul]])}<div><h1>${L.judul}</h1><p>${L.bantu}</p><p style="margin-top:12px"><button type="button" class="tb garis kecil" data-bunyi></button></p></div></section><section class="pita" style="background:var(--m-muda);padding-top:34px">${ombak('var(--m-muda)')}<div class="meja-lab"><div class="panggung"></div><aside class="tugas-lab" aria-label="Tantangan"></aside></div>${asal ? `<p style="margin-top:28px"><a class="taut" href="#bab-${asal.id}">Ke bab ${asal.judul}</a></p>` : ''}</section></div>`;
   return { judul: L.judul, mapel: L.mapel, html, pasang(el) {
     pasangBahan(); let hidup = true;
@@ -53,7 +54,7 @@ export function halamanLab(id) {
       if (ajar) bicara(t.teks); if (!awal) $('.tugas', papan).focus({ preventScroll: true });
     };
     papan.addEventListener('click', (e) => { const b = e.target.closest('[data-ke-tugas]'); if (b) { bunyi.klik(); i = Number(b.dataset.keTugas); buka(); } });
-    const tamat = () => { tutupGuru?.(); tutupGuru = null; bunyi.selesai(); A.bebas?.(); const pesanAkhir = A.tamat || TAMAT; if (ajar) siapkanSuara([pesanAkhir]); papan.innerHTML = `${kepala()}${ajar ? takarir(pesanAkhir) : `<p class="tugas" tabindex="-1">${T.length === 5 ? 'Kelima' : 'Semua'} tantangan beres!</p><p>${A.akhir || 'Sekarang labnya bebas dimainkan, atau lanjut ke misinya.'}</p>`}<div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>${ajar ? 'Ulangi dari awal' : 'Ulangi tantangannya'}</button></div>`; if (ajar) terangkan(papan, pesanAkhir); $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
+    const tamat = () => { tutupGuru?.(); tutupGuru = null; bunyi.selesai(); A.bebas?.(); const pesanAkhir = A.tamat || TAMAT; if (ajar) siapkanSuara([pesanAkhir]); papan.innerHTML = `${kepala()}${ajar ? takarir(pesanAkhir) : `<p class="tugas" tabindex="-1">${T.length === 5 ? 'Kelima' : 'Semua'} tantangan beres!</p><p>${A.akhir || 'Sekarang labnya bebas dimainkan, atau lanjut ke misinya.'}</p>`}<div class="tumpuk">${jatahStiker() ? '<a class="tb" href="#album">Buka peti stikermu</a>' : ''}${ikut ? '<a class="tb" href="#mulai">Lanjut belajar</a>' : asal ? `<a class="tb" href="#bab-${asal.id}">Ke ${asal.judul}</a>` : ''}<button type="button" class="tb kedua" data-lagi>${ajar ? 'Ulangi dari awal' : 'Ulangi tantangannya'}</button></div>`; if (ajar) terangkan(papan, pesanAkhir); $('[data-lagi]', papan).addEventListener('click', () => { i = 0; beres.length = 0; A.siap?.(); buka(); }); $('.tugas', papan).focus({ preventScroll: true }); };
     // Ukuran panggung menentukan ukuran tulisan di gambar; lab yang tata letaknya berubah di layar sempit digambar ulang.
     const panggung = $('.panggung', el); let lebar = 0;
     const ukur = () => { const s = $('svg', panggung)?.getBoundingClientRect().width; if (!s || Math.abs(s - lebar) < 2) return; const pertama = !lebar; lebar = s; panggung.style.setProperty('--lebar', Math.round(s)); if (!pertama) A.gambar?.(); };
