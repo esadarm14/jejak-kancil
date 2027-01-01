@@ -152,4 +152,16 @@ export const MATERI = {
     { k: 'penuh', coba: 'beringin', teks: 'Ketuk lambang untuk sila Persatuan Indonesia.', hasil: 'Pohon beringin, tempat berteduh bersama.' },
     { k: 'penuh', coba: 'banteng', teks: 'Ketuk lambang yang cocok dengan musyawarah.', hasil: 'Kepala banteng, lambang sila keempat.' },
     { k: 'penuh', coba: 'rantai', teks: 'Ketuk lambang sila kemanusiaan.', hasil: 'Rantai, tanda manusia saling membutuhkan.' }], 'Tebak lambang') },
+  siklus: { tamat: 'Kamu sudah mengikuti perjalanan air! Air di Bumi terus berkeliling, jadi jaga sungai dan hutannya.', topik: dua([
+    { k: 'laut', teks: 'Halo! Air di Bumi selalu berkeliling. Ayo ikuti perjalanannya, mulai dari laut.', lanjut: 'Ayo mulai', tunjuk: [['laut', 'Laut'], ['surya', 'Matahari']] },
+    { k: 'laut', teks: 'Matahari memanaskan air laut. Lihat apa yang naik ke udara.', aksi: 'Panaskan laut', perlu: 2, hasil: 'Air laut berubah menjadi uap air. Namanya evaporasi, atau penguapan.', tunjuk: [['surya', 'Matahari'], ['laut', 'Evaporasi']] },
+    { k: 'uap', teks: 'Bukan hanya laut. Pohon juga melepas uap air lewat daunnya.', aksi: 'Lihat daunnya', perlu: 1, hasil: 'Uap air yang keluar dari daun namanya transpirasi.', tunjuk: [['daun', 'Transpirasi']] },
+    { k: 'tinggi', teks: 'Makin tinggi, udaranya makin dingin. Naikkan uap airnya.', aksi: 'Naikkan uapnya', perlu: 2, hasil: 'Uap yang kedinginan menjadi titik-titik air, lalu berkumpul menjadi awan. Namanya kondensasi.', tunjuk: [['awan', 'Kondensasi']] },
+    { k: 'awan', teks: 'Sekarang angin bertiup ke arah gunung. Ayo bantu tiup awannya.', aksi: 'Tiup awannya', perlu: 1, hasil: 'Titik airnya makin banyak. Awannya jadi gelap dan berat.', tunjuk: [['awan', 'Awan']] },
+    { k: 'mendung', teks: 'Awannya sudah tidak kuat menahan titik-titik air.', aksi: 'Turunkan hujan', perlu: 1, hasil: 'Air jatuh ke Bumi sebagai hujan. Namanya presipitasi.', tunjuk: [['hujan', 'Presipitasi']] },
+    { k: 'hujan', teks: 'Ke mana air hujannya pergi? Lihat sungainya, lalu lihat ke dalam tanah.', aksi: 'Ikuti airnya', perlu: 2, hasil: 'Sebagian mengalir lewat sungai ke laut, namanya limpasan. Sebagian lagi meresap ke tanah, namanya infiltrasi.', tunjuk: [['sungai', 'Limpasan'], ['tanah', 'Infiltrasi']] },
+    { k: 'lengkap', teks: 'Airnya sudah kembali ke laut. Setelah itu, apa yang terjadi?', opsi: ['Menguap lagi', 'Habis', 'Menjadi batu'], benar: 0, jelas: 'Air menguap lagi dan terus berkeliling. Itulah siklus air.' }], [
+    { k: 'urut', coba: 'urut', teks: 'Sekarang kamu yang menjalankan siklusnya. Ketuk tahapnya sesuai urutan, mulai dari laut.', hasil: 'Evaporasi, kondensasi, presipitasi, lalu infiltrasi. Urutannya tepat!' },
+    { k: 'gundul', coba: 'rimba', teks: 'Hutannya habis ditebang, jadi air hujan meluncur deras ke sungai. Buat lebih banyak air meresap ke tanah.', hasil: 'Akar pohon membantu air meresap. Sungainya tidak meluap, dan tanah menyimpan air.', tunjuk: [['tanah', 'Air tanah']] },
+    { k: 'lengkap', teks: 'Terakhir. Uap air menjadi titik-titik air di awan. Apa nama tahap ini?', opsi: ['Kondensasi', 'Evaporasi', 'Infiltrasi'], benar: 0, jelas: 'Kondensasi terjadi karena udara di atas dingin.' }], 'Jalankan siklusnya') },
 };
