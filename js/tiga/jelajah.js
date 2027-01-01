@@ -13,6 +13,8 @@ import { SUAP } from '../lab/naskah.js';
 import { hentikan, lamaSuara, sedangBicara, siapkanSuara } from '../suara-guru.js';
 import { tanda } from './ruang.js';
 import { kancil } from '../gambar.js';
+import { catatBintang, punyaBintang } from '../simpan.js';
+import { GAMBAR_BINTANG } from '../lab/semua.js';
 
 export function jelajah(p, X) {
   const { ORGAN, RUANG } = X, N = { pilih: null, ruang: null, tujuan: null, nama: false, alur: Boolean(X.alurAwal), kuis: false, sibuk: false, beres: {}, siapMasuk: true };
@@ -82,15 +84,15 @@ export function jelajah(p, X) {
     else { kotak.innerHTML = ketKosong(P.nama, P.jalan); terangkan(kotak, P.jalan); siapkanSuara([isi[0].teks]); if (dari && B.jalan) { if (N.ruang) tukar(() => { lepasRuang(); berangkat(); }); else berangkat(); } else keRuang(); }
     return () => { batal = true; jalan = null; B.batal?.(); hentikan(); N.jalur = null; N.saatMasuk = null; G?.tutup(); G = null; tunjukkan([]); };
   } });
-  // Satu bintang untuk tiap organ yang selesai, dengan perayaan singkat.
-  const bintang = new Set(), BINTANG = Object.keys(RUANG).filter((id) => X.PELAJARAN[id]), rak = document.createElement('div'); rak.className = 'bintang3'; rak.hidden = !X.bintang; rak.setAttribute('role', 'img'); p.append(rak);
-  const GB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.6 6.8-.8z"/></svg>';
-  const tulisRak = () => { rak.innerHTML = BINTANG.map((id) => `<i class="${bintang.has(id) ? 'dapat' : ''}">${GB}</i>`).join(''); rak.setAttribute('aria-label', `${bintang.size} dari ${BINTANG.length} bintang`); }; tulisRak();
-  function hadiah(id) { if (!X.bintang || bintang.has(id)) return; bintang.add(id); tulisRak(); bunyi.benar(); if (diamSaja()) return; const f = document.createElement('div'); f.className = 'hadiah3'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = `<b>${GB}</b>${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;--j:${i % 2 ? 150 : 110}px">${GB}</i>`).join('')}`; p.append(f); setTimeout(() => f.remove(), 1700); }
+  // Satu bintang untuk tiap organ yang selesai. Bintangnya tersimpan, perayaannya muncul lagi di setiap putaran baru.
+  const dirayakan = new Set(), dapat = (id) => punyaBintang(X.bintang, id), BINTANG = Object.keys(RUANG).filter((id) => X.PELAJARAN[id]), rak = document.createElement('div'); rak.className = 'bintang3'; rak.hidden = !X.bintang; rak.setAttribute('role', 'img'); p.append(rak);
+  const GB = GAMBAR_BINTANG;
+  const tulisRak = () => { rak.innerHTML = BINTANG.map((id) => `<i class="${dapat(id) ? 'dapat' : ''}">${GB}</i>`).join(''); rak.setAttribute('aria-label', `${BINTANG.filter(dapat).length} dari ${BINTANG.length} bintang`); }; tulisRak();
+  function hadiah(id) { if (!X.bintang) return; const baru = catatBintang(X.bintang, id); if (!baru && dirayakan.has(id)) return; dirayakan.add(id); tulisRak(); bunyi.benar(); if (diamSaja()) return; const f = document.createElement('div'); f.className = 'hadiah3'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = `<b>${GB}</b>${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;--j:${i % 2 ? 150 : 110}px">${GB}</i>`).join('')}`; p.append(f); setTimeout(() => f.remove(), 1700); }
   const kuis = ({ organ, teks, kata }) => ({ teks, oto: true, bisik: true, tunda: 350, siap: () => { N.guru = false; N.tujuan = null; N.kuis = true; N.pilih = null; N.nama = false; if (N.ruang) keLuar(); else { semua(); tulis(); } }, cek: () => (!N.pilih ? '' : organ.some(([o]) => o === N.pilih) ? { kata: `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. ${kata}` } : `Itu ${ORGAN[N.pilih].nama.toLowerCase()}. Coba cari organ yang lain.`) });
   return {
     bersih: () => { hidup = false; lepasRuang(); W.bersih(); }, zum: W.dekat, dunia: W, pilih, keDalam, keadaan: N,
-    siap: () => { bintang.clear(); tulisRak(); Object.assign(N, { guru: false, jalur: null, pilih: null, kuis: false, nama: false, alur: Boolean(X.alurAwal), beres: {}, tujuan: X.awal, siapMasuk: true }); if (X.bukaAwal) N.bolehMasuk = true; if (N.ruang) keLuar(); else { semua(); tulis(); } },
+    siap: () => { dirayakan.clear(); tulisRak(); Object.assign(N, { guru: false, jalur: null, pilih: null, kuis: false, nama: false, alur: Boolean(X.alurAwal), beres: {}, tujuan: X.awal, siapMasuk: true }); if (X.bukaAwal) N.bolehMasuk = true; if (N.ruang) keLuar(); else { semua(); tulis(); } },
     bebas: () => { Object.assign(N, { guru: false, jalur: null, kuis: false, nama: true, alur: true, pilih: null, tujuan: null, siapMasuk: true }); if (!N.ruang) semua(); tulis(); }, akhir: 'Sekarang ketuk organ mana saja, lalu masuk dan jelajahi sesukamu.', tamat: X.tamat,
     tugas: X.tugas(belajar, kuis),
   };
