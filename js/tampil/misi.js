@@ -10,7 +10,7 @@ import { htmlSoal, pasangSoal, jawaban, tandai, penjelasan, dengarJawaban } from
 import { jejakMaju, tenang } from '../ui.js';
 import { bunyi, ucapkan } from '../suara.js';
 import { bacakan, hentikan, siapkanUcapan } from '../suara-guru.js';
-import { KELAS_BERSUARA, LAIN, PUJIAN, ucapanHasil, ucapanSoal } from '../soal/ucapan.js';
+import { LAIN, PUJIAN, caraSuara, inggris, ucapanHasil, ucapanSoal } from '../soal/ucapan.js';
 import { percik } from '../gerak.js';
 import { kabarStiker } from './album.js';
 import { catatSoal, catatMisi, catatCap, suaraNyala, aturSuara } from '../simpan.js';
@@ -31,25 +31,26 @@ function tamatkan(b, no, timun) {
 export function misi(idBab, no) {
   const b = cariBab(idBab), daftar = b && misiBab(b), m = daftar?.[no - 1]; if (!m) return null;
   const lanjut = daftar[no];
-  return layar({ kunci: `misi-${idBab}-${no}`, judul: m.judul, sub: b.judul, isi: m.isi, jenis: m.jenis, besar: b.kelas <= 2, bersuara: b.kelas <= KELAS_BERSUARA, pulang: `#bab-${idBab}`, mapel: b.mapel,
+  return layar({ kunci: `misi-${idBab}-${no}`, judul: m.judul, sub: b.judul, isi: m.isi, jenis: m.jenis, besar: b.kelas <= 2, bersuara: caraSuara(b.kelas), pulang: `#bab-${idBab}`, mapel: b.mapel,
     selesai: (h) => tamatkan(b, no, hitungTimun(h)), berikut: lanjut ? { teks: `Lanjut: ${lanjut.judul}`, url: `#misi-${idBab}-${no + 1}` } : kelasSendiri(b) ? { teks: 'Lanjut belajar', url: '#mulai' } : { teks: 'Coba ujian bab', url: `#ujian-${idBab}` } });
 }
 /** Latihan dari rapor: satu topik saja, tidak memberi timun. */
 export function latihan() {
   const t = ambilSesi('latihan'); if (!t) return { pindah: 'rapor' };
-  return layar({ kunci: 'latihan-jalan', judul: t.judul, sub: 'Latihan ulang', isi: t.isi, jenis: 'topik', besar: t.kelas <= 2, bersuara: t.kelas <= KELAS_BERSUARA, pulang: '#rapor', mapel: t.mapel, berikut: { teks: 'Kembali ke rapor', url: '#rapor' } });
+  return layar({ kunci: 'latihan-jalan', judul: t.judul, sub: 'Latihan ulang', isi: t.isi, jenis: 'topik', besar: t.kelas <= 2, bersuara: caraSuara(t.kelas), pulang: '#rapor', mapel: t.mapel, berikut: { teks: 'Kembali ke rapor', url: '#rapor' } });
 }
 
 function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang, mapel, selesai, berikut }) {
   let S = ambilSesi(kunci);
   if (!S) S = { benih: benihBaru(), i: 0, hasil: [] };
   const soal = buatMisi(isi, KONFIG.soalPerMisi, S.benih, jenis), N = soal.length;
-  const html = `<div class="layar"><h1 class="tersembunyi">${aman(judul)}, ${aman(sub)}</h1><div class="palang"><div class="nama"><a class="bulat" href="${pulang}" aria-label="Keluar dari misi">${ikon('tutup')}</a><span>${aman(judul)}</span></div><div data-jejak></div><div class="kanan">${bersuara ? '' : '<button type="button" class="bulat" data-bunyi></button>'}</div></div><div class="tubuh"></div><div class="teman" aria-hidden="true"></div><div class="bawah"></div></div>`;
+  const html = `<div class="layar"><h1 class="tersembunyi">${aman(judul)}, ${aman(sub)}</h1><div class="palang"><div class="nama"><a class="bulat" href="${pulang}" aria-label="Keluar dari misi">${ikon('tutup')}</a><span>${aman(judul)}</span></div><div data-jejak></div><div class="kanan">${bersuara?.selalu ? '' : '<button type="button" class="bulat" data-bunyi></button>'}</div></div><div class="tubuh"></div><div class="teman" aria-hidden="true"></div><div class="bawah"></div></div>`;
   return { judul, mapel, fokus: true, fokusSendiri: true, html, pasang(el) {
     const tubuh = $('.tubuh', el), bawah = $('.bawah', el), tb = $('[data-bunyi]', el);
+    const bicara = () => bersuara && (bersuara.selalu || suaraNyala());
     const gbrBunyi = () => { if (!tb) return; tb.innerHTML = ikon(suaraNyala() ? 'suara' : 'senyap'); tb.setAttribute('aria-label', suaraNyala() ? 'Matikan bunyi' : 'Nyalakan bunyi'); }; gbrBunyi();
-    tb?.addEventListener('click', () => { aturSuara(!suaraNyala()); gbrBunyi(); });
-    tubuh.addEventListener('click', (e) => { const u = e.target.closest('[data-ucap-en]'); if (u && bersuara) bacakan([{ p: [{ t: u.dataset.ucapEn.toLowerCase(), en: true, jeda: 0.1 }] }]); else if (u) ucapkan(u.dataset.ucapEn, { bahasa: 'en-US' }); });
+    tb?.addEventListener('click', () => { aturSuara(!suaraNyala()); gbrBunyi(); if (!suaraNyala()) hentikan(); });
+    tubuh.addEventListener('click', (e) => { const u = e.target.closest('[data-ucap-en]'); if (u && bersuara) bacakan([{ p: inggris(u.dataset.ucapEn) }]); else if (u) ucapkan(u.dataset.ucapEn, { bahasa: 'en-US' }); });
     const jejaknya = () => { $('[data-jejak]', el).innerHTML = jejakMaju(N, S.i, S.hasil.map((x) => (x === 'baik' ? true : x))); };
     const simpan = () => simpanSesi(kunci, S), teman = (pose) => { $('.teman', el).innerHTML = pose ? kancil(pose) : ''; };
 
@@ -64,10 +65,10 @@ function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang,
       f.addEventListener('submit', (e) => {
         e.preventDefault(); const j = jawaban(f, q); if (j === null || f.classList.contains('terkunci')) return;
         const h = periksa(q, j); tandai(f, q, j, h); bunyi[h.benar ? 'benar' : 'salah'](); catatSoal(q, h, j);
-        const ke = (S.i + q.benih) % PUJIAN.length; if (bersuara) bacakan([{ p: ucapanHasil(q, h, { serupa, ke }) }], { awal: 0.45 });
+        const ke = (S.i + q.benih) % PUJIAN.length; if (bicara()) bacakan([{ p: ucapanHasil(q, h, { serupa, ke }) }], { awal: 0.45 });
         if (serupa) { if (h.benar) S.hasil[S.i] = 'baik'; } else S.hasil[S.i] = h.benar;
         simpan(); jejaknya(); teman(h.benar ? 'sorak' : 'lup'); if (h.benar) percik($('.opsi.ya, .ketik input, .tempat', f) || f);
-        const hs = $('[data-hasil]', el); hs.innerHTML = penjelasan(q, h, j) + (q.ucap ? `<p style="margin-top:14px">${dengarJawaban(q)}</p>` : '');
+        const hs = $('[data-hasil]', el); hs.innerHTML = penjelasan(q, h, j) + (q.ucap ? `<p style="margin-top:14px">${dengarJawaban(q, bersuara)}</p>` : '');
         bawah.className = `bawah ${h.benar ? 'benar' : 'salah'}`;
         const kata = h.benar ? bersuara ? (serupa ? LAIN.lurus : PUJIAN[ke]) : (serupa ? 'Jejaknya sudah lurus.' : BENAR[(S.i + q.benih) % BENAR.length]) : q.tipe === 'bs' ? `${h.hasil.filter(Boolean).length} dari ${h.hasil.length} pernyataan tepat.` : 'Belum tepat.';
         bawah.innerHTML = `<span class="kata-hasil" role="status">${kata}</span>${h.benar ? '' : '<button type="button" class="tb kedua" data-serupa>Coba soal serupa</button>'}<button type="button" class="tb" data-maju>${S.i + 1 >= N ? 'Lihat hasil' : 'Lanjut'}</button>`;
@@ -82,7 +83,7 @@ function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang,
       let kabar = ''; if (!S.tamat) { kabar = (selesai?.(S.hasil) || '') + kabarStiker(); S.tamat = true; hapusSesi(kunci); bunyi.selesai(); }
       const rinci = [l && `${l} soal langsung benar`, d && `${d} soal diperbaiki`, s && `${s} soal masih perlu diulang`].filter(Boolean).join(', ');
       tubuh.innerHTML = `<div class="hasil${kabar ? ' dengan-cap' : ''}">${kancil(t === 3 || kabar ? 'sorak' : 'halo')}${kabar}<h2 tabindex="-1">${t === 3 ? 'Semua jejak lurus!' : t === 2 ? 'Misi selesai' : 'Sudah sampai di ujung'}</h2>${selesai ? barisTimun(t, 46) : ''}<p>${rinci[0].toUpperCase() + rinci.slice(1)}.${s ? ' Ulangi misinya untuk mendapat timun yang lengkap.' : ''}</p></div>`;
-      if (bersuara) bacakan([{ p: [{ t: t === 3 ? LAIN.penuh : LAIN.tamat, jeda: 0.2 }] }], { awal: 0.8 });
+      if (bicara()) bacakan([{ p: [{ t: t === 3 ? LAIN.penuh : LAIN.tamat, jeda: 0.2 }] }], { awal: 0.8 });
       bawah.className = 'bawah'; bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Ulangi</button><a class="tb" href="${berikut.url}">${aman(berikut.teks)}</a>`;
       $('[data-ulang]', bawah).addEventListener('click', () => document.dispatchEvent(new Event('jk:ulang'))); $('h2', tubuh).focus({ preventScroll: true }); if (t === 3 || kabar) percik($('.hasil .kancil', tubuh), 44, 260);
     };

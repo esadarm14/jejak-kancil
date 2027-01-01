@@ -3,6 +3,7 @@ import { $, $$, aman, n, bacaAngka, teksBaca } from './alat.js';
 import { ikon, jejak } from './gambar.js';
 import { h } from './ui.js';
 import { ucapkan, bisaBicara, diam, bunyi } from './suara.js';
+import { suaraNyala } from './simpan.js';
 import { bacakan, hentikan } from './suara-guru.js';
 import { ucapanSoal, ucapKeping, ucapOpsi } from './soal/ucapan.js';
 
@@ -37,7 +38,7 @@ function badan(q) {
 }
 /** Soal lengkap sebagai formulir. idForm dipakai tombol Periksa yang letaknya di luar formulir. */
 export function htmlSoal(q, { besar = false, idForm = 'jawab', suara = true, bersuara = false } = {}) {
-  const alat = bersuara ? `<div class="alat"><button type="button" class="tb dengar-kancil" data-ulang-ucap>${ikon('suara', 26)}Dengar lagi</button></div>` : suara && bisaBicara() ? `<div class="alat"><button type="button" class="tb" data-ucap="biasa">${ikon('suara', 20)}Dengarkan</button><button type="button" class="tb" data-ucap="pelan">Pelan-pelan</button></div>` : '';
+  const alat = bersuara ? `<div class="alat"><button type="button" class="tb dengar-kancil" data-ulang-ucap>${ikon('suara', 26)}${bersuara.otomatis === false ? 'Dengarkan' : 'Dengar lagi'}</button></div>` : suara && bisaBicara() ? `<div class="alat"><button type="button" class="tb" data-ucap="biasa">${ikon('suara', 20)}Dengarkan</button><button type="button" class="tb" data-ucap="pelan">Pelan-pelan</button></div>` : '';
   return `<form class="soal${besar ? ' besar' : ''}" id="${idForm}" novalidate><div class="tanya" tabindex="-1">${q.tanya}</div>${q.gambar ? `<div class="gambar">${q.gambar}</div>` : ''}${alat}${badan(q)}</form>`;
 }
 
@@ -55,15 +56,15 @@ export function isikan(form, q, j) {
   if (q.tipe === 'pg') { const x = $(`input[name=j][value="${j}"]`, form); if (x) x.checked = true; }
 }
 /** Kancil membacakan soal dan pilihannya. Yang sedang dibaca disorot. Pilihan yang diketuk ikut disebutkan. */
-function pasangSuara(form, q) {
+function pasangSuara(form, q, cara) {
   const sorot = (ke) => { $$('.disebut', form).forEach((x) => x.classList.remove('disebut')); if (ke >= 0) (q.tipe === 'bs' ? $(`[data-baris="${ke}"]`, form) : $$('.opsi', form)[ke])?.classList.add('disebut'); };
-  const B = ucapanSoal(q), baca = () => bacakan(B, { saat: (k) => sorot(B[k]?.ke ?? -1), selesai: () => sorot(-1) });
-  form.addEventListener('click', (e) => { if (e.target.closest('[data-ulang-ucap]')) return baca(); const k = e.target.closest('[data-pasang]'); if (k && !form.classList.contains('terkunci')) { const p = ucapKeping(q, q.acak[k.dataset.pasang]); if (p) bacakan([{ p }]); else hentikan(); } }, true);
-  form.addEventListener('change', (e) => { sorot(-1); if (q.tipe === 'pg') bacakan([{ p: ucapOpsi(q, q.opsi[e.target.value]) }]); else hentikan(); });
-  form.addEventListener('submit', () => sorot(-1)); baca();
+  const B = ucapanSoal(q), baca = (L = B) => bacakan(L, { saat: (k) => sorot(L[k]?.ke ?? -1), selesai: () => sorot(-1) });
+  form.addEventListener('click', (e) => { if (e.target.closest('[data-ulang-ucap]')) return baca(); const k = e.target.closest('[data-pasang]'); if (k && !form.classList.contains('terkunci')) { const p = ucapKeping(q, q.acak[k.dataset.pasang]); if (p && cara.semua && (cara.selalu || suaraNyala())) bacakan([{ p }]); else hentikan(); } }, true);
+  form.addEventListener('change', (e) => { sorot(-1); if (q.tipe === 'pg' && cara.semua && (cara.selalu || suaraNyala())) bacakan([{ p: ucapOpsi(q, q.opsi[e.target.value]) }]); else hentikan(); });
+  form.addEventListener('submit', () => sorot(-1)); if (cara.otomatis !== false && (cara.selalu || suaraNyala())) baca(cara.semua ? B : B.slice(0, 1));
 }
 export function pasangSoal(form, q, saatUbah = () => {}, { bersuara = false } = {}) {
-  if (bersuara) pasangSuara(form, q);
+  if (bersuara) pasangSuara(form, q, bersuara);
   const lapor = () => saatUbah(jawaban(form, q) !== null);
   form.addEventListener('change', () => { bunyi.langkah(); lapor(); });
   form.addEventListener('click', (e) => { const u = e.target.closest('[data-ucap]'); if (u) { const daftar = bagianUcap(q.tanya); if (q.tipe === 'bs') daftar.push(...q.baris.flatMap((b, i) => [{ teks: `Pernyataan ${i + 1}.`, bahasa: 'id-ID' }, ...bagianUcap(b.teks)])); ucapkan(daftar, { pelan: u.dataset.ucap === 'pelan' }); } });
@@ -123,4 +124,4 @@ export function penjelasan(q, hasil, jawab, { gerak = true } = {}) {
   return `<section class="penjelasan${gerak ? ' gerak' : ''}" aria-label="Penjelasan"><h2>Kita cari belokannya</h2><p>${tahu ? `Dari jawabanmu, belokannya tampak di langkah ${URUT[Math.min(hasil.belok, q.langkah.length - 1)] || hasil.belok + 1}.` : hasil.jelas}</p>${rute(q, hasil, jawab)}</section>`;
 }
 /** Tombol untuk mendengar kalimat Inggris yang lengkap; hanya setelah dijawab karena memuat kuncinya. */
-export const dengarJawaban = (q) => (q.ucap && bisaBicara() ? `<button type="button" class="tb kecil kedua" data-ucap-en="${aman(q.ucap)}">${ikon('suara', 20)}Dengarkan ucapannya</button>` : '');
+export const dengarJawaban = (q, rekaman) => (q.ucap && (rekaman || bisaBicara()) ? `<button type="button" class="tb kecil kedua" data-ucap-en="${aman(q.ucap)}">${ikon('suara', 20)}Dengarkan ucapannya</button>` : '');

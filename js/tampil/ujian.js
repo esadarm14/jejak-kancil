@@ -1,7 +1,7 @@
 // Ujian bab dan latihan sumatif: sepuluh soal pilihan ganda, dengan atau tanpa batas waktu.
 import { kelasSendiri } from '../maju.js';
 import { hentikan } from '../suara-guru.js';
-import { KELAS_BERSUARA } from '../soal/ucapan.js';
+import { caraSuara } from '../soal/ucapan.js';
 import { KONFIG } from '../konfig.js';
 import { $, $$, aman } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
@@ -13,17 +13,19 @@ import { bunyi, diam } from '../suara.js';
 import { catatSoal, catatUjian, data } from '../simpan.js';
 import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
+/** Saat ujian, kelas 4 ke atas membaca sendiri. Tombol Dengarkan tetap ada. */
+const caraUjian = (kelas) => { const c = caraSuara(kelas); return c && { ...c, otomatis: kelas <= 3 }; };
 export function ujianBab(id) {
   const b = cariBab(id); if (!b) return null;
-  return layarUjian({ id, judul: `Ujian ${b.judul}`, isi: b.isi, mapel: b.mapel, besar: b.kelas <= 2, pulang: `#bab-${id}`, bersuara: b.kelas <= KELAS_BERSUARA, lanjut: kelasSendiri(b), cakupan: `Soalnya dari semua topik di bab ${b.judul}.` });
+  return layarUjian({ id, judul: `Ujian ${b.judul}`, isi: b.isi, mapel: b.mapel, besar: b.kelas <= 2, pulang: `#bab-${id}`, bersuara: caraUjian(b.kelas), lanjut: kelasSendiri(b), cakupan: `Soalnya dari semua topik di bab ${b.judul}.` });
 }
 export function sumatif(kelas, m, jenis, sem = 0) {
   const pakai = babSumatif(kelas, m, jenis, sem); if (!pakai.length) return null;
-  return layarUjian({ id: `s-${kelas}-${m}-${jenis}${sem ? `-${sem}` : ''}`, judul: `Latihan ${jenis.toUpperCase()}${sem ? ` semester ${sem}` : ''} ${namaMapel(m, kelas)} ${KELAS[kelas].nama}`, isi: pakai.flatMap((b) => b.isi), mapel: m, besar: kelas <= 2, pulang: `#mapel-${kelas}-${m}`, bersuara: kelas <= KELAS_BERSUARA, cakupan: `Soalnya dari bab ${pakai.map((b) => b.judul).join(', ')}.` });
+  return layarUjian({ id: `s-${kelas}-${m}-${jenis}${sem ? `-${sem}` : ''}`, judul: `Latihan ${jenis.toUpperCase()}${sem ? ` semester ${sem}` : ''} ${namaMapel(m, kelas)} ${KELAS[kelas].nama}`, isi: pakai.flatMap((b) => b.isi), mapel: m, besar: kelas <= 2, pulang: `#mapel-${kelas}-${m}`, bersuara: caraUjian(kelas), cakupan: `Soalnya dari bab ${pakai.map((b) => b.judul).join(', ')}.` });
 }
 export function tka(kelas, m) {
   const B = babTka(kelas, m); if (!B.length) return null;
-  return layarUjian({ id: `t-${kelas}-${m}`, judul: `Latihan TKA ${namaMapel(m, kelas)} ${KELAS[kelas].nama}`, isi: B.flatMap((b) => b.isi), mapel: m, besar: false, pulang: '#tka', jumlah: KONFIG.soalTka, menitnya: KONFIG.menitTka, cakupan: `Soal campuran dari ${KELAS[kelas - 2].nama} sampai ${KELAS[kelas].nama}. Ini latihan buatan kami, bukan soal resmi.` });
+  return layarUjian({ id: `t-${kelas}-${m}`, judul: `Latihan TKA ${namaMapel(m, kelas)} ${KELAS[kelas].nama}`, isi: B.flatMap((b) => b.isi), mapel: m, besar: false, bersuara: caraUjian(kelas), pulang: '#tka', jumlah: KONFIG.soalTka, menitnya: KONFIG.menitTka, cakupan: `Soal campuran dari ${KELAS[kelas - 2].nama} sampai ${KELAS[kelas].nama}. Ini latihan buatan kami, bukan soal resmi.` });
 }
 const jamnya = (d) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`;
 

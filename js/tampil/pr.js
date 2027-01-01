@@ -6,10 +6,10 @@ import { buatSoal, MELESET } from '../soal/mesin.js';
 import { rute } from '../soal-ui.js';
 import { jejakMaju, tenang } from '../ui.js';
 import { bunyi } from '../suara.js';
-import { catatAngka } from '../simpan.js';
+import { catatAngka, suaraNyala } from '../simpan.js';
 import { bisaPR, kelasSendiri } from '../maju.js';
 import { bacakan, hentikan } from '../suara-guru.js';
-import { KELAS_BERSUARA, LAIN, ucapanPR } from '../soal/ucapan.js';
+import { LAIN, caraSuara, ucapanPR } from '../soal/ucapan.js';
 import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
 const JUMLAH = 5;
@@ -30,12 +30,12 @@ export function prKancil(id) {
   const kunci = `pr-${id}`, S = ambilSesi(kunci) || { benih: Math.floor(Math.random() * 2 ** 31) + 1, i: 0, hasil: [] }, soal = buatPR(b, S.benih), N = soal.length;
   const html = `<div class="layar"><h1 class="tersembunyi">PR Kancil, ${aman(b.judul)}</h1><div class="palang"><div class="nama"><a class="bulat" href="#bab-${id}" aria-label="Keluar dari PR Kancil">${ikon('tutup')}</a><span>PR Kancil</span></div><div data-jejak></div><div></div></div><div class="tubuh"></div><div class="bawah"></div></div>`;
   return { judul: 'PR Kancil', mapel: b.mapel, fokus: true, fokusSendiri: true, html, pasang(el) {
-    const tubuh = $('.tubuh', el), bawah = $('.bawah', el), simpan = () => simpanSesi(kunci, S), bersuara = b.kelas <= KELAS_BERSUARA, kata1 = (t) => { if (bersuara) bacakan([{ p: [{ t, jeda: 0.2 }] }], { awal: 0.45 }); };
+    const tubuh = $('.tubuh', el), bawah = $('.bawah', el), simpan = () => simpanSesi(kunci, S), bersuara = caraSuara(b.kelas), bicara = () => bersuara && (bersuara.selalu || suaraNyala()), kata1 = (t) => { if (bicara()) bacakan([{ p: [{ t, jeda: 0.2 }] }], { awal: 0.45 }); };
     const jejaknya = () => { $('[data-jejak]', el).innerHTML = jejakMaju(N, S.i, S.hasil); };
     const tampilkan = () => {
       const { q, salah, jawab } = soal[S.i]; jejaknya(); bawah.className = 'bawah';
       tubuh.innerHTML = `<div class="kerja"><div class="soalnya" tabindex="-1">${q.tanya}</div>${q.gambar ? `<div class="gambar">${q.gambar}</div>` : ''}<div class="jawab-kancil">${kancil('tulis')}<div class="balon">Jawabanku<b>${q.opsi[jawab].teks}</b></div></div>${bersuara ? `<p style="margin:16px 0 0"><button type="button" class="tb dengar-kancil" data-ulang-ucap>${ikon('suara', 26)}Dengar lagi</button></p>` : ''}</div><div data-hasil></div>`;
-      if (bersuara) { const baca = () => bacakan([{ p: ucapanPR(q, q.opsi[jawab]) }]); $('[data-ulang-ucap]', tubuh).addEventListener('click', baca); baca(); }
+      if (bersuara) { const baca = () => bacakan([{ p: ucapanPR(q, q.opsi[jawab]) }]); $('[data-ulang-ucap]', tubuh).addEventListener('click', baca); if (bicara()) baca(); }
       bawah.innerHTML = `<span class="kata-hasil">Kancil benar?</span><button type="button" class="tb kedua" data-nilai="keliru">Ada yang keliru</button><button type="button" class="tb" data-nilai="benar">Sudah benar</button>`;
       $$('[data-nilai]', bawah).forEach((t) => t.addEventListener('click', () => {
         const kiraSalah = t.dataset.nilai === 'keliru', ok = kiraSalah === Boolean(salah); S.hasil[S.i] = ok; simpan(); jejaknya(); bunyi[ok ? 'benar' : 'salah']();

@@ -26,7 +26,7 @@ const TANYA = [
   ['Kalau pindah perangkat, apakah kemajuannya ikut?', berakun ? 'Ikut, kalau masuk dengan akun orang tua yang sama di kedua perangkat. Tanpa akun, kemajuannya tetap di perangkat pertama.' : 'Tidak otomatis, karena kemajuan hanya disimpan di perangkat ini. Di halaman Orang tua dan guru ada tombol untuk menyimpan cadangan, lalu memulihkannya di perangkat lain.'],
   ['Apakah soalnya akan habis?', 'Soal matematika dibuat dengan angka baru setiap kali misi dibuka. Soal kosakata, kalimat, dan pengetahuan diambil dari kumpulan yang diacak, jadi sesekali bisa bertemu lagi.'],
   ['Apakah isinya mengikuti buku sekolah tertentu?', 'Tidak mengikuti satu buku tertentu. Babnya disusun per kelas dari topik yang umum diajarkan, jadi urutannya bisa berbeda dengan yang dipakai di sekolah.'],
-  ['Anak saya belum lancar membaca. Bagaimana?', 'Setiap soal punya tombol Dengarkan. Perangkat akan membacakan soalnya, dan ada pilihan Pelan-pelan. Suaranya memakai suara bawaan perangkat.'],
+  ['Anak saya belum lancar membaca. Bagaimana?', 'Dari TK sampai kelas 3, Kancil membacakan soal dan pilihan jawabannya, lalu menjelaskan jawaban yang keliru. Kelas 4 sampai 6 dibacakan soalnya saja, dan pilihannya bisa didengar lewat tombol Dengar lagi.'],
 ];
 /** Contoh rapor untuk orang tua. Angkanya contoh, ditulis jelas sebagai contoh. */
 const contohRapor = () => `<small>Contoh tampilan</small>${[['Kurang bersusun', 40, 'mtk'], ['Perkalian dasar', 85, 'mtk'], ['Kata baku', 70, 'bindo']].map(([t, p, m]) => `<div class="topik-baris" data-mapel="${m}"><p><b>${t}</b></p><p>${p}%</p><div class="bilah" style="grid-column:1/-1"><i style="width:${p}%"></i></div></div>`).join('')}`;
