@@ -9,7 +9,7 @@ const piring = (cx, cy, xs, us) => { let isi = ''; const kol = 5, lebar = 168; x
 const S = [[1, 3, 0, 8, 5], [2, 0, 0, 10, 5], [2, 3, 0, 11, 4], [3, 2, 1, 10, 4], [3, 1, 0, 13, 4]];
 const sisi = (x, u) => [x && (x > 1 ? `${x}x` : 'x'), (u || !x) && u].filter((v) => v !== 0 && v !== false && v !== '').join(' + ') || '0';
 export default {
-  id: 'timbangan', judul: 'Timbangan persamaan', mapel: 'mtk', untuk: 'Kelas 7 dan 8', ket: 'Cari nilai x tanpa membuat timbangannya miring.', bantu: 'Yang dilakukan di sisi kiri harus dilakukan juga di sisi kanan. Sisakan satu kotak x saja.',
+  id: 'timbangan', tiga: () => import('../tiga/smp.js').then((m) => ({ pasang: m.pasang('timbangan') })), foto: 'gambar/lab/timbangan.webp', judul: 'Timbangan persamaan', mapel: 'mtk', untuk: 'Kelas 7 dan 8', ket: 'Cari nilai x tanpa membuat timbangannya miring.', bantu: 'Yang dilakukan di sisi kiri harus dilakukan juga di sisi kanan. Sisakan satu kotak x saja.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/><g transform="translate(10 6) scale(.5 .56)">${lengan(0)}${piring(112, 210, 2, 3)}${piring(488, 210, 0, 9)}<path d="M112 74L34 210M112 74L190 210M488 74L410 210M488 74L566 210" stroke="${T}" stroke-width="4"/></g>`),
   pasang(p) {
     let k = 0, a, b, c, d, x;

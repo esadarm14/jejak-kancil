@@ -4,7 +4,7 @@ import { svg, tajuk, teks, geser, pasangGeser, T, KUNYIT, MUDA } from './alat-la
 /** Segitiga siku-siku dengan persegi di tiap sisinya. a = alas, b = tinggi. */
 const bangun = (a, b, s, x, y) => { const A = a * s, B = b * s; return `<g transform="translate(${x} ${y})" stroke="${T}" stroke-width="3" stroke-linejoin="round"><path d="M0 0h${A}v${A}h${-A}z" fill="${KUNYIT}"/><path d="M0 0v${-B}h${-B}v${B}z" fill="${MUDA}"/><path d="M${A} 0L0 ${-B}L${B} ${-B - A}L${A + B} ${-A}z" fill="#E7B9CF"/><path d="M0 0H${A}L0 ${-B}z" fill="#fff"/><path d="M0-14H14V0" fill="none" stroke-width="2.500"/></g>`; };
 export default {
-  id: 'siku', judul: 'Persegi di sisi segitiga', mapel: 'mtk', untuk: 'Kelas 8 dan 9', ket: 'Lihat kenapa a² + b² = c².', bantu: 'Luas persegi kuning ditambah luas persegi hijau selalu sama dengan luas persegi merah muda.',
+  id: 'siku', tiga: () => import('../tiga/smp.js').then((m) => ({ pasang: m.pasang('siku') })), foto: 'gambar/lab/siku.webp', judul: 'Persegi di sisi segitiga', mapel: 'mtk', untuk: 'Kelas 8 dan 9', ket: 'Lihat kenapa a² + b² = c².', bantu: 'Luas persegi kuning ditambah luas persegi hijau selalu sama dengan luas persegi merah muda.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${bangun(4, 3, 14, 124, 112)}`),
   pasang(p) {
     const N = { a: 4, b: 3 };

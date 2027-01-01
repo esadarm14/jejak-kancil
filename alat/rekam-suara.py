@@ -24,6 +24,7 @@ def bilang(n):
 def ucapan(t):
     for a, b in UCAP: t = t.replace(a, b)
     for a, b in (('×', 'dikali'), (' = ', ' sama dengan '), (' + ', ' tambah '), ('°C', ' derajat Celsius'), ('°', ' derajat')): t = t.replace(a, b)
+    t = re.sub(r'\bx\b', 'eks', t)
     return re.sub(r'\d+(?:\.\d{3})*', lambda m: bilang(int(m[0].replace('.', ''))), t)
 # Kata yang diucapkan dalam bahasa Inggris, satu kalimat utuh.
 INGGRIS = {'ball', 'fish', 'apple', 'balloon', 'umbrella', 'hat', 'great job'}

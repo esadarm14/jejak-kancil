@@ -213,4 +213,33 @@ export const MATERI = {
     { k: 'atur', coba: 'hujan', teks: 'Sawahnya kering. Pilih cuaca yang membantu petani.', hasil: 'Betul! Air hujan membuat sawah basah lagi.' },
     { k: 'atur', coba: 'angin', teks: 'Kancil mau main layang-layang. Cuaca apa yang cocok?', hasil: 'Betul! Angin membuat layang-layang terbang tinggi.' },
     { k: 'bebas', bebas: true, teks: 'Sekarang kamu yang mengatur langit. Pilih cuaca sesukamu.' }], 'Atur cuacanya') },
+  timbangan: { tamat: 'Hebat! Selama kedua sisi diperlakukan sama, timbangannya tetap seimbang.', topik: dua([
+    { k: 'awal', teks: 'Halo! Ini timbangan persamaan. Di kiri ada satu kotak x dan tiga bola. Di kanan ada delapan bola. Coba ambil satu bola dari kiri saja.', aksi: 'Ambil bola kiri', perlu: 1, hasil: 'Timbangannya miring! Sekarang sisi kanan lebih berat.', tunjuk: [['kotak', 'Kotak x, isinya rahasia'], ['bola', 'Bola']] },
+    { k: 'miring', teks: 'Supaya seimbang lagi, sisi kanan harus diperlakukan sama.', aksi: 'Ambil bola kanan', perlu: 1, hasil: 'Seimbang lagi. Apa yang dilakukan di kiri, lakukan juga di kanan.' },
+    { k: 'sama', teks: 'Sisakan kotak x sendirian. Ambil bola dari kedua sisi bersamaan.', aksi: 'Ambil dari kedua sisi', perlu: 2, hasil: 'Kotak x sama berat dengan lima bola. Jadi nilai x adalah 5.' },
+    { k: 'sendiri', teks: 'Ayo buktikan. Buka kotaknya dan hitung isinya.', aksi: 'Buka kotak x', perlu: 1, hasil: 'Isinya memang lima bola. Periksa lagi, 5 tambah 3 sama dengan 8.' },
+    { k: 'dua', teks: 'Sekarang dua kotak x sama berat dengan sepuluh bola. Bagaimana mencari isi satu kotak?', opsi: ['Bagi dua kedua sisi', 'Ambil dua bola di kanan'], benar: 0, jelas: 'Ambil separuh kotaknya dan separuh bolanya, supaya tetap seimbang.' },
+    { k: 'dua', teks: 'Ayo bagi dua kedua sisinya.', aksi: 'Bagi dua', perlu: 1, hasil: 'Satu kotak x sama berat dengan lima bola.' }], [
+    { k: 'soal1', coba: 4, teks: 'Kamu yang mencari nilai x. Sisakan satu kotak x di kiri, dan bola saja di kanan.', hasil: 'Nilai x adalah 4. Periksa lagi, 2 kali 4 tambah 3 sama dengan 11.' },
+    { k: 'soal2', coba: 5, teks: 'Yang ini ada kotak x di kedua sisi. Ambil juga kotak x yang sama banyak.', hasil: 'Nilai x adalah 5. Kedua sisinya sama-sama 17.' },
+    { k: 'soal3', coba: 3, teks: 'Terakhir, ada tiga kotak x. Cari isi satu kotak.', hasil: 'Nilai x adalah 3. Periksa lagi, 3 kali 3 tambah 1 sama dengan 10.' }], 'Cari nilai x') },
+  siku: { tamat: 'Hebat! Kamu sudah membuktikan teorema Pythagoras dengan ubin.', topik: dua([
+    { k: 'awal', teks: 'Halo! Ini segitiga siku-siku. Sisi di depan sudut siku-siku namanya sisi miring. Sisi miring selalu paling panjang.', tunjuk: [['siku', 'Siku-siku'], ['miring', 'Sisi miring']] },
+    { k: 'isi', teks: 'Di tiap sisi ada persegi. Ayo isi dua persegi kecil dengan ubin.', aksi: 'Isi persegi', perlu: 2, hasil: 'Persegi di sisi 3 berisi 9 ubin. Persegi di sisi 4 berisi 16 ubin.' },
+    { k: 'pindah', teks: 'Apakah ubinnya cukup untuk persegi di sisi miring? Pindahkan semuanya.', aksi: 'Pindahkan ubin', perlu: 2, hasil: 'Pas sekali! 9 tambah 16 sama dengan 25 ubin.' },
+    { k: 'penuh', teks: 'Persegi besarnya berisi 25 ubin. Berapa panjang sisi miringnya?', opsi: ['5', '25', '7'], benar: 0, jelas: '5 kali 5 sama dengan 25.' },
+    { k: 'penuh', teks: 'Jadi, kuadrat kedua sisi pendek kalau dijumlahkan sama dengan kuadrat sisi miring. Namanya teorema Pythagoras. Aturan ini hanya berlaku untuk segitiga siku-siku.' }], [
+    { k: 'soal1', coba: 10, teks: 'Ubah sisi kuning dan sisi hijau sampai sisi miringnya tepat 10.', hasil: '36 tambah 64 sama dengan 100. Akar dari 100 adalah 10.' },
+    { k: 'soal2', coba: 13, teks: 'Sekarang buat sisi miringnya tepat 13.', hasil: '25 tambah 144 sama dengan 169. Akar dari 169 adalah 13.' },
+    { k: 'soal3', coba: 15, teks: 'Terakhir, buat sisi miringnya tepat 15.', hasil: '81 tambah 144 sama dengan 225. Akar dari 225 adalah 15.' }], 'Buat segitiga') },
+  dadu: { tamat: 'Kamu sudah paham peluang! Coba lempar dadu sungguhan di rumah dan catat hasilnya.', topik: dua([
+    { k: 'awal', teks: 'Halo! Ini dadu. Sisinya ada enam, dari angka satu sampai enam. Setiap sisi punya kesempatan yang sama untuk muncul.', tunjuk: [['dadu', 'Dadu']] },
+    { k: 'tiga', teks: 'Tebak dulu angkanya, lalu lempar.', aksi: 'Lempar dadu', perlu: 3, hasil: 'Hasilnya tidak bisa dipastikan sebelum dilempar. Ini namanya kejadian acak.' },
+    { k: 'akhir', teks: 'Berapa peluang muncul angka 5 dalam satu lemparan?', opsi: ['1 dari 6', '5 dari 6', '1 dari 5'], benar: 0, jelas: 'Ada enam sisi yang mungkin, dan hanya satu yang bernilai 5.' },
+    { k: 'sepuluh', teks: 'Lempar sepuluh dadu sekaligus. Tinggi tiang menunjukkan berapa kali tiap angka muncul.', aksi: 'Lempar 10 dadu', perlu: 3, hasil: 'Tinggi tiangnya biasanya tidak sama. Lemparan yang sedikit masih sangat acak.' },
+    { k: 'ratus', teks: 'Garis kuning adalah perkiraan, yaitu seperenam dari semua lemparan. Lempar ratusan kali dan lihat tiangnya.', aksi: 'Lempar 100 kali', perlu: 5, hasil: 'Makin banyak lemparan, tinggi tiangnya biasanya makin mendekati garis.', tunjuk: [['garis', 'Perkiraan']] },
+    { k: 'akhir', teks: 'Kalau dilempar 600 kali, kira-kira berapa kali angka 3 muncul?', opsi: ['Kira-kira 100', 'Tepat 100', 'Kira-kira 300'], benar: 0, jelas: 'Seperenam dari 600 adalah 100. Hasil sebenarnya bisa sedikit lebih atau kurang.' }], [
+    { k: 'pilih', coba: [2, 4, 6], teks: 'Ketuk semua dadu yang angkanya genap.', hasil: 'Ada tiga angka genap dari enam. Peluangnya 3 dari 6, sama dengan setengah.' },
+    { k: 'pilih', coba: [5, 6], teks: 'Ketuk semua dadu yang angkanya lebih dari 4.', hasil: 'Hanya 5 dan 6. Peluangnya 2 dari 6, sama dengan sepertiga.' },
+    { k: 'pilih', coba: [2, 3, 5], teks: 'Ketuk semua dadu yang angkanya bilangan prima.', hasil: 'Bilangan primanya 2, 3, dan 5. Peluangnya 3 dari 6, sama dengan setengah.' }], 'Hitung peluang') },
 };

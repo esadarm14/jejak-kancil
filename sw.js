@@ -1,5 +1,5 @@
 // Mode luring: ambil dari jaringan dulu, simpan salinannya, dan pakai salinan itu saat tidak ada jaringan.
-const NAMA = 'jejak-kancil-17';
+const NAMA = 'jejak-kancil-18';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('jejak-kancil-') && x !== NAMA).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

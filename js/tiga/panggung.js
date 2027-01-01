@@ -45,7 +45,8 @@ export function dunia(wadah, { label, fov = 38, kamera, langkah, seret = true, p
   let id = 0, lalu = 0, t = 0, hidup = true, terlihat = true;
   // Perangkat yang berat otomatis mendapat gambar yang sedikit lebih kasar supaya tetap lancar.
   let mutu = 1, lambat = 0; const awasi = (d) => { if (d > 200) return; lambat = lambat * 0.96 + d * 0.04; if (lambat > 30 && mutu > 0.5) { mutu = Math.max(0.5, mutu - 0.17); lambat = 16; ukur(); } };
-  const bingkai = (n) => { id = 0; if (!hidup) return; if (lalu) awasi(n - lalu); const dt = Math.min(0.05, lalu ? (n - lalu) / 1000 : 0.016); lalu = n; t += dt; langkah?.(dt, t); if (api.adegan) R.render(api.adegan.S, api.adegan.C); else { pasangKamera(dt); R.render(S, C); } taruh(); if (terlihat && !document.hidden && (!diamSaja() || sisa-- > 0)) id = requestAnimationFrame(bingkai); };
+  // Selama satu bingkai dihitung, id = -1 supaya minta() dari dalam langkah tidak menjadwalkan putaran kedua.
+  const bingkai = (n) => { id = -1; if (!hidup) return; if (lalu) awasi(n - lalu); const dt = Math.min(0.05, lalu ? (n - lalu) / 1000 : 0.016); lalu = n; t += dt; langkah?.(dt, t); if (api.adegan) R.render(api.adegan.S, api.adegan.C); else { pasangKamera(dt); R.render(S, C); } taruh(); id = terlihat && !document.hidden && (!diamSaja() || sisa-- > 0) ? requestAnimationFrame(bingkai) : 0; };
   // Pada mode tanpa gerak, gambar hanya diperbarui sebentar setelah ada perubahan.
   let sisa = 40; const minta = () => { sisa = 40; if (!id && hidup) { lalu = 0; id = requestAnimationFrame(bingkai); } };
   const amat = new ResizeObserver(() => { ukur(); minta(); }), lihat = new IntersectionObserver(([e]) => { terlihat = e.isIntersecting; if (terlihat) minta(); }); amat.observe(wadah); lihat.observe(wadah); document.addEventListener('visibilitychange', minta);

@@ -2,7 +2,7 @@
 
 Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
 
-Isinya 128 bab, 459 misi, dan 32 lab interaktif (29 di antaranya 3D satu layar penuh), ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+Isinya 128 bab, 459 misi, dan 32 lab interaktif yang semuanya 3D satu layar penuh, ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
 
 ## Menjalankan
 
@@ -37,8 +37,8 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Ringkasan tiap topik | `js/kartu.js` |
 | Lab interaktif | `js/lab/` |
 | Peta Indonesia dan dunia untuk lab IPS | `js/peta/` |
-| Lab 3D. Mesin pelajaran SD di `kelas.js`, adegannya di `hitung.js` dan `alam.js` | `js/tiga/` |
-| Materi 23 lab SD: kalimat Kancil, tugas, dan soalnya | `js/lab/materi.js` |
+| Lab 3D. Mesin pelajaran SD di `kelas.js`, adegannya di `hitung.js`, `smp.js`, dan `alam.js` | `js/tiga/` |
+| Materi 26 lab terpandu: kalimat Kancil, tugas, dan soalnya | `js/lab/materi.js` |
 | Materi terpandu lab pencernaan dan peredaran darah | `js/lab/pelajaran.js` |
 | Suara Kancil: naskah, rekaman, dan alat perekamnya | `js/lab/naskah.js`, `js/lab/naskah-ips.js`, `suara/kancil/`, `alat/rekam-suara.py` |
 | Suara soal TK sampai kelas 6: penyusun ucapan, rekaman, dan alatnya | `js/soal/ucapan.js`, `suara/soal/`, `alat/naskah-soal.mjs`, `alat/rekam-soal.py` |

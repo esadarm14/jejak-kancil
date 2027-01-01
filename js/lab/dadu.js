@@ -9,7 +9,7 @@ const dadu = (v, x, y, u) => `<g transform="translate(${x} ${y})"><rect width="$
 const HADAP = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
 const kubus = () => `<div class="dadu-3d" aria-hidden="true"><div class="kubus">${[1, 2, 3, 4, 5, 6].map((v) => `<div class="sisi s${v}">${TITIK[v].map(([a, b]) => `<i style="left:${a * 25}%;top:${b * 25}%"></i>`).join('')}</div>`).join('')}</div><span class="bayang"></span></div>`;
 export default {
-  id: 'dadu', judul: 'Lempar dadu', mapel: 'mtk', untuk: 'Kelas 8', ket: 'Lempar ratusan kali dan bandingkan dengan peluangnya.', bantu: 'Garis putus-putus menunjukkan banyak kemunculan yang diperkirakan.',
+  id: 'dadu', tiga: () => import('../tiga/smp.js').then((m) => ({ pasang: m.pasang('dadu') })), foto: 'gambar/lab/dadu.webp', judul: 'Lempar dadu', mapel: 'mtk', untuk: 'Kelas 8', ket: 'Lempar ratusan kali dan bandingkan dengan peluangnya.', bantu: 'Garis putus-putus menunjukkan banyak kemunculan yang diperkirakan.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/><g transform="rotate(-10 110 96)">${dadu(5, 56, 42, 104)}</g><g transform="rotate(12 226 100)">${dadu(6, 182, 54, 88)}</g>`),
   pasang(p) {
     let f = [0, 0, 0, 0, 0, 0], akhir = 6;
