@@ -33,7 +33,7 @@ function buat({ W, N, masuk, tulis }) {
   });
 }
 export const pasang = (p) => jelajah(p, {
-  ORGAN, RUANG, buat, label: 'Tubuh tembus pandang dengan organ pencernaan', namaAlur: 'Alur makanan', awal: 'mulut', tamat: TAMAT_CERNA, petaAkhir: true, warna: () => NASI,
+  ORGAN, RUANG, buat, label: 'Tubuh tembus pandang dengan organ pencernaan', namaAlur: 'Alur makanan', awal: 'mulut', bintang: true, tamat: TAMAT_CERNA, petaAkhir: true, warna: () => NASI,
   alat: '',
   PELAJARAN: CERNA, tugas: (belajar) => [
     belajar('mulut'), belajar('kerongkongan'), belajar('lambung'), belajar('halus'), belajar('besar'), belajar('rektum'), belajar('rangkum')],

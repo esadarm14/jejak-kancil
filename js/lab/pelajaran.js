@@ -1,5 +1,6 @@
 // Materi terpandu untuk lab 3D. Kancil menerangkan satu langkah, anak mencoba, lalu ditanya.
 // Langkah: { teks, jenis?, tunjuk?: [[titik, label]], aksi?, mode?, perlu?, hasil?, opsi?, benar?, jelas?, urut?, lanjut? }
+// lebih: langkah pendalaman, hanya muncul lewat tombol Cari tahu lebih di akhir organ.
 // jalan: kalimat saat kapsul berpindah dari organ sebelumnya.
 export const JENIS = { mekanik: 'Pencernaan mekanik', kimiawi: 'Pencernaan kimiawi', serap: 'Penyerapan', besar: 'Peredaran darah besar', kecil: 'Peredaran darah kecil' };
 
@@ -8,31 +9,31 @@ export const CERNA = {
     { luar: true, lanjut: 'Makan nasi', teks: 'Halo, aku Kancil, gurumu hari ini! Nara mau makan nasi. Kita naik kapsul mini dan ikut nasinya masuk ke tubuh.' },
     { teks: 'Kita sampai di mulut. Di sinilah pencernaan dimulai. Ada gigi, lidah, dan air liur yang bekerja bersama.', tunjuk: [['gigi', 'Gigi geraham'], ['lidah', 'Lidah'], ['makanan', 'Makanan']] },
     { jenis: 'mekanik', teks: 'Pertama, gigi memotong dan menggiling. Bantu Nara mengunyah, lalu lihat makanannya jadi kecil-kecil.', aksi: 'Kunyah', perlu: 4, hasil: 'Bentuknya berubah jadi kecil, tapi zatnya masih sama. Itu namanya pencernaan mekanik.', tunjuk: [['makanan', 'Makanan']] },
-    { jenis: 'kimiawi', teks: 'Sekarang air liur. Isinya ada enzim amilase. Lewat kaca pembesar, bantu enzimnya memotong rantai pati.', aksi: 'Potong pati', mode: 'amilase', perlu: 3, hasil: 'Pati berubah jadi gula sederhana. Zatnya berubah, jadi ini pencernaan kimiawi.', tunjuk: [['zat', 'Pati'], ['enzim', 'Enzim amilase'], ['hasil', 'Gula']] },
-    { teks: 'Coba ingat. Mengunyah dengan gigi termasuk pencernaan apa?', opsi: ['Mekanik', 'Kimiawi'], benar: 0, jelas: 'Gigi hanya mengubah ukurannya. Yang mengubah zatnya adalah enzim.' },
+    { jenis: 'kimiawi', lebih: true, teks: 'Sekarang air liur. Isinya ada enzim amilase. Lewat kaca pembesar, bantu enzimnya memotong rantai pati.', aksi: 'Potong pati', mode: 'amilase', perlu: 3, hasil: 'Pati berubah jadi gula sederhana. Zatnya berubah, jadi ini pencernaan kimiawi.', tunjuk: [['zat', 'Pati'], ['enzim', 'Enzim amilase'], ['hasil', 'Gula']] },
+    { lebih: true, teks: 'Coba ingat. Mengunyah dengan gigi termasuk pencernaan apa?', opsi: ['Mekanik', 'Kimiawi'], benar: 0, jelas: 'Gigi hanya mengubah ukurannya. Yang mengubah zatnya adalah enzim.' },
     { teks: 'Makanan yang lembut dan basah ini namanya bolus. Lidah mendorongnya ke belakang, dan katup kecil menutup jalan napas supaya kita tidak tersedak.', tunjuk: [['tenggorok', 'Ke kerongkongan']], lanjut: 'Telan!' }] },
   kerongkongan: { nama: 'Kerongkongan', jalan: 'Glek! Bolus ditelan. Kapsul kita ikut turun ke kerongkongan.', langkah: [
-    { teks: 'Kerongkongan adalah pipa berotot sepanjang kira-kira 25 cm. Di sini makanan tidak dicerna, hanya diantar ke lambung.', tunjuk: [['makanan', 'Bolus'], ['otot', 'Dinding otot']] },
+    { lebih: true, teks: 'Kerongkongan adalah pipa berotot sepanjang kira-kira 25 cm. Di sini makanan tidak dicerna, hanya diantar ke lambung.', tunjuk: [['makanan', 'Bolus'], ['otot', 'Dinding otot']] },
     { teks: 'Bagaimana makanan bisa turun? Otot di belakangnya mengerut, otot di depannya mengendur. Remas bergantian dan perhatikan bolusnya.', aksi: 'Remas', perlu: 4, hasil: 'Gerakan meremas berurutan seperti gelombang ini namanya gerak peristaltik.', tunjuk: [['remas', 'Mengerut'], ['depan', 'Mengendur']] },
-    { teks: 'Kalau kita menelan sambil berbaring, apakah makanan tetap sampai ke lambung?', opsi: ['Ya, karena didorong otot', 'Tidak, makanan harus jatuh ke bawah'], benar: 0, jelas: 'Gerak peristaltik yang mendorongnya. Tapi makanlah sambil duduk supaya tidak tersedak.' },
+    { lebih: true, teks: 'Kalau kita menelan sambil berbaring, apakah makanan tetap sampai ke lambung?', opsi: ['Ya, karena didorong otot', 'Tidak, makanan harus jatuh ke bawah'], benar: 0, jelas: 'Gerak peristaltik yang mendorongnya. Tapi makanlah sambil duduk supaya tidak tersedak.' },
     { teks: 'Di ujung bawah ada cincin otot. Ia membuka sebentar, lalu menutup lagi supaya asam lambung tidak naik.', lanjut: 'Masuk ke lambung' }] },
   lambung: { nama: 'Lambung', jalan: 'Cincin ototnya membuka. Kapsul kita masuk ke lambung.', langkah: [
     { teks: 'Lambung adalah kantong berotot. Makanan tinggal di sini sekitar 2 sampai 4 jam. Kolam di bawah kita berisi getah lambung.', tunjuk: [['dinding', 'Dinding berlipat'], ['asam', 'Getah lambung']] },
     { jenis: 'mekanik', teks: 'Dinding lambung meremas dan mengaduk makanan. Bantu mengaduk sampai gumpalannya hancur.', aksi: 'Aduk', perlu: 5, hasil: 'Diaduk juga termasuk pencernaan mekanik, seperti dikunyah.', tunjuk: [['makanan', 'Gumpalan makanan']] },
-    { jenis: 'kimiawi', teks: 'Dinding lambung mengeluarkan asam klorida. Kuman ikut masuk bersama makanan. Teteskan asamnya!', aksi: 'Teteskan asam', mode: 'asam', perlu: 3, hasil: 'Asam membunuh banyak kuman dan mengaktifkan enzim pepsin.', tunjuk: [['zat', 'Kuman']] },
-    { jenis: 'kimiawi', teks: 'Pepsin sudah aktif. Bantu ia memotong rantai protein, misalnya dari telur, tempe, atau ikan.', aksi: 'Potong protein', mode: 'pepsin', perlu: 3, hasil: 'Protein menjadi potongan yang lebih pendek, namanya pepton.', tunjuk: [['zat', 'Protein'], ['enzim', 'Enzim pepsin'], ['hasil', 'Pepton']] },
-    { teks: 'Zat makanan apa yang mulai dicerna di lambung?', opsi: ['Protein', 'Vitamin', 'Air'], benar: 0, jelas: 'Yang memotongnya enzim pepsin. Dinding lambung sendiri dilindungi lendir.' },
+    { jenis: 'kimiawi', lebih: true, teks: 'Dinding lambung mengeluarkan asam klorida. Kuman ikut masuk bersama makanan. Teteskan asamnya!', aksi: 'Teteskan asam', mode: 'asam', perlu: 3, hasil: 'Asam membunuh banyak kuman dan mengaktifkan enzim pepsin.', tunjuk: [['zat', 'Kuman']] },
+    { jenis: 'kimiawi', lebih: true, teks: 'Pepsin sudah aktif. Bantu ia memotong rantai protein, misalnya dari telur, tempe, atau ikan.', aksi: 'Potong protein', mode: 'pepsin', perlu: 3, hasil: 'Protein menjadi potongan yang lebih pendek, namanya pepton.', tunjuk: [['zat', 'Protein'], ['enzim', 'Enzim pepsin'], ['hasil', 'Pepton']] },
+    { lebih: true, teks: 'Zat makanan apa yang mulai dicerna di lambung?', opsi: ['Protein', 'Vitamin', 'Air'], benar: 0, jelas: 'Yang memotongnya enzim pepsin. Dinding lambung sendiri dilindungi lendir.' },
     { teks: 'Makanan sekarang sudah seperti bubur, namanya kim. Pintu keluar lambung membuka sedikit demi sedikit.', tunjuk: [['pintu', 'Ke usus halus']], lanjut: 'Lanjut ke usus halus' }] },
   halus: { nama: 'Usus halus', jalan: 'Bubur makanan keluar sedikit demi sedikit. Kita masuk ke usus halus. Pada orang dewasa panjangnya sekitar 6 meter!', langkah: [
     { teks: 'Bagian awalnya bernama usus dua belas jari. Ke sini mengalir dua cairan: empedu buatan hati dan getah dari pankreas.', tunjuk: [['jonjot', 'Dinding usus halus']] },
-    { teks: 'Lemak sulit bercampur dengan air. Semprotkan empedu supaya lemaknya pecah jadi butiran kecil.', aksi: 'Semprot empedu', mode: 'empedu', perlu: 3, hasil: 'Empedu bukan enzim. Ia memecah gumpalan lemak supaya enzim lebih mudah bekerja.', tunjuk: [['zat', 'Lemak'], ['enzim', 'Empedu']] },
-    { jenis: 'kimiawi', teks: 'Sekarang enzim dari pankreas dan usus menyelesaikan semuanya. Potong karbohidrat, protein, dan lemak satu per satu.', aksi: 'Potong', mode: 'enzim', perlu: 3, hasil: 'Hasilnya gula, asam amino, dan asam lemak. Ukurannya sudah cukup kecil untuk diserap.', tunjuk: [['zat', ''], ['enzim', ''], ['hasil', '']] },
+    { lebih: true, teks: 'Lemak sulit bercampur dengan air. Semprotkan empedu supaya lemaknya pecah jadi butiran kecil.', aksi: 'Semprot empedu', mode: 'empedu', perlu: 3, hasil: 'Empedu bukan enzim. Ia memecah gumpalan lemak supaya enzim lebih mudah bekerja.', tunjuk: [['zat', 'Lemak'], ['enzim', 'Empedu']] },
+    { jenis: 'kimiawi', lebih: true, teks: 'Sekarang enzim dari pankreas dan usus menyelesaikan semuanya. Potong karbohidrat, protein, dan lemak satu per satu.', aksi: 'Potong', mode: 'enzim', perlu: 3, hasil: 'Hasilnya gula, asam amino, dan asam lemak. Ukurannya sudah cukup kecil untuk diserap.', tunjuk: [['zat', ''], ['enzim', ''], ['hasil', '']] },
     { jenis: 'serap', teks: 'Tonjolan seperti rumput ini namanya jonjot usus. Ketuk sari makanan supaya diserap jonjot.', aksi: 'Serap sari', perlu: 6, hasil: 'Jonjot membuat permukaan usus sangat luas, jadi sari makanan terserap banyak.', tunjuk: [['jonjot', 'Jonjot usus'], ['sari', 'Sari makanan']] },
     { teks: 'Setelah diserap jonjot, sari makanan dibawa ke seluruh tubuh oleh …', opsi: ['darah', 'udara', 'air liur'], benar: 0, jelas: 'Sari makanan masuk ke pembuluh di dalam jonjot. Lemak lewat pembuluh getah bening dulu, lalu masuk ke darah.', lanjut: 'Lanjut ke usus besar' }] },
   besar: { nama: 'Usus besar', jalan: 'Sari makanannya sudah diserap. Yang tersisa ampas dan air, dan kita ikut ke usus besar.', langkah: [
     { teks: 'Yang sampai di sini adalah sisa makanan, misalnya serat. Bentuknya masih encer karena banyak airnya.', tunjuk: [['sisa', 'Sisa makanan']] },
     { jenis: 'serap', teks: 'Usus besar menyerap air. Ketuk tetes airnya, lalu perhatikan sisa makanannya.', aksi: 'Serap air', perlu: 5, hasil: 'Airnya kembali ke tubuh, dan sisa makanan menjadi padat.', tunjuk: [['air', 'Air'], ['sisa', 'Sisa makanan']] },
-    { teks: 'Lihat si kecil warna-warni itu! Mereka bakteri baik. Tugasnya membusukkan sisa makanan dan membantu membuat vitamin K.', tunjuk: [['bakteri', 'Bakteri baik']] },
+    { lebih: true, teks: 'Lihat si kecil warna-warni itu! Mereka bakteri baik. Tugasnya membusukkan sisa makanan dan membantu membuat vitamin K.', tunjuk: [['bakteri', 'Bakteri baik']] },
     { teks: 'Apa yang terjadi kalau usus besar kurang menyerap air?', opsi: ['Buang air besar jadi encer', 'Buang air besar jadi keras'], benar: 0, jelas: 'Itulah diare. Kalau airnya terlalu banyak diserap, malah sembelit. Minum air dan makan sayur membantu.', lanjut: 'Lanjut ke rektum' }] },
   rektum: { nama: 'Rektum dan anus', jalan: 'Sisa makanan sudah padat. Kita sampai di bagian paling ujung.', langkah: [
     { teks: 'Rektum menyimpan sisa makanan sebentar. Kalau sudah penuh, tubuh memberi tanda bahwa kita perlu ke toilet.', tunjuk: [['sisa', 'Tinja'], ['anus', 'Anus']] },
@@ -40,8 +41,8 @@ export const CERNA = {
   rangkum: { nama: 'Rangkuman', jalan: 'Kapsul kita keluar lewat anus. Perjalanannya selesai!', langkah: [
     { teks: 'Kita sudah di luar! Lihat, ini jalur yang tadi dilewati makanan, dari mulut sampai anus. Semua organnya sekarang ada namanya.' },
     { teks: 'Coba urutkan perjalanan tadi dari awal.', urut: ['Mulut', 'Kerongkongan', 'Lambung', 'Usus halus', 'Usus besar', 'Anus'], hasil: 'Urutannya tepat dari mulut sampai anus.' },
-    { teks: 'Jadi, ada dua cara tubuh mencerna. Mekanik mengubah ukuran, yaitu dikunyah dan diaduk. Kimiawi mengubah zat dengan enzim di mulut, lambung, dan usus halus.' },
-    { teks: 'Di mana pencernaan mekanik dan kimiawi terjadi bersama-sama?', opsi: ['Mulut dan lambung', 'Kerongkongan dan rektum', 'Usus besar dan anus'], benar: 0, jelas: 'Di mulut ada gigi dan amilase. Di lambung ada adukan otot dan pepsin.' }] },
+    { lebih: true, teks: 'Jadi, ada dua cara tubuh mencerna. Mekanik mengubah ukuran, yaitu dikunyah dan diaduk. Kimiawi mengubah zat dengan enzim di mulut, lambung, dan usus halus.' },
+    { lebih: true, teks: 'Di mana pencernaan mekanik dan kimiawi terjadi bersama-sama?', opsi: ['Mulut dan lambung', 'Kerongkongan dan rektum', 'Usus besar dan anus'], benar: 0, jelas: 'Di mulut ada gigi dan amilase. Di lambung ada adukan otot dan pepsin.' }] },
 };
 
 export const DARAH = {
