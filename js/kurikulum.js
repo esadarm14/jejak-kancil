@@ -76,7 +76,7 @@ b(4, 'mtk', 'Pecahan senilai', 'Pecahan yang tulisannya berbeda, besarnya sama.'
 b(4, 'mtk', 'Luas dan keliling', 'Mengukur bidang dan tepinya.', ['luasPP', 'kelilingPP', ['ubahSatuan', { jenis: 'berat' }]], ['petak']);
 b(4, 'mtk', 'Diagram dan pola bilangan', 'Membaca data dan mencari pola.', ['bacaDiagram', 'pola', 'ceritaDua'], ['diagram']);
 b(4, 'ipas', 'Gaya dan perubahan wujud', 'Dorongan, tarikan, panas, dan dingin.', [G('gaya'), P('ubahWujud')], ['wujud']);
-b(4, 'ipas', 'Kekayaan Indonesia', 'Provinsi, ibu kota, dan rumah adat.', [P('ibuKota', true), P('rumahAdat')], []);
+b(4, 'ipas', 'Kekayaan Indonesia', 'Provinsi, ibu kota, dan rumah adat.', [P('ibuKota', true), P('rumahAdat')], ['peta', 'globe', 'bentang']);
 b(4, 'bindo', 'Ide pokok paragraf', 'Menemukan inti bacaan.', [Q('idePokok'), Q('hubung')], []);
 b(4, 'bindo', 'Ungkapan dan kata baku', 'Arti ungkapan dan tulisan yang baku.', [P('ungkapan'), 'kataBaku'], []);
 b(4, 'bindo', 'Cerita dan teks informasi', 'Membaca cerita dan bacaan pengetahuan.', [Q('bacaCerita'), Q('bacaInfo')], []);

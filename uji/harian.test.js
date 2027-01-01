@@ -44,7 +44,7 @@ test('ulasan orang tua hanya tampil kalau ada isinya, dan keluhan diberi keteran
   assert.match(readFileSync('js/tampil/beranda.js', 'utf8'), /keluhan yang umum, bukan ulasan pengguna/);
 });
 test('lab 3D: berkas gambarnya ada, dan bentuk pulau gunung api masuk akal', async () => {
-  const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(LAB3.length, 25); for (const l of LAB3) assert.ok(readFileSync(l.foto).length > 5000, l.foto);
+  const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(LAB3.length, 29); for (const l of LAB3) assert.ok(readFileSync(l.foto).length > 5000, l.foto);
   for (const f of ['siang', 'malam', 'relief', 'bulan']) assert.ok(readFileSync(`gambar/bumi/${f}.webp`).length > 5000);
   const { tinggi } = await import('../js/tiga/gunung.js'); assert.ok(tinggi(0.9, 0) > 4.5 && tinggi(0, 0) < tinggi(0.7, 0) + 0.5, 'puncak berkawah'); assert.ok(tinggi(11.9, 0) < 0 && tinggi(-11.9, 0) < 0, 'tepi pulau di bawah laut');
 });
@@ -74,12 +74,12 @@ test('pelajaran terpandu: tiap organ diterangkan, dicoba, dan ditanya', async ()
   const jenis = (id) => CERNA[id].langkah.map((s) => s.jenis).filter(Boolean); assert.deepEqual(jenis('mulut'), ['mekanik', 'kimiawi']); assert.ok(jenis('lambung').includes('mekanik') && jenis('lambung').includes('kimiawi') && !jenis('kerongkongan').length);
 });
 test('suara Kancil: setiap kalimat pelajaran punya rekaman dan waktunya', async () => {
-  const { naskah, sidik, kalimat } = await import('../js/lab/naskah.js'), { REKAMAN } = await import('../js/lab/suara-kancil.js'), N = naskah();
+  const { naskah, sidik, kalimat } = await import('../js/lab/naskah.js'), { naskahIps } = await import('../js/lab/naskah-ips.js'), { REKAMAN } = await import('../js/lab/suara-kancil.js'), N = [...new Set([...naskah(), ...naskahIps()])];
   assert.equal(new Set(N.map(sidik)).size, N.length); assert.deepEqual(Object.keys(REKAMAN).sort(), N.map(sidik).sort());
   for (const t of N) { const w = REKAMAN[sidik(t)]; assert.equal(w.length, kalimat(t).length, t); w.forEach((x, i) => assert.ok(x > (w[i - 1] ?? 0), t)); assert.ok(readFileSync(`suara/kancil/${sidik(t)}.mp3`).length > 3000, t); }
 });
 test('materi lab SD: tiap langkah punya tugas yang bisa dikerjakan dan kunci jawaban yang sah', async () => {
-  const { MATERI } = await import('../js/lab/materi.js'); const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(Object.keys(MATERI).length, 19);
+  const { MATERI } = await import('../js/lab/materi.js'); const { LAB3 } = await import('../js/lab/semua.js'); assert.equal(Object.keys(MATERI).length, 23);
   for (const [id, m] of Object.entries(MATERI)) {
     assert.ok(LAB3.some((l) => l.id === id), id); assert.ok(m.tamat && m.topik.length >= 2, id);
     for (const s of m.topik.flatMap((t) => t.langkah)) { assert.ok(s.teks && s.k, id); if (s.opsi) assert.ok(s.opsi[s.benar] && s.jelas && new Set(s.opsi).size === s.opsi.length, s.teks); if (s.aksi) assert.ok(s.perlu > 0 && s.hasil, s.teks); if (s.coba !== undefined) assert.ok(s.hasil, s.teks); }

@@ -2,7 +2,7 @@
 import { $, $$ } from '../alat.js';
 import { ikon, kancil } from '../gambar.js';
 import { MAPEL, BAB } from '../kurikulum.js';
-import { LAB, cariLab, kartuLab } from '../lab/semua.js';
+import { LAB, LAB_IPS, cariLab, deretIps, kartuLab } from '../lab/semua.js';
 import { ombak, remah } from '../ui.js';
 import { bunyi, suasana, ucapkan, bisaBicara, diam } from '../suara.js';
 import { teksBaca } from '../alat.js';
@@ -18,8 +18,8 @@ import { jatahStiker } from '../stiker.js';
 
 export function galeriLab() {
   const M = Object.keys(MAPEL).filter((m) => LAB.some((l) => l.mapel === m));
-  const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab dan permainan</h1><p>Pilih satu, lalu belajar bersama Kancil. Ia menerangkan, kamu yang menggerakkan.</p></div></section><section class="pita buih">${ombak('var(--buih)')}<h2 class="tersembunyi">Semua lab</h2><div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><div class="galeri-lab">${LAB.map(kartuLab).join('')}</div></section>`;
-  return { judul: 'Lab', html, pasang(el) { pasangBahan(); $('.saring', el).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.saring button', el).forEach((x) => x.setAttribute('aria-pressed', x === b)); $$('.kartu-lab, .kartu-besar', el).forEach((k) => { k.hidden = Boolean(b.dataset.m) && k.dataset.mapel !== b.dataset.m; }); }); } };
+  const html = `<section class="panji">${remah([['Beranda', '#beranda'], ['Lab']])}<div><h1>Lab dan permainan</h1><p>Pilih satu, lalu belajar bersama Kancil. Ia menerangkan, kamu yang menggerakkan.</p></div></section><section class="pita buih">${ombak('var(--buih)')}<h2>Lab IPS</h2><p style="margin-top:8px">Kenali Bumi, Indonesia, bentang alam, dan cuaca. Mulai dari kelas 1.</p>${deretIps()}<h2 style="margin-top:52px">Lab lainnya</h2><div class="saring" role="group" aria-label="Saring menurut mata pelajaran"><button type="button" data-m="" aria-pressed="true">Semua</button>${M.map((m) => `<button type="button" data-m="${m}" aria-pressed="false">${MAPEL[m].nama}</button>`).join('')}</div><div class="galeri-lab semua-lab">${LAB.filter((l) => !LAB_IPS.includes(l)).map(kartuLab).join('')}</div></section>`;
+  return { judul: 'Lab', html, pasang(el) { pasangBahan(); $('.saring', el).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.saring button', el).forEach((x) => x.setAttribute('aria-pressed', x === b)); $$('.semua-lab .kartu-lab', el).forEach((k) => { k.hidden = Boolean(b.dataset.m) && k.dataset.mapel !== b.dataset.m; }); }); } };
 }
 export function halamanLab(id) {
   const L = cariLab(id); if (!L) return null;
