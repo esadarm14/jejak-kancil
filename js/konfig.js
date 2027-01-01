@@ -15,6 +15,8 @@ export const KONFIG = {
   akun: globalThis.__ASET ? { url: '', kunci: '' } : UJI,
   // Pembayaran dan bab terkunci. Ganti ke true untuk menjual ke semua orang, setelah Midtrans memakai kunci produksi.
   jualan: ujiCoba(),
+  // Perangkat percobaan tidak ikut dihitung di halaman Pengunjung.
+  percobaan: ujiCoba(),
   // Pendaftaran akun baru butuh pengirim email sendiri (SMTP) di Supabase. Ganti ke true setelah itu terpasang.
   daftarBuka: ujiCoba(),
   paket: [ // harga yang berlaku ada di server/skema.sql (fungsi harga_paket). Ubah di dua tempat.

@@ -13,6 +13,7 @@ import { bacakan, hentikan, siapkanUcapan } from '../suara-guru.js';
 import { LAIN, PUJIAN, caraSuara, inggris, ucapanHasil, ucapanSoal } from '../soal/ucapan.js';
 import { percik } from '../gerak.js';
 import { kabarStiker } from './album.js';
+import { hitung } from '../hitung.js';
 import { catatSoal, catatMisi, catatCap, suaraNyala, aturSuara } from '../simpan.js';
 import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
@@ -23,7 +24,7 @@ const hitungTimun = (hasil) => { const b = hasil.filter(Boolean).length; return 
 
 /** Mencatat misi yang tamat. Hasilnya kabar cap bila misi ini menamatkan babnya atau membuat capnya jadi emas, selain itu kosong. */
 function tamatkan(b, no, timun) {
-  const lama = capBab(b); catatMisi(b.id, no, timun);
+  const lama = capBab(b); catatMisi(b.id, no, timun); hitung('misi');
   const k = kemajuanBab(b), baru = k.selesai === k.total && catatCap(b.id), c = capBab(b);
   if (!baru && !(lama && !lama.emas && c.emas)) return '';
   return `<div class="cap-baru"><span class="dicap">${capUntuk(b, c)}</span><div><h3>${baru ? 'Cap baru di paspormu' : 'Capnya sekarang emas'}</h3><p>${baru ? `Semua misi ${b.judul} sudah tamat.` : `Semua timun ${b.judul} sudah lengkap.`}</p><p><a href="#paspor-${b.kelas}">Buka paspor</a></p></div></div>`;

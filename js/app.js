@@ -10,7 +10,7 @@ import { beranda, tentang } from './tampil/beranda.js';
 import { mulai as mulaiBelajar, gantiKelas } from './tampil/mulai.js';
 import { berakun, berjualan, pengguna, aksesBerlaku, babTerbuka, ujianTerbuka, perbarui, terimaTautan } from './akun.js';
 import { cariBab } from './kurikulum.js';
-import { akses, bayar, akun, pengelola, terkunci, aturTautan } from './tampil/akun.js';
+import { akses, bayar, akun, pengelola, pengunjung, terkunci, aturTautan } from './tampil/akun.js';
 import { dialog, pesan } from './ui.js';
 import { petaKelas, halamanKelas, halamanTka } from './tampil/kelas.js';
 import { halamanBab } from './tampil/bab.js';
@@ -37,7 +37,7 @@ const RUTE = [
   [/^tka$/, halamanTka], [/^tka-([69])-(mtk|bindo)$/, jagaUjian('Latihan TKA', () => '#tka', (k, m) => tka(+k, m))],
   [/^lab$/, galeriLab], [/^lab-([a-z]+)$/, halamanLab], [/^rapor$/, rapor], [/^rapor-([\w-]+)$/, raporKiriman], [/^tujuan$/, daftarTujuan], [/^tujuan-([a-z-]+)$/, halamanTujuan], [/^siap-sas-([1-9])(?:-([12]))?$/, (k, s) => halamanSas(+k, s ? +s : undefined)], [/^album$/, album], [/^paspor$/, () => paspor()], [/^paspor-(\d)$/, (k) => paspor(+k)], [/^lembar-(\d-[a-z]+-\d+)$/, jaga(lembar)],
   [/^pendamping$/, pendamping], [/^bantuan$/, bantuan], [/^privasi$/, privasi], [/^syarat$/, syarat],
-  [/^akses$/, akses], [/^bayar-(1b|6b|12b)$/, bayar], [/^akun$/, akun], [/^pengelola$/, pengelola],
+  [/^akses$/, akses], [/^bayar-(1b|6b|12b)$/, bayar], [/^akun$/, akun], [/^pengelola$/, pengelola], [/^pengunjung$/, pengunjung],
 ];
 const hilang = () => ({ judul: 'Halaman tidak ditemukan', html: `<section class="pita buih"><div class="hasil">${kancil('pikir')}<h1>Jejaknya hilang di sini</h1><p>Halaman yang kamu cari tidak ada. Mungkin alamatnya salah ketik.</p><p class="baris"><a class="tb" href="#kelas">Pilih kelas</a><a class="tb kedua" href="#beranda">Ke beranda</a></p></div></section>` });
 
@@ -50,7 +50,7 @@ $('.kaki').innerHTML = `<p>${KONFIG.pemilik ? `${aman(KONFIG.pemilik)}. ` : ''}$
 const TANYA_DI = /^(|beranda|tentang|akses|bayar.*|pendamping|bantuan)$/, tanya = document.createElement('a');
 if (KONFIG.tanya) { Object.assign(tanya, { className: 'tanya-wa', target: '_blank', rel: 'noopener', href: tautanTanya(`Halo ${KONFIG.pemilik}, saya mau tanya tentang ${KONFIG.nama}.`), innerHTML: `${ikon('obrol', 26)}<span>Tanya via WA</span>` }); $('.kaki').append(tanya); }
 // Pita kecil yang selalu ada di bawah, kecuali saat anak sedang belajar, di halaman pembayaran, dan untuk yang sudah berlangganan.
-const PITA_TIDAK = /^(lab-|misi|latihan|pr-|ujian|sumatif|tka-|ringkasan|lembar|akses|bayar|akun|pengelola|rapor-)/, pita = document.createElement('a');
+const PITA_TIDAK = /^(lab-|misi|latihan|pr-|ujian|sumatif|tka-|ringkasan|lembar|akses|bayar|akun|pengelola|pengunjung|rapor-)/, pita = document.createElement('a');
 Object.assign(pita, { className: 'pita-bakso', href: '#akses', innerHTML: `${bakso}<span><b>Seharga semangkuk bakso</b><small>${rp(KONFIG.paket[0].harga)} sebulan${berjualan ? ' untuk semua anak' : ', kini gratis'}</small></span><i>Lihat</i>` }); $('.kaki').append(pita);
 // Di beranda, catatannya baru naik setelah gambar pembuka terlewati.
 const aturPita = () => { const t = Boolean($('.awal', utama)) && scrollY < innerHeight * 0.5; pita.classList.toggle('turun', t); tanya.classList.toggle('turun', t); }; addEventListener('scroll', aturPita, { passive: true });

@@ -11,6 +11,7 @@ import { htmlSoal, pasangSoal, jawaban, tandai, penjelasan } from '../soal-ui.js
 import { bunyi } from '../suara.js';
 import { profil } from '../simpan.js';
 import { kelasKini, kemajuanBab } from '../maju.js';
+import { hitung } from '../hitung.js';
 import { langkahKini } from './mulai.js';
 import { LAB, gambarLab } from '../lab/semua.js';
 import { aset, bisaTiga } from '../alat3.js';
@@ -103,6 +104,7 @@ export function tentang() {
 <section class="babak fajar" data-adegan><div class="kepala"><h2>Kancil sudah siap berlayar. Giliran anakmu!</h2>${tombolMulai('Mulai belajar')}</div><div class="rakit" aria-hidden="true"><img src="${aset('gambar/beranda/rakit.webp')}" alt="" width="900" height="1000" loading="lazy"></div>${lautFajar}</section></div>`;
   return { judul: KONFIG.nama, html, pasang(el) {
     el.querySelectorAll('[data-ke=coba]').forEach((x) => x.addEventListener('click', (e) => { e.preventDefault(); $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }); }));
+    hitung('buka'); el.querySelectorAll('.tb.mulai, .ubin-kelas').forEach((x) => x.addEventListener('click', () => { hitung('mulai'); }));
     pasangDemo($('[data-demo]', el), $('[data-meja]', el));
     const lepas = [pasangPembuka(el), pasangPeragaan($('.peragaan', el)), pasangJendela($('[data-jendela]', el)), pasangAdegan(el)]; return () => lepas.forEach((f) => f());
   } };

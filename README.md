@@ -103,6 +103,10 @@ Huruf Baloo 2 dan Andika memakai SIL Open Font License. Lisensinya ada di `font/
 
 Nomornya tidak ditulis di situs. Tombolnya membuka Edge Function `tanya` (`server/fungsi/tanya`), yang membaca nomor dari Supabase Vault dengan nama `nomor_wa` lalu meneruskan ke WhatsApp. Untuk mengganti nomor, ubah isi `nomor_wa` di Vault dengan format `62…`.
 
+## Hitungan pengunjung
+
+Akun yang ada di tabel `pengelola` bisa membuka `#pengunjung`. Yang tercatat hanya jumlah per hari untuk tiga langkah: membuka halaman depan, mulai belajar, dan menyelesaikan satu misi (`js/hitung.js`, tabel `kunjungan`). Tidak ada nama, alamat internet, atau kode pengenal yang disimpan di tabel itu.
+
 ## Bahan pihak ketiga
 
 - [three.js](https://threejs.org) (lisensi MIT, `pustaka/LISENSI-three.txt`) untuk lab 3D.

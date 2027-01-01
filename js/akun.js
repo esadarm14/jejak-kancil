@@ -81,6 +81,8 @@ export async function bayarMidtrans(paket) {
   if (!u || u.protocol !== 'https:' || !/(^|\.)midtrans\.com$/.test(u.hostname)) throw new GalatAkun('Halaman bayarnya belum bisa dibuka. Coba lagi sebentar.'); return u.href;
 }
 export const pesananku = async () => { await token(); return data(`pesanan?user_id=eq.${S.id}&select=*&order=id.desc&limit=10`); };
+/** Jumlah pengunjung per hari. Hanya terbaca oleh pengelola. */
+export const bacaKunjungan = () => data('kunjungan?select=hari,langkah,jumlah&order=hari.desc&limit=1000');
 export const semuaPesanan = () => data('pesanan?select=*&order=id.desc&limit=200');
 export const prosesPesanan = (o, lunas) => rpc('proses_pesanan', { p_id: o.id, p_lunas: lunas, p_harga: o.harga });
 

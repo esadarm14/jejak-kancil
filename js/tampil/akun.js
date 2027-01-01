@@ -6,7 +6,8 @@ import { $, $$, aman, rp } from '../alat.js';
 import { kancil, ikon } from '../gambar.js';
 import { ombak, dialog, pesan } from '../ui.js';
 import { BAB, JUMLAH_MISI } from '../kurikulum.js';
-import { berakun, berjualan, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, bayarMidtrans, pesananku, semuaPesanan, prosesPesanan } from '../akun.js';
+import { berakun, berjualan, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, bayarMidtrans, pesananku, semuaPesanan, prosesPesanan, bacaKunjungan } from '../akun.js';
+import { LANGKAH, jumlahkan } from '../hitung.js';
 
 const ulang = () => document.dispatchEvent(new Event('jk:ulang'));
 const tanggal = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -67,7 +68,7 @@ export function akun() {
 }
 function pintu() {
   const baru = tab === 'daftar', k = kabar, tutup = baru && !KONFIG.daftarBuka; kabar = null;
-  const html = `<section class="panji"><div><h1>${baru ? 'Buat akun orang tua' : 'Masuk'}</h1><p>${tujuan ? 'Satu langkah lagi sebelum membayar.' : 'Kemajuan anak ikut tersimpan di akun.'}</p></div></section><section class="pita putih">${ombak('#fff')}<div class="kotak-akun"><div class="tab-akun"><button type="button" data-tab="masuk" aria-pressed="${!baru}">Masuk</button><button type="button" data-tab="daftar" aria-pressed="${baru}">Buat akun</button></div>
+  const html = `<section class="panji"><div><h1>${baru ? 'Buat akun orang tua' : 'Masuk'}</h1><p>${tujuan?.startsWith('#bayar') ? 'Satu langkah lagi sebelum membayar.' : 'Kemajuan anak ikut tersimpan di akun.'}</p></div></section><section class="pita putih">${ombak('#fff')}<div class="kotak-akun"><div class="tab-akun"><button type="button" data-tab="masuk" aria-pressed="${!baru}">Masuk</button><button type="button" data-tab="daftar" aria-pressed="${baru}">Buat akun</button></div>
 ${tutup ? `<h2>Pendaftaran segera dibuka</h2><p style="margin:12px 0 20px">Semua kelas dan lab sudah bisa dipakai tanpa akun. Kemajuan anak tersimpan di perangkat ini.</p><p class="baris"><a class="tb" href="#kelas">Mulai belajar</a>${KONFIG.tanya ? `<a class="tb kedua" target="_blank" rel="noopener" href="${tautanTanya(`Halo ${KONFIG.pemilik}, kabari saya kalau pendaftaran akun ${KONFIG.nama} sudah dibuka.`)}">Kabari saya lewat WhatsApp</a>` : ''}</p>` : ''}<form data-akun ${tutup ? 'hidden' : ''}>${papan(k || '')}<div class="isian"><label for="em">Email orang tua</label><input id="em" name="email" type="email" required autocomplete="email" inputmode="email"></div>${isianSandi('sd', 'Kata sandi', baru)}${baru ? '<label class="setuju"><input type="checkbox" required><span>Saya orang tua atau wali, dan setuju dengan <a href="#syarat">Syarat</a> dan <a href="#privasi">Privasi</a>.</span></label>' : ''}<p class="baris" style="margin-top:20px"><button class="tb" type="submit">${baru ? 'Buat akun' : 'Masuk'}</button>${baru ? '' : '<button type="button" class="tb kedua" data-lupa>Lupa kata sandi</button>'}</p></form></div></section>`;
   return { judul: baru ? 'Buat akun' : 'Masuk', html, pasang(el) {
     const f = $('[data-akun]', el), g = $('[data-galat]', el), t = $('[type=submit]', f);
@@ -80,7 +81,7 @@ const sandiBaru = () => ({ judul: 'Kata sandi baru', html: `<section class="panj
 const barisPesanan = (o) => `<b>${aman(o.kode)}</b><span>${paketnya(o.paket)?.nama || aman(o.paket)}, ${rp(o.harga)}, ${bayarnya(o.metode)?.nama || aman(o.metode)}</span><span class="status-pesanan ${aman(o.status)}">${STATUS[o.status] || aman(o.status)}</span><small>${tanggal(o.dibuat)}</small>`;
 function ruang(u) {
   const aktif = aksesBerlaku();
-  const html = `<section class="panji"><div><h1>Akunmu</h1><p>${aman(u.email)}</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="dua-kolom"><div><h2>${!berjualan ? 'Semua kelas terbuka' : u.sampai && aktif ? `Akses aktif sampai ${tanggal(u.sampai)}` : u.pengelola ? 'Akses pengelola' : u.sampai ? 'Aksesmu sudah habis' : 'Belum berlangganan'}</h2><p style="margin:12px 0 20px">${!berjualan ? 'Pembayaran belum dibuka, jadi semuanya masih gratis.' : aktif ? 'Semua kelas dan bab terbuka.' : 'Bab 1 tiap mata pelajaran dan semua lab tetap bisa dipakai.'}</p><p class="baris"><a class="tb" href="#rapor">Rapor anak</a><a class="tb kedua" href="#pendamping">Ganti atau tambah anak</a></p><p class="baris" style="margin-top:14px" ${berjualan ? '' : 'hidden'}><a class="tb kedua" href="#akses">${aktif ? 'Tambah masa akses' : 'Lihat pilihan akses'}</a><button type="button" class="tb kedua" data-cek>Periksa status</button>${u.pengelola ? '<a class="tb kedua" href="#pengelola">Kelola pesanan</a>' : ''}</p></div><div ${berjualan ? '' : 'hidden'}><h2>Pesanan</h2><div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></div></div>
+  const html = `<section class="panji"><div><h1>Akunmu</h1><p>${aman(u.email)}</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div class="dua-kolom"><div><h2>${!berjualan ? 'Semua kelas terbuka' : u.sampai && aktif ? `Akses aktif sampai ${tanggal(u.sampai)}` : u.pengelola ? 'Akses pengelola' : u.sampai ? 'Aksesmu sudah habis' : 'Belum berlangganan'}</h2><p style="margin:12px 0 20px">${!berjualan ? 'Pembayaran belum dibuka, jadi semuanya masih gratis.' : aktif ? 'Semua kelas dan bab terbuka.' : 'Bab 1 tiap mata pelajaran dan semua lab tetap bisa dipakai.'}</p><p class="baris"><a class="tb" href="#rapor">Rapor anak</a><a class="tb kedua" href="#pendamping">Ganti atau tambah anak</a>${u.pengelola ? '<a class="tb kedua" href="#pengunjung">Lihat pengunjung</a>' : ''}</p><p class="baris" style="margin-top:14px" ${berjualan ? '' : 'hidden'}><a class="tb kedua" href="#akses">${aktif ? 'Tambah masa akses' : 'Lihat pilihan akses'}</a><button type="button" class="tb kedua" data-cek>Periksa status</button>${u.pengelola ? '<a class="tb kedua" href="#pengelola">Kelola pesanan</a>' : ''}</p></div><div ${berjualan ? '' : 'hidden'}><h2>Pesanan</h2><div class="daftar-pesanan" data-pesanan><p class="redup">Memuat…</p></div></div></div>
 <h2 style="margin-top:48px">Keluar atau hapus akun</h2><p style="margin:10px 0 16px">Kemajuan anak disimpan ke akun dulu, lalu dihapus dari perangkat ini.</p><p class="baris"><button type="button" class="tb kedua" data-keluar>Keluar</button><button type="button" class="tb kedua" data-hapus>Hapus akun</button></p></section>`;
   return { judul: 'Akun', html, pasang(el) {
     const g = $('[data-galat]', el), w = $('[data-pesanan]', el);
@@ -106,6 +107,22 @@ export function pengelola() {
       $$('[data-id]', w).forEach((b) => b.addEventListener('click', async () => { const o = l.find((x) => x.id === Number(b.dataset.id)), ya = Boolean(b.dataset.ya); if (!(await dialog({ judul: ya ? `Aktifkan ${aman(o.kode)}?` : `Batalkan ${aman(o.kode)}?`, isi: `<p>${ya ? `Pastikan ${rp(o.harga)} dari ${aman(o.email)} sudah masuk lewat ${bayarnya(o.metode)?.nama}.` : 'Pesanan ini ditutup tanpa membuka akses.'}</p>`, tombol: [{ teks: ya ? 'Uangnya sudah masuk, aktifkan' : 'Batalkan pesanan', nilai: true }, { teks: 'Kembali', nilai: null }] }))) return; kerja(b, g, async () => { try { await prosesPesanan(o, ya); pesan(ya ? 'Akses dibuka.' : 'Pesanan dibatalkan.'); } finally { await muat(); } }); }));
     };
     muat().catch((e) => { g.textContent = e.message; g.hidden = false; w.innerHTML = ''; });
+  } };
+}
+const hariLalu = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+/** Tiga angka untuk pengelola: berapa perangkat yang datang, mulai, dan menamatkan satu misi. */
+export function pengunjung() {
+  if (!berakun) return null; if (!pengguna()) { tujuan = '#pengunjung'; return { pindah: 'akun' }; } if (!pengguna().pengelola) return null;
+  return { judul: 'Pengunjung', html: `<section class="panji"><div><h1>Pengunjung</h1><p>Berapa yang datang, mulai belajar, dan menyelesaikan satu misi.</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div data-hitung><p class="redup">Memuat…</p></div><p class="baris" style="margin-top:28px"><button type="button" class="tb kedua" data-muat>Muat ulang</button></p>
+<p class="redup" style="margin-top:28px;max-width:62ch">Setiap perangkat dihitung sekali untuk tiap langkah, pada hari pertama melakukannya. Orang yang sama dengan dua HP terhitung dua. Perangkatmu tidak dihitung selama kamu masuk sebagai pengelola.</p></section>`, pasang(el) {
+    const w = $('[data-hitung]', el), g = $('[data-galat]', el), t = $('[data-muat]', el);
+    const tabel = (judul, kepala, isi) => `<h2>${judul}</h2><div class="tabel-hitung"><table><thead><tr>${kepala.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${isi.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const muat = () => kerja(t, g, async () => {
+      const b = await bacaKunjungan(), M = [hariLalu(0), hariLalu(6), hariLalu(29)].map((s) => jumlahkan(b, s)), hari = [...new Set(b.map((x) => x.hari))].slice(0, 30);
+      w.innerHTML = tabel('Ringkasan', ['Langkah', 'Hari ini', '7 hari', '30 hari'], LANGKAH.map(([l, n]) => [n, ...M.map((m) => m[l].toLocaleString('id-ID'))]))
+        + (hari.length ? `<div style="margin-top:36px">${tabel('Per hari', ['Tanggal', 'Membuka', 'Mulai', 'Misi'], hari.map((h) => { const j = jumlahkan(b.filter((x) => x.hari === h)); return [tanggal(`${h}T12:00:00`), ...['buka', 'mulai', 'misi'].map((l) => j[l].toLocaleString('id-ID'))]; }))}</div>` : '<p style="margin-top:20px">Belum ada pengunjung yang tercatat. Bagikan tautan situsnya, lalu muat ulang halaman ini.</p>');
+    });
+    t.addEventListener('click', muat); muat();
   } };
 }
 /** Halaman pengganti saat bab atau ujiannya belum terbuka. */

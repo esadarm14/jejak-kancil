@@ -155,3 +155,25 @@ create or replace function public.nomor_wa() returns text
 language sql stable security definer set search_path = '' as $$ select decrypted_secret from vault.decrypted_secrets where name = 'nomor_wa' limit 1 $$;
 revoke execute on function public.nomor_wa() from public, anon, authenticated;
 grant execute on function public.nomor_wa() to service_role;
+
+-- Hitungan pengunjung tanpa data pribadi: hanya tanggal, nama langkah, dan jumlahnya. Siapa pun boleh menambah satu, hanya pengelola yang boleh membaca.
+create table if not exists public.kunjungan (
+  hari date not null,
+  langkah text not null check (langkah in ('buka', 'mulai', 'misi')),
+  jumlah integer not null default 0 check (jumlah >= 0),
+  primary key (hari, langkah)
+);
+alter table public.kunjungan enable row level security;
+revoke all on public.kunjungan from anon, authenticated;
+grant select on public.kunjungan to authenticated;
+drop policy if exists "pengelola baca kunjungan" on public.kunjungan;
+create policy "pengelola baca kunjungan" on public.kunjungan for select to authenticated using ((select public.saya_pengelola()));
+create or replace function public.catat_kunjungan(p_langkah text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if p_langkah is null or p_langkah not in ('buka', 'mulai', 'misi') then raise exception 'Langkah tidak dikenal'; end if;
+  insert into public.kunjungan as k (hari, langkah, jumlah) values ((now() at time zone 'Asia/Jakarta')::date, p_langkah, 1)
+  on conflict (hari, langkah) do update set jumlah = k.jumlah + 1 where k.jumlah < 1000000;
+end $$;
+revoke execute on function public.catat_kunjungan(text) from public;
+grant execute on function public.catat_kunjungan(text) to anon, authenticated;
