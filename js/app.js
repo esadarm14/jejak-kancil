@@ -7,7 +7,7 @@ import { hidupkan } from './hidup.js';
 import { sapu } from './gerak.js';
 import { semuaSesi, isiSesi } from './sesi.js';
 import { beranda, tentang } from './tampil/beranda.js';
-import { mulai as mulaiBelajar, gantiKelas } from './tampil/mulai.js';
+import { mulai as mulaiBelajar, gantiKelas, mulaiKelas } from './tampil/mulai.js';
 import { berakun, berjualan, pengguna, aksesBerlaku, babTerbuka, ujianTerbuka, perbarui, terimaTautan } from './akun.js';
 import { cariBab } from './kurikulum.js';
 import { akses, bayar, akun, pengelola, pengunjung, terkunci, aturTautan } from './tampil/akun.js';
@@ -31,7 +31,7 @@ import { bakso } from './adegan-promo.js';
 const jaga = (f) => (id, ...x) => { const b = cariBab(id); return b && !babTerbuka(b) ? terkunci(b.judul, `#bab-${id}`) : f(id, ...x); };
 const jagaUjian = (judul, pulang, f) => (...x) => (ujianTerbuka() ? f(...x) : terkunci(judul, pulang(...x)));
 const RUTE = [
-  [/^(?:beranda)?$/, beranda], [/^tentang$/, tentang], [/^mulai$/, mulaiBelajar], [/^mulai-kelas$/, gantiKelas], [/^kelas$/, petaKelas], [/^kelas-(\d)$/, (k) => halamanKelas(+k)], [/^mapel-(\d)-([a-z]+)$/, (k, m) => halamanKelas(+k, m)],
+  [/^(?:beranda)?$/, beranda], [/^tentang$/, tentang], [/^mulai$/, mulaiBelajar], [/^mulai-kelas$/, gantiKelas], [/^mulai-(\d)$/, (k) => mulaiKelas(+k)], [/^kelas$/, petaKelas], [/^kelas-(\d)$/, (k) => halamanKelas(+k)], [/^mapel-(\d)-([a-z]+)$/, (k, m) => halamanKelas(+k, m)],
   [/^bab-(\d-[a-z]+-\d+)$/, halamanBab], [/^ringkasan-(\d-[a-z]+-\d+)$/, jaga(ringkasan)], [/^misi-(\d-[a-z]+-\d+)-(\d+)$/, jaga((b, n) => misi(b, +n))], [/^latihan$/, latihan],
   [/^pr-(\d-[a-z]+-\d+)$/, jaga(prKancil)], [/^ujian-(\d-[a-z]+-\d+)$/, jaga(ujianBab)], [/^sumatif-(\d)-([a-z]+)-(sts|sas)(?:-([12]))?$/, jagaUjian('Latihan ujian', (k, m) => `#mapel-${k}-${m}`, (k, m, j, s) => sumatif(+k, m, j, +(s || 0)))],
   [/^tka$/, halamanTka], [/^tka-([69])-(mtk|bindo)$/, jagaUjian('Latihan TKA', () => '#tka', (k, m) => tka(+k, m))],

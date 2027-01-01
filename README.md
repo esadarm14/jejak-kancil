@@ -47,7 +47,6 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
 | Penyu pembawa pulau dan rakit di beranda | `js/tiga/penyu.js`, gambar diamnya di `gambar/beranda/` |
-| Peragaan empat perhentian di beranda | `js/peragaan.js` |
 | Laut yang bergerak (WebGL) | `js/laut.js` |
 | Jeda gerak, sapuan ombak, percikan | `js/gerak.js`, `js/hidup.js`, bagian "Gerak" di `css/gaya.css` |
 

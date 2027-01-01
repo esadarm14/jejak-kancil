@@ -33,11 +33,13 @@ export function lanjutan() {
 /** Kelas yang dipakai tombol Mulai belajar: pilihan anak, atau kelas dari misi terakhirnya. */
 export const kelasKini = () => profil().kelas ?? lanjutan()?.bab.kelas ?? null;
 /** Satu langkah berikutnya untuk tombol Mulai belajar: { bab, henti, no, total }, atau null bila semua bab kelas itu tamat.
+ *  Anak yang benar-benar baru langsung mendapat misi pertama, supaya bertemu soal sebelum bacaan.
  *  Bab yang sudah dimulai diselesaikan dulu. Setelah itu giliran mata pelajaran yang paling sedikit tamatnya. */
 export function berikutnya(kelas, namaLab, boleh = () => true) {
   const d = data(), L = BAB.filter((b) => b.kelas === kelas && boleh(b)).map((bab) => { const H = hentiBab(bab, namaLab), ts = Math.max(0, ...misiBab(bab).map((m) => d.misi[`${bab.id}#${m.no}`]?.ts || 0)); return { bab, H, ts, mulai: H.some((h) => h.jenis !== 'lab' && h.selesai), kini: H.findIndex((h) => !h.selesai) }; });
   const belum = L.filter((x) => x.kini >= 0), M = mapelKelas(kelas), tamat = (m) => L.filter((x) => x.bab.mapel === m && x.kini < 0).length;
   const x = belum.filter((y) => y.mulai).sort((a, b) => b.ts - a.ts)[0] || belum.sort((a, b) => tamat(a.bab.mapel) - tamat(b.bab.mapel) || M.indexOf(a.bab.mapel) - M.indexOf(b.bab.mapel))[0];
+  if (x && !Object.keys(d.misi).length && !L.some((y) => y.mulai)) x.kini = x.H.findIndex((h) => h.jenis === 'misi');
   return x ? { bab: x.bab, henti: x.H[x.kini], no: x.kini + 1, total: x.H.length, jejak: x.H.map((h) => h.selesai) } : null;
 }
 /** true bila bab ini milik kelas anak, jadi sesudahnya tombol Lanjut belajar menunjuk ke tempat yang benar. */

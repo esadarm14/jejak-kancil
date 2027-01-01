@@ -121,7 +121,7 @@ export function penjelasan(q, hasil, jawab, { gerak = true } = {}) {
   if (q.tipe === 'bs') return '';
   if (hasil.benar) return `<details class="penjelasan"><summary class="taut">Lihat langkahnya</summary>${rute(q, hasil, jawab)}</details>`;
   const tahu = Number.isInteger(hasil.belok);
-  return `<section class="penjelasan${gerak ? ' gerak' : ''}" aria-label="Penjelasan"><h2>Kita cari belokannya</h2><p>${tahu ? `Dari jawabanmu, belokannya tampak di langkah ${URUT[Math.min(hasil.belok, q.langkah.length - 1)] || hasil.belok + 1}.` : hasil.jelas}</p>${rute(q, hasil, jawab)}</section>`;
+  return `<section class="penjelasan${gerak ? ' gerak' : ''}" aria-label="Penjelasan"><h2>Kita cari letak salahnya</h2><p>${tahu ? `Dari jawabanmu, kelirunya tampak di langkah ${URUT[Math.min(hasil.belok, q.langkah.length - 1)] || hasil.belok + 1}.` : hasil.jelas}</p>${rute(q, hasil, jawab)}</section>`;
 }
 /** Tombol untuk mendengar kalimat Inggris yang lengkap; hanya setelah dijawab karena memuat kuncinya. */
 export const dengarJawaban = (q, rekaman) => (q.ucap && (rekaman || bisaBicara()) ? `<button type="button" class="tb kecil kedua" data-ucap-en="${aman(q.ucap)}">${ikon('suara', 20)}Dengarkan ucapannya</button>` : '');

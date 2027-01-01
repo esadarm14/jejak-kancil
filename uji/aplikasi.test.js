@@ -109,3 +109,9 @@ test('tombol Mulai belajar menuntaskan satu bab, lalu bergantian mata pelajaran'
   assert.equal(berikutnya(3, nama), null); const semua = BAB.filter((b) => b.kelas === 3); assert.equal(buka.length, semua.length); assert.equal(new Set(buka.slice(0, 5).map((b) => b.split('-')[1])).size, 5);
   assert.equal(berikutnya(4, nama, (b) => b.urut === 1).bab.urut, 1); G.kosongkan();
 });
+
+test('anak baru langsung bertemu soal di semua kelas, setelah itu urutannya kembali seperti biasa', () => {
+  const nama = () => 'Lab'; G.kosongkan();
+  for (let k = 0; k < 10; k++) { const x = berikutnya(k, nama); assert.equal(x.henti.jenis, 'misi'); assert.equal(x.henti.no, 1); assert.equal(x.bab.urut, 1); }
+  G.catatMisi('4-mtk-1', 1, 1); assert.equal(berikutnya(4, nama).henti.jenis, 'ringkasan'); G.kosongkan();
+});

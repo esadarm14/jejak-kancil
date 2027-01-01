@@ -423,3 +423,6 @@ mark { display: inline-block; white-space: nowrap; background: var(--kunyit); co
 @keyframes lingkari { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes muncul-sebab { from { opacity: 0; } }
 /* Halaman pengunjung untuk pengelola */
 .tabel-hitung { max-width: 720px; margin-top: 12px; } .tabel-hitung table { width: 100%; border-collapse: collapse; } .tabel-hitung th, .tabel-hitung td { padding: 12px 6px; text-align: right; border-bottom: 2px solid var(--garis); font-variant-numeric: tabular-nums; } .tabel-hitung th:first-child { text-align: left; padding-left: 0; font-weight: 400; } .tabel-hitung thead th { color: var(--redup); font-weight: 700; white-space: nowrap; font-size: 16px; } .tabel-hitung td { font-weight: 700; }
+/* Catatan untuk orang tua setelah misi pertama */
+.untuk-ortu { max-width: 520px; margin: 28px auto 0; padding: 18px 22px 8px; border-radius: 16px; background: #FFF3D1; color: var(--tinta); } .untuk-ortu h3 { font-size: 21px; } .untuk-ortu p { margin-top: 6px; } .untuk-ortu .baris { gap: 4px 24px; } .untuk-ortu a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.hasil.perdana { gap: 8px; } .hasil.perdana > .kancil { width: 104px; } .hasil.perdana + .untuk-ortu { margin-top: 18px; }

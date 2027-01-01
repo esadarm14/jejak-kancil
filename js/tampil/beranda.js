@@ -2,7 +2,6 @@
 import { KONFIG, tautanTanya } from '../konfig.js';
 import { $, aman, rp } from '../alat.js';
 import { kancil, pulau, ikon } from '../gambar.js';
-import { htmlPeragaan, pasangPeragaan } from '../peragaan.js';
 import { percik, aturGerak, diamSaja, bisaBergerak, pantau, saatGerak } from '../gerak.js';
 import { KELAS, BAB, JUMLAH_MISI, babKelas, namaMapel } from '../kurikulum.js';
 import { tenang, h as elemen } from '../ui.js';
@@ -29,7 +28,7 @@ const TANYA = [
 /** Contoh rapor untuk orang tua. Angkanya contoh, ditulis jelas sebagai contoh. */
 const contohRapor = () => `<small>Contoh tampilan</small>${[['Kurang bersusun', 40, 'mtk'], ['Perkalian dasar', 85, 'mtk'], ['Kata baku', 70, 'bindo']].map(([t, p, m]) => `<div class="topik-baris" data-mapel="${m}"><p><b>${t}</b></p><p>${p}%</p><div class="bilah" style="grid-column:1/-1"><i style="width:${p}%"></i></div></div>`).join('')}`;
 
-const ubinKelas = (kini) => KELAS.map((k) => `<a class="ubin-kelas k${k.no}${k.no === kini ? ' kini' : ''}" href="#kelas-${k.no}">${pulau(k.no)}<span class="nama">${k.no ? `<small>Kelas</small> <b>${k.no}</b>` : '<b>TK</b>'}</span><span class="jumlah">${babKelas(k.no).length} bab</span></a>`).join('');
+const ubinKelas = (kini) => KELAS.map((k) => `<a class="ubin-kelas k${k.no}${k.no === kini ? ' kini' : ''}" href="#mulai-${k.no}">${pulau(k.no)}<span class="nama">${k.no ? `<small>Kelas</small> <b>${k.no}</b>` : '<b>TK</b>'}</span><span class="jumlah">${babKelas(k.no).length} bab</span></a>`).join('');
 /** Hemat dihitung dari harga bulanan yang berlaku, bukan dari harga coret buatan. */
 const harga = () => { const dasar = KONFIG.paket[0].harga; return `<div class="harga">${KONFIG.paket.map((p, i) => { const h = dasar * p.bulan - p.harga; return `<a class="tiket${i === 1 ? ' utama' : ''}" href="#bayar-${p.id}">${i ? `<span class="label">Hemat ${rp(h)}</span>` : ''}<b>${p.nama}</b><strong>${rp(p.harga)}</strong><span>${i ? `${rp(Math.round(p.harga / p.bulan))} per bulan` : 'Untuk mencoba dulu'}</span></a>`; }).join('')}</div>`; };
 const isiPaket = () => `<ul class="termasuk">${[`${BAB.length} bab, TK sampai kelas 9`, `${JUMLAH_MISI} misi latihan`, `${LAB.length} lab dan permainan`, 'Misi harian dan album stiker', 'Latihan STS, SAS, dan TKA', 'Lembar latihan siap cetak', 'Rapor di HP orang tua'].map((x) => `<li>${ikon('centang', 20)}${x}</li>`).join('')}</ul>`;
@@ -92,8 +91,7 @@ export function tentang() {
 <div class="selami">
 <section class="babak" id="coba" data-adegan><div class="kepala"><h2>Salahkan saja dulu</h2><p>Pilih jawaban yang keliru, lalu lihat di langkah mana jalannya berbelok.</p></div><div class="papan-soal"><div class="meja" data-meja></div><div class="papan-demo" data-demo></div></div></section>
 <section class="babak jendela-lab" data-adegan data-jendela><div class="bulatan">${JENDELA.map(([id], i) => `<img src="${aset(`gambar/lab/${id}.webp`)}" alt="" width="960" height="640" loading="lazy"${i ? '' : ' class="kini"'}>`).join('')}</div><div class="kepala"><h2>Pelajarannya bisa diselami</h2><p data-ket>${JENDELA[0][2]}</p><div class="pilih-lab" role="group" aria-label="Contoh lab">${JENDELA.map(([, n], i) => `<button type="button" aria-pressed="${!i}">${n}</button>`).join('')}</div><div class="baris"><a class="tb" data-buka href="#lab-${JENDELA[0][0]}">Buka lab ini</a><a class="taut" href="#lab">Lihat ${LAB.length} lab</a></div></div></section>
-<section class="babak" data-adegan><div class="kepala"><h2>Anakmu kelas berapa?</h2><p>${berjualan ? 'Bab 1 di setiap mata pelajaran gratis.' : 'Ketuk kelasnya, langsung mulai.'}</p></div><div class="petak-kelas">${ubinKelas(kelas)}</div></section>
-<section class="babak"><div class="kepala"><h2>Paham dulu, baru latihan</h2><p>Setiap bab punya jalur yang sama, jadi anak tidak bingung mulai dari mana.</p></div>${htmlPeragaan()}</section>
+<section class="babak" data-adegan><div class="kepala"><h2>Anakmu kelas berapa?</h2><p>${berjualan ? 'Bab 1 di setiap mata pelajaran gratis.' : 'Ketuk kelasnya, langsung ke soal pertama.'}</p></div><div class="petak-kelas">${ubinKelas(kelas)}</div></section>
 <section class="babak tali-stiker" data-adegan><div class="kepala"><h2>Tiga misi sehari, satu stiker baru</h2><p>Misinya kecil dan bisa selesai dalam sekali duduk. ${STIKER.length} stiker menunggu.</p></div><a class="tali" href="#album" aria-label="Buka album stiker">${['penyu', 'harimau', 'gurita', 'pinisi', 'orangutan', 'kuda-laut'].map((s, i) => `<span style="--i:${i}">${gambarStiker(s)}</span>`).join('')}</a></section>
 <section class="babak suar" data-adegan><div class="kepala"><h2>Ujiannya makin jauh, lampunya makin terang</h2><p>Latihan STS, SAS, dan TKA dengan penghitung waktu. Terlihat mana yang sudah siap.</p><a class="tb" href="#tujuan">Siapkan ujian</a></div>${suar()}</section>
 <section class="babak orang-tua" data-adegan><div class="kepala"><h2>Orang tua tahu, tanpa harus menunggui</h2></div><div class="dua-kolom"><div class="tumpuk-kertas" aria-hidden="true" inert><div class="lembaran belakang">${isiLembar(BAB.find((x) => x.kelas === 3 && x.mapel === 'mtk' && x.isi.some(([r]) => r === 'kurangSusun')) || BAB[20], { jumlah: 4, benih: 11, kunci: false, ringkas: true })}</div><div class="lembaran depan">${contohRapor()}</div></div>
@@ -106,7 +104,7 @@ export function tentang() {
     el.querySelectorAll('[data-ke=coba]').forEach((x) => x.addEventListener('click', (e) => { e.preventDefault(); $('#coba', el).scrollIntoView({ behavior: tenang() ? 'auto' : 'smooth' }); }));
     hitung('buka'); el.querySelectorAll('.tb.mulai, .ubin-kelas').forEach((x) => x.addEventListener('click', () => { hitung('mulai'); }));
     pasangDemo($('[data-demo]', el), $('[data-meja]', el));
-    const lepas = [pasangPembuka(el), pasangPeragaan($('.peragaan', el)), pasangJendela($('[data-jendela]', el)), pasangAdegan(el)]; return () => lepas.forEach((f) => f());
+    const lepas = [pasangPembuka(el), pasangJendela($('[data-jendela]', el)), pasangAdegan(el)]; return () => lepas.forEach((f) => f());
   } };
 }
 /** Tiap babak menunggu sampai terlihat, baru adegannya dimulai satu kali. */

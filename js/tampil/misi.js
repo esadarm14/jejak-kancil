@@ -1,6 +1,6 @@
 // Misi lima soal. Jawaban yang keliru bisa diperbaiki lewat soal serupa sebelum lanjut.
 import { KONFIG } from '../konfig.js';
-import { $, aman } from '../alat.js';
+import { $, aman, rp } from '../alat.js';
 import { kancil, ikon, barisTimun } from '../gambar.js';
 import { cariBab, misiBab } from '../kurikulum.js';
 import { capBab, kelasSendiri, kemajuanBab } from '../maju.js';
@@ -14,7 +14,8 @@ import { LAIN, PUJIAN, caraSuara, inggris, ucapanHasil, ucapanSoal } from '../so
 import { percik } from '../gerak.js';
 import { kabarStiker } from './album.js';
 import { hitung } from '../hitung.js';
-import { catatSoal, catatMisi, catatCap, suaraNyala, aturSuara } from '../simpan.js';
+import { berjualan, aksesBerlaku } from '../akun.js';
+import { data, catatSoal, catatMisi, catatCap, suaraNyala, aturSuara } from '../simpan.js';
 import { ambilSesi, simpanSesi, hapusSesi } from '../sesi.js';
 
 const BENAR = ['Tepat!', 'Betul!', 'Benar, jalannya lurus.', 'Mantap!', 'Tepat sekali!'];
@@ -22,6 +23,8 @@ const benihBaru = () => Math.floor(Math.random() * 2 ** 31) + 1;
 /** Tiga timun bila semua soal akhirnya benar, dua bila paling sedikit tiga, satu karena sudah selesai. */
 const hitungTimun = (hasil) => { const b = hasil.filter(Boolean).length; return b >= hasil.length ? 3 : b >= Math.ceil(hasil.length * 0.6) ? 2 : 1; };
 
+/** Setelah misi pertama, orang tua diberi tahu apa gunanya dan berapa harganya. Hanya muncul sekali itu. */
+const untukOrangTua = () => `<aside class="untuk-ortu"><h3>Untuk orang tua</h3><p>Jawaban yang keliru tercatat di Rapor, jadi terlihat bagian mana yang perlu diulang.${aksesBerlaku() ? '' : ` ${berjualan ? 'Semua bab terbuka dengan' : 'Sekarang semuanya gratis. Nanti'} ${rp(KONFIG.paket[0].harga)} sebulan untuk satu keluarga.`}</p><p class="baris"><a href="#rapor">Lihat Rapor</a>${aksesBerlaku() ? '' : '<a href="#akses">Lihat penawaran</a>'}</p></aside>`;
 /** Mencatat misi yang tamat. Hasilnya kabar cap bila misi ini menamatkan babnya atau membuat capnya jadi emas, selain itu kosong. */
 function tamatkan(b, no, timun) {
   const lama = capBab(b); catatMisi(b.id, no, timun); hitung('misi');
@@ -33,7 +36,7 @@ export function misi(idBab, no) {
   const b = cariBab(idBab), daftar = b && misiBab(b), m = daftar?.[no - 1]; if (!m) return null;
   const lanjut = daftar[no];
   return layar({ kunci: `misi-${idBab}-${no}`, judul: m.judul, sub: b.judul, isi: m.isi, jenis: m.jenis, besar: b.kelas <= 2, bersuara: caraSuara(b.kelas), pulang: `#bab-${idBab}`, mapel: b.mapel,
-    selesai: (h) => tamatkan(b, no, hitungTimun(h)), berikut: lanjut ? { teks: `Lanjut: ${lanjut.judul}`, url: `#misi-${idBab}-${no + 1}` } : kelasSendiri(b) ? { teks: 'Lanjut belajar', url: '#mulai' } : { teks: 'Coba ujian bab', url: `#ujian-${idBab}` } });
+    perdana: !Object.keys(data().misi).length, selesai: (h) => tamatkan(b, no, hitungTimun(h)), berikut: lanjut ? { teks: `Lanjut: ${lanjut.judul}`, url: `#misi-${idBab}-${no + 1}` } : kelasSendiri(b) ? { teks: 'Lanjut belajar', url: '#mulai' } : { teks: 'Coba ujian bab', url: `#ujian-${idBab}` } });
 }
 /** Latihan dari rapor: satu topik saja, tidak memberi timun. */
 export function latihan() {
@@ -41,7 +44,7 @@ export function latihan() {
   return layar({ kunci: 'latihan-jalan', judul: t.judul, sub: 'Latihan ulang', isi: t.isi, jenis: 'topik', besar: t.kelas <= 2, bersuara: caraSuara(t.kelas), pulang: '#rapor', mapel: t.mapel, berikut: { teks: 'Kembali ke rapor', url: '#rapor' } });
 }
 
-function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang, mapel, selesai, berikut }) {
+function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang, mapel, selesai, berikut, perdana = false }) {
   let S = ambilSesi(kunci);
   if (!S) S = { benih: benihBaru(), i: 0, hasil: [] };
   const soal = buatMisi(isi, KONFIG.soalPerMisi, S.benih, jenis), N = soal.length;
@@ -58,7 +61,7 @@ function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang,
     /** Menampilkan satu soal. serupa = soal pengganti untuk memperbaiki jejak. */
     const tampilkan = (q, serupa = false) => {
       jejaknya(); bawah.className = 'bawah'; teman('pikir');
-      tubuh.innerHTML = `${serupa ? '<p class="catatan" style="margin:0 0 14px"><b>Soal serupa.</b> Caranya sama, angkanya atau pertanyaannya berbeda.</p>' : ''}${htmlSoal(q, { besar, bersuara })}<div data-hasil></div>`;
+      tubuh.innerHTML = `${serupa ? '<p class="catatan" style="margin:0 0 14px"><b>Soal serupa.</b> Caranya sama, angkanya atau pertanyaannya berbeda.</p>' : perdana && !S.i ? '<p class="catatan" style="margin:0 0 14px"><b>Jawab saja dulu.</b> Kalau keliru, kita cari letak salahnya.</p>' : ''}${htmlSoal(q, { besar, bersuara })}<div data-hasil></div>`;
       bawah.innerHTML = `${serupa ? '<button type="button" class="tb kedua" data-lewati>Lewati</button>' : ''}<button type="submit" form="jawab" class="tb" disabled>Periksa</button>`;
       const f = $('#jawab', el), p = $('[type=submit]', bawah); pasangSoal(f, q, (ok) => { p.disabled = !ok; }, { bersuara });
       if (bersuara && soal[S.i + 1]) siapkanUcapan(ucapanSoal(soal[S.i + 1]));
@@ -83,7 +86,7 @@ function layar({ kunci, judul, sub, isi, jenis, besar, bersuara = false, pulang,
       jejaknya(); teman(''); const t = hitungTimun(S.hasil), l = S.hasil.filter((x) => x === true).length, d = S.hasil.filter((x) => x === 'baik').length, s = N - l - d;
       let kabar = ''; if (!S.tamat) { kabar = (selesai?.(S.hasil) || '') + kabarStiker(); S.tamat = true; hapusSesi(kunci); bunyi.selesai(); }
       const rinci = [l && `${l} soal langsung benar`, d && `${d} soal diperbaiki`, s && `${s} soal masih perlu diulang`].filter(Boolean).join(', ');
-      tubuh.innerHTML = `<div class="hasil${kabar ? ' dengan-cap' : ''}">${kancil(t === 3 || kabar ? 'sorak' : 'halo')}${kabar}<h2 tabindex="-1">${t === 3 ? 'Semua jejak lurus!' : t === 2 ? 'Misi selesai' : 'Sudah sampai di ujung'}</h2>${selesai ? barisTimun(t, 46) : ''}<p>${rinci[0].toUpperCase() + rinci.slice(1)}.${s ? ' Ulangi misinya untuk mendapat timun yang lengkap.' : ''}</p></div>`;
+      tubuh.innerHTML = `<div class="hasil${kabar ? ' dengan-cap' : ''}${perdana ? ' perdana' : ''}">${kancil(t === 3 || kabar ? 'sorak' : 'halo')}${kabar}<h2 tabindex="-1">${t === 3 ? 'Semua jejak lurus!' : t === 2 ? 'Misi selesai' : 'Sudah sampai di ujung'}</h2>${selesai ? barisTimun(t, 46) : ''}<p>${rinci[0].toUpperCase() + rinci.slice(1)}.${s ? ' Ulangi misinya untuk mendapat timun yang lengkap.' : ''}</p></div>${perdana ? untukOrangTua() : ''}`;
       if (bicara()) bacakan([{ p: [{ t: t === 3 ? LAIN.penuh : LAIN.tamat, jeda: 0.2 }] }], { awal: 0.8 });
       bawah.className = 'bawah'; bawah.innerHTML = `<button type="button" class="tb kedua" data-ulang>${ikon('ulang', 20)}Ulangi</button><a class="tb" href="${berikut.url}">${aman(berikut.teks)}</a>`;
       $('[data-ulang]', bawah).addEventListener('click', () => document.dispatchEvent(new Event('jk:ulang'))); $('h2', tubuh).focus({ preventScroll: true }); if (t === 3 || kabar) percik($('.hasil .kancil', tubuh), 44, 260);
