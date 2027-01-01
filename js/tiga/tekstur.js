@@ -1,5 +1,6 @@
 // Tekstur permukaan: serat otot, lipatan jaringan, dan bintik pori, dipasang dari tiga arah sehingga tidak butuh peta UV.
 import { T, jepit, titikan, kertas } from './panggung.js';
+import { aset } from '../alat3.js';
 
 const U = 256, tetap = (n) => { const s = Math.sin(n) * 43758.5453; return s - Math.floor(s); };
 /** Derau yang tepinya bersambung; px, py: banyak petak per lembar. */
@@ -13,11 +14,14 @@ const POLA = {
   // Tonjolan bulat rapat: papila lidah, pori, remah makanan
   bintik: () => { const D = lembar(9); return (u, v) => { const [a] = D.sel(u, v, 18), [c] = D.sel(u + 0.37, v + 0.61, 34); return 0.6 * jepit(1.15 - a * 1.7) + 0.2 * jepit(1.1 - c * 1.6) + 0.2 * D.fbm(u, v, 10); }; },
 };
+/** Pola yang dilukis sekali oleh alat/lukis-jaringan.py: derau lembut dan pembuluh bercabang. Lebih ringan daripada dihitung tiap titik. */
+const muat = (f) => { const t = new T.TextureLoader().load(aset(`gambar/lab/${f}.webp`)); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; };
+let lukisan = null; export const pola = () => (lukisan ||= { uDr: { value: muat('pola-derau') }, uUr: { value: muat('pola-urat') } });
 const jadi = {};
 /** R: tinggi, G dan B: kemiringan ke dua arah. */
 function peta(jenis) {
   if (jadi[jenis]) return jadi[jenis]; const f = POLA[jenis](), H = new Float32Array(U * U); let lo = 9, hi = -9; for (let y = 0; y < U; y++) for (let x = 0; x < U; x++) { const q = f(x / U, y / U); H[y * U + x] = q; lo = Math.min(lo, q); hi = Math.max(hi, q); } for (let i = 0; i < H.length; i++) H[i] = (H[i] - lo) / (hi - lo);
-  const h = (x, y) => H[((y + U) % U) * U + ((x + U) % U)], t = kertas(U, U, titikan(U, U, (u, v, x, y) => [h(x, y) * 255, 127.5 + jepit((h(x + 1, y) - h(x - 1, y)) * 3, -1, 1) * 127, 127.5 + jepit((h(x, y + 1) - h(x, y - 1)) * 3, -1, 1) * 127]), { ulang: [1, 1], warna: false }); t.flipY = false; return (jadi[jenis] = t);
+  const h = (x, y) => H[((y + U) % U) * U + ((x + U) % U)], t = kertas(U, U, titikan(U, U, (u, v, x, y) => [h(x, y) * 255, 127.5 + jepit((h(x + 1, y) - h(x - 1, y)) * 3, -1, 1) * 127, 127.5 + jepit((h(x, y + 1) - h(x, y - 1)) * 3, -1, 1) * 127]), { ulang: [1, 1], warna: false }); t.flipY = false; t.anisotropy = 12; return (jadi[jenis] = t);
 }
 /** Menambah tekstur pada bahan berpencahayaan. skala: lembar per satuan, timbul: kedalaman, belang: beda gelap terang. */
 export function tekstur(m, jenis = 'daging', { skala = 1, timbul = 0.6, belang = 0.3 } = {}) {

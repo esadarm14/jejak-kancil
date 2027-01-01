@@ -1,9 +1,9 @@
 // Gerhana: geser Bulan, lihat bayangannya, lalu berdiri di Bumi atau di Bulan.
 import { $, $$ } from '../alat.js';
-import { kancil } from '../gambar.js';
 import { bunyi } from '../suara.js';
 import { diamSaja } from '../gerak.js';
 import { MODEL, NAMA, fase, keadaan, posisi } from '../lab/gerhana.js';
+import { angkasa } from './angkasa.js';
 import { T, GLSL, aset, derau, dunia, halus, jepit, kertas, titikan } from './panggung.js';
 import { pantai, permukaan } from './gerhana-tempat.js';
 
@@ -37,9 +37,9 @@ export function pasang(p) {
     const kepala = `varying vec2 vU;varying vec3 vN,vP,vT;uniform sampler2D siang,malam,relief,awan;uniform vec3 uS,uB,uPos;uniform float uA,uSk,uCin;${TEDUH}float ted(){return teduh((vP-uPos)/uSk,uS*${D.toFixed(1)},${RS.toFixed(2)},uB,${RB.toFixed(2)});}`;
     const isi = new T.Group(); G.add(isi); isi.add(new T.Mesh(new T.SphereGeometry(1, 128, 80), new T.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: `${kepala}
 void main(){vec3 n=normalize(vN),t=normalize(vT),b=normalize(cross(t,n)),v=normalize(cameraPosition-vP);vec2 e=vec2(1./1024.,1./512.);float h=texture2D(relief,vU).r;vec3 m=normalize(n+(t*(h-texture2D(relief,vU+vec2(e.x,0.)).r)-b*(h-texture2D(relief,vU+vec2(0.,e.y)).r))*2.6);
-float d=dot(n,uS),s=smoothstep(-.12,.2,d),g=pow(ted(),2.1);vec3 c=texture2D(siang,vU).rgb;float laut=smoothstep(.02,.1,c.b-c.r*.9)*(1.-smoothstep(.35,.6,c.r));c=mix(c,c*vec3(.75,1.25,1.35)+vec3(0.,.012,.03),laut);c=pow(c,vec3(.88))*1.25;
+float d=dot(n,uS),s=smoothstep(-.12,.2,d),g=pow(ted(),2.1);vec3 c=texture2D(siang,vU).rgb;float laut=smoothstep(.02,.1,c.b-c.r*.9)*(1.-smoothstep(.35,.6,c.r));c=mix(c,c*vec3(.7,1.2,1.12)+vec3(0.,.016,.026),laut);c=pow(c,vec3(.88))*1.25;
 vec3 o=c*(max(0.,dot(m,uS))*1.35*g+.05)*s*(1.-texture2D(awan,vU+vec2(uA-.004,.002)).r*.42);o+=laut*vec3(1.,.93,.78)*pow(max(0.,dot(n,normalize(uS+v))),70.)*.6*s*g;
-float k=texture2D(malam,vU).r;o+=(1.-smoothstep(-.12,.1,d))*(pow(k,1.25)*vec3(1.6,.95,.42)*1.5+c*.022);float f=pow(1.-max(0.,dot(n,v)),3.);o+=vec3(.22,.55,1.)*f*(.10+smoothstep(-.25,.5,d)*1.05*g);
+float k=texture2D(malam,vU).r;o+=(1.-smoothstep(-.12,.1,d))*(pow(k,1.25)*vec3(1.6,.95,.42)*1.5+c*vec3(.05,.065,.1));float f=pow(1.-max(0.,dot(n,v)),3.);o+=vec3(.22,.55,1.)*f*(.10+smoothstep(-.25,.5,d)*1.05*g);
 float r=pow(1.-max(0.,dot(n,v)),7.);o+=mix(vec3(1.,.16,.03),vec3(1.,.55,.22),r)*r*uCin*2.6;gl_FragColor=vec4(o,1.);${AKHIR}` })));
     isi.add(new T.Mesh(new T.SphereGeometry(1.012, 96, 64), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: VS, fragmentShader: `${kepala}void main(){float a=texture2D(awan,vU+vec2(uA,0.)).r,d=dot(normalize(vN),uS),s=smoothstep(-.15,.25,d),g=pow(ted(),2.1);vec3 c=mix(vec3(1.,.66,.46),vec3(1.),smoothstep(0.,.3,d))*(s*1.1*g+.015);gl_FragColor=vec4(c,a*(.2+.7*s));${AKHIR}` })));
     G.add(new T.Mesh(new T.SphereGeometry(1.1, 96, 64), new T.ShaderMaterial({ side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: U, vertexShader: VS, fragmentShader: 'varying vec3 vN,vP;uniform vec3 uS;uniform float uCin;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP);float e=max(0.,dot(-n,v)),k=pow(e,2.6)*4.2,s=smoothstep(-.35,.6,dot(n,uS));gl_FragColor=vec4(vec3(.25,.58,1.)*k*(.05+s)*(1.-uCin)+vec3(1.,.27,.07)*pow(e,1.7)*uCin*3.4,1.);}' })));
@@ -49,7 +49,7 @@ float r=pow(1.-max(0.,dot(n,v)),7.);o+=mix(vec3(1.,.16,.03),vec3(1.,.55,.22),r)*
   const cahaya = (stop, s) => { const o = new T.Sprite(new T.SpriteMaterial({ map: kertas(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); stop.forEach(([x, w]) => g.addColorStop(x, w)); c.fillStyle = g; c.fillRect(0, 0, 256, 256); }), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); o.scale.setScalar(s); return o; };
 
   // Luar angkasa
-  S.add(bintang()); const bumi = bola(); S.add(bumi.G);
+  S.add(angkasa(), bintang()); const bumi = bola(); S.add(bumi.G);
   const inti = new T.Mesh(new T.SphereGeometry(RS, 64, 40), new T.ShaderMaterial({ uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec3 p,n;void main(){p=position;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p,n;uniform float uT;${GLSL}void main(){float a=fbm(p.xy*3.+uT*.1+fbm(p.yz*4.-uT*.08)*2.);vec3 c=mix(vec3(1.,.42,.06),vec3(1.,.93,.6),smoothstep(.25,.7,a+n.z*.28));gl_FragColor=vec4(c*1.15,1.);}` })), korona = cahaya([[0, 'rgba(255,240,200,1)'], [0.14, 'rgba(255,205,110,.75)'], [0.34, 'rgba(255,140,40,.2)'], [1, 'rgba(255,90,10,0)']], 15); inti.position.copy(SURYA); korona.position.copy(SURYA); S.add(inti, korona);
   const UM = { kulit: { value: kulit }, uP: { value: SURYA }, uT2: { value: 0 } }, bulan = new T.Mesh(new T.SphereGeometry(RB, 72, 48), new T.ShaderMaterial({ uniforms: UM, vertexShader: VS, fragmentShader: `varying vec2 vU;varying vec3 vN,vP,vT;uniform sampler2D kulit;uniform vec3 uP;${TEDUH}
 void main(){vec3 n=normalize(vN),t=normalize(vT),b=normalize(cross(t,n)),c=texture2D(kulit,vU).rgb;vec2 e=vec2(1./900.,1./450.);n=normalize(n-(t*(texture2D(kulit,vU+vec2(e.x,0.)).r-c.r)-b*(texture2D(kulit,vU+vec2(0.,e.y)).r-c.r))*1.2);float g=teduh(vP,uP,${RS.toFixed(2)},vec3(0.),1.),l=pow(max(0.,dot(n,normalize(uP-vP))),.7);c=pow(c,vec3(1.2))*2.;gl_FragColor=vec4(c*(l*(g*1.15+(1.-g)*vec3(.62,.15,.05)*.75)+vec3(.018,.022,.035)),1.);${AKHIR}` })); S.add(bulan);
@@ -57,16 +57,16 @@ void main(){vec3 n=normalize(vN),t=normalize(vT),b=normalize(cross(t,n)),c=textu
   // Orbit Bulan, dan bidang orbit Bumi sebagai pembanding saat orbitnya dimiringkan
   const OR = new T.MeshBasicMaterial({ color: '#8FB6FF', transparent: true, opacity: 0.55 }), orbit = new T.Mesh(new T.BufferGeometry(), OR); S.add(orbit); let kunciOrbit = '';
   const bidang = new T.Mesh(new T.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uO: { value: 0 } }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;uniform float uO;void main(){float r=length(p.xz);vec2 g=abs(fract(p.xz*1.25)-.5);float k=smoothstep(.47,.495,max(g.x,g.y));gl_FragColor=vec4(vec3(.35,.62,1.),(.10+k*.22)*smoothstep(4.6,3.,r)*uO);}' })); S.add(bidang);
-  // Kerucut bayangan: samar (kuning) dan inti (merah)
+  // Kerucut bayangan: samar (biru muda) dan inti (ungu)
   const kerucut = (warna, kuat) => { const o = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { r0: { value: 1 }, r1: { value: 1 }, L: { value: 1 }, w: { value: new T.Color(warna) }, o: { value: kuat } }, vertexShader: 'uniform float r0,r1,L;varying float k;varying vec3 vN,vP;void main(){k=position.z;float r=mix(r0,r1,k);vec3 q=vec3(position.xy*r,k*L);vN=normalize(mat3(modelMatrix)*vec3(position.xy,(r0-r1)/L));vec4 m=modelMatrix*vec4(q,1.);vP=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}', fragmentShader: 'uniform vec3 w;uniform float o;varying float k;varying vec3 vN,vP;void main(){float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vP)));gl_FragColor=vec4(w,o*(.45+.75*f*f)*smoothstep(1.,.72,k)*smoothstep(0.,.16,k));}' })); o.renderOrder = 3; o.frustumCulled = false; S.add(o); return o; };
-  const kb = [kerucut('#FFC94A', 0.15), kerucut('#FF4A2E', 0.36)], kB = [kerucut('#FFC94A', 0.09), kerucut('#FF4A2E', 0.17)], sini = V(), arah = V();
+  const kb = [kerucut('#8FC3FF', 0.13), kerucut('#8A7CFF', 0.46)], kB = [kerucut('#8FC3FF', 0.08), kerucut('#8A7CFF', 0.26)], sini = V(), arah = V();
   const aturKerucut = ([samar, tua], pusat, r, panjang) => { arah.copy(pusat).sub(SURYA); const d = arah.length(); arah.normalize(); sini.copy(pusat).add(arah); for (const o of [samar, tua]) { o.position.copy(pusat); o.lookAt(sini); o.visible = N.bayang; } const pj = Math.min(panjang, r * d / Math.max(0.01, RS - r)); samar.material.uniforms.r0.value = r; samar.material.uniforms.r1.value = r + ((RS + r) / d) * panjang; samar.material.uniforms.L.value = panjang; tua.material.uniforms.r0.value = r; tua.material.uniforms.r1.value = Math.max(0, r - ((RS - r) / d) * pj); tua.material.uniforms.L.value = pj; };
-  // Nama benda dan Kancil di Indonesia
+  // Nama benda dan penanda Indonesia
   const v = V(), kam = V(), taruh = (k, o, dy) => W.titik($(`[data-benda=${k}]`, p), (q) => q.copy(o.position).add(v.set(0, dy, 0))); taruh('surya', inti, RS + 0.75); taruh('bumi', bumi.G, 1.42); taruh('bulan', bulan, 0.62);
   // Penunjuk arah kalau Mataharinya di luar layar
   const arahSurya = document.createElement('div'); arahSurya.className = 'arah3'; let kiri = true; const cekSurya = () => { v.copy(SURYA).applyMatrix4(kam4.copy(W.C.matrixWorld).invert()); kiri = v.x < 0; const depan = v.z < 0; v.copy(SURYA).project(W.C); return !(depan && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 1); }, kam4 = new T.Matrix4();
   W.titik(arahSurya, (o) => { cekSurya(); const teks = kiri ? '← Matahari' : 'Matahari →'; if (arahSurya.textContent !== teks) arahSurya.textContent = teks; return o.set((kiri ? -1 : 1) * (W.C.aspect < 0.8 ? 0.65 : 0.7), W.C.aspect < 0.8 ? 0.13 : 0.3, 0.5).unproject(W.C); }, () => cekSurya());
-  const lokal = V(Math.cos(JKT[0] * RAD) * Math.cos(JKT[1] * RAD), Math.sin(JKT[0] * RAD), -Math.cos(JKT[0] * RAD) * Math.sin(JKT[1] * RAD)).multiplyScalar(1.02), pin = document.createElement('div'); pin.className = 'pin3 pin-kecil'; pin.innerHTML = `<span>${kancil('halo')}</span>`; W.titik(pin, (o) => bumi.isi.localToWorld(o.copy(lokal)), () => { bumi.isi.localToWorld(arah.copy(lokal)).normalize(); return arah.dot(kam.copy(W.C.position).normalize()) > 0.2; });
+  const lokal = V(Math.cos(JKT[0] * RAD) * Math.cos(JKT[1] * RAD), Math.sin(JKT[0] * RAD), -Math.cos(JKT[0] * RAD) * Math.sin(JKT[1] * RAD)).multiplyScalar(1.02), pin = document.createElement('div'); pin.className = 'pin3 pin-tempat kecil3'; pin.innerHTML = '<i></i>'; W.titik(pin, (o) => bumi.isi.localToWorld(o.copy(lokal)), () => { bumi.isi.localToWorld(arah.copy(lokal)).normalize(); return arah.dot(kam.copy(W.C.position).normalize()) > 0.2; });
 
   // Keadaan dan tulisan
   const miring = () => (N.miring ? MODEL.miring : 0), simpul = () => 90 + N.bln * 30, kini = () => keadaan(posisi(N.a, miring(), simpul())), ubah = () => p.dispatchEvent(new CustomEvent('lab-ubah'));

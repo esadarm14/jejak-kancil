@@ -91,6 +91,8 @@ export function kelas3(p, o) {
     jeda: (d) => A.main(d, () => {}), batal: () => gerakan.clear(),
     /** Kancil yang berdiri di luar tepi layar digeser masuk, sedikit ke depan supaya tidak menutupi benda. */
     kancil: (u, x, y, z, rupa) => { const a = p.clientWidth / Math.max(1, p.clientHeight), R = k0.r * Math.max(1, (k0.sisi || 4) / (0.263 * k0.r) / a * 0.86), u0 = u, q = k0.pusat, st = Math.sin(k0.th), ct = Math.cos(k0.th), sp = Math.sin(k0.ph), lewat = () => { const dx = x - q.x, dz = z - q.z; return Math.abs(dx * ct - dz * st) > 0.3057 * a * (R - sp * (dx * st + dz * ct) - Math.cos(k0.ph) * (0.6 * u - q.y)) - 0.56 * u; }; while (u > u0 * 0.74 && lewat()) u *= 0.97; for (let i = 0; i < 70 && lewat(); i++) { x -= Math.sign(x) * 0.05; if (i < 24) z += 0.05; } const k = kancil3(u, rupa); k.position.set(x, y, z); W.S.add(k); karakter.push(k); return k; }, hidupkan: (c) => karakter.push(c),
+    /** Dipakai di lab yang tidak membutuhkan Kancil: wadah kosong, supaya gerak yang menyebut Kancil tetap aman. */
+    tanpaKancil: () => { const k = new T.Group(); k.visible = false; k.sikap = 'diam'; k.hidup = () => {}; return k; },
     /** Kancil melompat ke titik. */
     lompat: (k, ke, { lama = 0.5, tinggi = 0.8 } = {}) => { k.sikap = 'lompat'; bunyi.lompat(); return A.terbang(k, ke, { lama, tinggi }).then(() => { k.sikap = 'diam'; }); },
     /** Kancil berjalan lurus sambil menghadap arahnya. */

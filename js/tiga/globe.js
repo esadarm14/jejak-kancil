@@ -34,7 +34,7 @@ const globe = (A) => {
   const garis = benda(new T.TorusGeometry(RJ * 1.008, 0.022, 10, 160), new T.MeshBasicMaterial({ color: '#FFD321' })); garis.rotation.x = Math.PI / 2; garis.castShadow = false; putar.add(garis);
   // Pesawat kecil yang ditumpangi Kancil mengikuti tempat yang sedang dibahas.
   const ps = new T.Group(), merah = bahan('#E5452F', { roughness: 0.35, clearcoat: 0.5 }), putih = bahan('#FFF6E6', { roughness: 0.4 }), bd = benda(kapsul(0.11, 0.34), merah); bd.rotation.x = Math.PI / 2; const sy = kotak(0.82, 0.03, 0.18, putih, 0.012), ek = kotak(0.3, 0.025, 0.1, putih, 0.01), sr = kotak(0.025, 0.16, 0.1, putih, 0.01), bl = grup(kotak(0.34, 0.035, 0.015, '#3A2A1A', 0.007)); ek.position.set(0, 0.03, -0.25); sr.position.set(0, 0.1, -0.25); bl.position.z = 0.3; ps.add(bd, sy, ek, sr, bl); const kp = A.kancil(0.34, 0, 0.0, 0); ps.add(kp); ps.scale.setScalar(0.62); A.S.add(ps);
-  const kc = A.kancil(0.95, 2.75, 0, 0.55); kc.rotation.y = -0.5;
+  const kc = A.tanpaKancil(); kc.rotation.y = -0.5;
   const S = { y: -R1 * 118 - Math.PI / 2, x: 0.05 }, K = { ...S }; let pelan = true, buka = [], pilih = null, n = 0, ditunjuk = null, garisAda = false;
   const duniaTitik = (x, y, r = RJ * 1.02) => () => { const q = putar.localToWorld(arah(x, y, r)); return q.z < G.position.z + 0.35 ? V(0, 99, 0) : q; };
   const hadap = (x, y) => { const t = -Math.PI / 2 - x * R1, d = ((t - S.y) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; S.y += d; S.x = jepit(y * R1, -1.15, 1.15); pelan = false; ditunjuk = [x, y]; A.W.minta(); };

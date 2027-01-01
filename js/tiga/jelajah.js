@@ -4,7 +4,7 @@ import { $, $$ } from '../alat.js';
 import { ikon } from '../gambar.js';
 import { bunyi } from '../suara.js';
 import { diamSaja } from '../gerak.js';
-import { T, dunia } from './panggung.js';
+import { T, GLSL, dunia } from './panggung.js';
 import { U_TUBUH } from './tubuh.js';
 import { masuk } from './dalam.js';
 import { kapsul } from './reaksi.js';
@@ -21,17 +21,17 @@ export function jelajah(p, X) {
   p.innerHTML = `<div class="nama-nama"><svg aria-hidden="true"></svg>${Object.entries(ORGAN).map(([id, o]) => `<button type="button" class="nama3" data-organ="${id}" hidden>${o.nama}</button>`).join('')}</div>
 <div class="kartu3 kartu-organ" data-kartu hidden></div>
 <div class="alat3" data-luar>${X.alat}<div class="deret3"><button type="button" data-a="nama" aria-pressed="false">Nama organ</button><button type="button" data-a="alur" aria-pressed="false">${X.namaAlur}</button><button type="button" data-a="semua">Lihat semua</button></div><button type="button" class="tb kecil" data-a="lagi" hidden></button></div>
-<div class="alat3 alat-dalam" data-dalam hidden><p class="nama-ruang"><b data-nama-ruang></b><span data-hitung></span></p><div class="bar3"><i></i></div><p class="sari3" data-sari hidden></p><button type="button" class="tb kecil" data-a="bantu"></button><button type="button" class="tb kedua kecil" data-a="keluar">Keluar organ</button></div><div class="kapsul3" hidden></div><div class="tirai3"></div>`;
+<div class="alat3 alat-dalam" data-dalam hidden><p class="nama-ruang"><b data-nama-ruang></b><span data-hitung></span></p><div class="bar3"><i></i></div><p class="sari3" data-sari hidden></p><button type="button" class="tb kecil" data-a="bantu"></button><button type="button" class="tb kedua kecil" data-a="keluar">Keluar organ</button></div><div class="tirai3"></div>`;
   const v = new T.Vector3(); let R = null, hidup = true, G = null, jalan = null, tunjuk = [];
   const tegak = () => p.clientWidth < p.clientHeight * 0.8, PUSAT = new T.Vector3(0, tegak() ? 0.5 : 1.15, 0), JAUH = () => (tegak() ? 16.6 : 14), W = dunia(p, { label: X.label, fov: 30, paparan: 0.86, lebarAcuan: 0.62, kamera: { th: 0, ph: 1.5, r: JAUH(), pusat: PUSAT, minR: 3, maksR: 20, minPh: 0.7, maksPh: 2.2 }, langkah }), { S } = W, el = W.el;
-  // Latar: laguna senja dengan titik cahaya melayang
-  S.add(new T.Mesh(new T.SphereGeometry(60, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 d;void main(){float y=normalize(d).y;vec3 c=mix(vec3(.93,.42,.3),vec3(.03,.35,.42),smoothstep(-.32,.04,y));c=mix(c,vec3(.01,.13,.22),smoothstep(-.02,.34,y));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' })));
-  { const n = 130, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([(Math.random() - 0.5) * 16, (Math.random() - 0.5) * 12, -2 - Math.random() * 8], i * 3); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); S.add(new T.Points(g, new T.PointsMaterial({ color: '#BFFBF2', size: 0.045, transparent: true, opacity: 0.6, depthWrite: false }))); }
-  const B = X.buat({ W, N, p, masuk: (id) => (N.saatMasuk ? N.saatMasuk(id) : keDalam(id)), tulis: () => tulis() }); S.add(B.G, new T.HemisphereLight('#D6F6FF', '#C4583A', 0.6)); const surya = new T.DirectionalLight('#FFF0DA', 1.9), tepi = new T.DirectionalLight('#7FF0FF', 1.2); surya.position.set(-3, 5, 6); tepi.position.set(4, 1, -5); S.add(surya, tepi);
+  const LAYAR = { value: new T.Vector2(1, 1) };
+  // Latar: ruang biru laut yang tenang, paling terang tepat di belakang tubuh, dengan bulatan cahaya lembut
+  S.add(new T.Mesh(new T.SphereGeometry(60, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', uniforms: { uA: LAYAR }, fragmentShader: `uniform vec2 uA;${GLSL}void main(){vec2 q=gl_FragCoord.xy/uA;vec2 p=(q-vec2(.5,.56))*vec2(uA.x/uA.y,1.);float d=length(p*vec2(.82,1.));vec3 c=mix(vec3(.10,.44,.50),vec3(.025,.17,.25),smoothstep(0.,.62,d));c=mix(c,vec3(.008,.055,.10),smoothstep(.45,1.15,d));for(int i=0;i<11;i++){float f=float(i);vec2 o=vec2(h2(vec2(f,1.3))-.5,h2(vec2(f,7.1))-.5)*vec2(1.9,1.1);float r=.05+.11*h2(vec2(f,3.7)),e=length(p-o);c+=vec3(.16,.34,.34)*(1.-smoothstep(r*.55,r,e))*.09*smoothstep(.2,.5,length(o));}gl_FragColor=vec4(c+(h2(gl_FragCoord.xy)-.5)/255.,1.);\n#include <colorspace_fragment>\n}` }))); S.children.at(-1).renderOrder = -5;
+  const B = X.buat({ W, N, p, masuk: (id) => (N.saatMasuk ? N.saatMasuk(id) : keDalam(id)), tulis: () => tulis() }); S.add(B.G, new T.HemisphereLight('#E4F6FF', '#3E6E78', 0.62)); const surya = new T.DirectionalLight('#FFF0DA', 1.9), tepi = new T.DirectionalLight('#7FF0FF', 1.2); surya.position.set(-3, 5, 6); tepi.position.set(4, 1, -5); S.add(surya, tepi);
   const tirai = $('.tirai3', p), kartu = $('[data-kartu]', p), svg = $('.nama-nama svg', p), nama = $$('.nama3', p).map((b) => ({ b, id: b.dataset.organ, o: ORGAN[b.dataset.organ], w: 0, garis: svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), titik: svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'circle')) }));
   const ubah = () => p.dispatchEvent(new CustomEvent('lab-ubah'));
   const tulis = () => {
-    $('[data-luar]', p).hidden = Boolean(N.ruang) || N.jalur !== undefined && N.jalur !== null; p.toggleAttribute('data-berguru', Boolean(N.guru)); $('.kapsul3', p).hidden = !(N.guru && N.ruang); $('[data-dalam]', p).hidden = !N.ruang; p.toggleAttribute('data-ruang', Boolean(N.ruang)); p.toggleAttribute('data-bernama', N.nama || Boolean(N.pilih) || Boolean(N.jalur));
+    $('[data-luar]', p).hidden = Boolean(N.ruang) || N.jalur !== undefined && N.jalur !== null; p.toggleAttribute('data-berguru', Boolean(N.guru)); $('[data-dalam]', p).hidden = !N.ruang; p.toggleAttribute('data-ruang', Boolean(N.ruang)); p.toggleAttribute('data-bernama', N.nama || Boolean(N.pilih) || Boolean(N.jalur));
     $('[data-a=nama]', p).setAttribute('aria-pressed', N.nama); $('[data-a=alur]', p).setAttribute('aria-pressed', N.alur); const lg = $('[data-a=lagi]', p); lg.hidden = !N.tujuan || !(N.siapMasuk || N.bolehMasuk); if (N.tujuan) lg.textContent = `Masuk ke ${ORGAN[N.tujuan].nama.toLowerCase()}`; B.tulis?.();
     const o = ORGAN[N.pilih]; kartu.hidden = !o || Boolean(N.ruang) || N.kuis || Boolean(N.jalur);
     if (o) kartu.innerHTML = `<button type="button" class="tutup3" data-a="tutup" aria-label="Tutup">${ikon('tutup', 22)}</button><b>${o.nama}</b><p>${o.tugas}</p>${o.lama ? `<span>Lamanya ${o.lama}</span>` : ''}${RUANG[N.pilih] ? `<button type="button" class="tb kecil" data-masuk="${N.pilih}">Masuk ke sini</button>` : ''}`;
@@ -62,6 +62,7 @@ export function jelajah(p, X) {
       D.forEach((q, i) => { let x = s < 0 ? Math.max(8, mx - bh - 14 - q.w) : Math.min(l - 8 - q.w, mx + bh + 14); if (s > 0 && batas.kartu !== null && !sempit && Y[i] < batas.kartuBawah + 24) x = Math.min(x, batas.kartu - 10 - q.w); q.lx = q.lx === undefined ? x : q.lx + (x - q.lx) * 0.35; q.ly = q.ly === undefined ? Y[i] : q.ly + (Y[i] - q.ly) * 0.35; q.b.style.transform = `translate(${q.lx.toFixed(1)}px, ${q.ly.toFixed(1)}px) translateY(-50%)`; const px = s < 0 ? q.lx + q.w : q.lx; q.garis.setAttribute('d', `M${px.toFixed(1)} ${q.ly.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}`); q.titik.setAttribute('cx', q.x.toFixed(1)); q.titik.setAttribute('cy', q.y.toFixed(1)); q.b.setAttribute('aria-pressed', N.pilih === q.id); }); }
   };
   function langkah(dt, t) {
+    LAYAR.value.set(el.width, el.height);
     if (R) { R.maju(dt, t); const lain = []; for (const q of tunjuk) { const f = R.titik(q.k), l = q.l || R.namaLup()[{ zat: 'labelZat', enzim: 'labelEnzim', hasil: 'labelHasil' }[q.k]] || ''; if (q.t.el.textContent !== l) q.t.el.textContent = l; const o = f?.(v); if (o) q.t.pada(o, R.C, !N.sibuk, lain); else q.t.el.hidden = true; } return; }
     if (jalan) { jalan.t = Math.min(1, jalan.t + dt / (diamSaja() ? 0.3 : jalan.lama)); W.terus(); const k = jalan.t * jalan.t * (3 - 2 * jalan.t); B.jalan(jalan.dari, jalan.ke, k, kaps.position); kaps.position.y += B.G.position.y; B.jalan(jalan.dari, jalan.ke, Math.min(1, k + 0.02), v); v.sub(kaps.position); if (v.lengthSq() > 1e-6) kaps.quaternion.slerp(putar.setFromUnitVectors(ATAS, v.normalize()), Math.min(1, dt * 6)); W.K.pusat.copy(kaps.position).multiplyScalar(0.8); if (jalan.t >= 1 && !N.sibuk && (!sedangBicara() || performance.now() > jalan.batas)) { const f = jalan.f; jalan = null; f(); } }
     kaps.visible = Boolean(jalan);
@@ -70,7 +71,7 @@ export function jelajah(p, X) {
     B.G.position.y = Math.sin(t * 1.5) * 0.012; B.langkah(dt, t);
     susun();
   }
-  const kaps = kapsul(), putar = new T.Quaternion(), ATAS = new T.Vector3(0, 1, 0), pin = document.createElement('div'); kaps.scale.setScalar(0.72); kaps.visible = false; S.add(kaps); pin.className = 'pin3 pin-kapsul'; pin.innerHTML = `<span>${kancil('halo')}</span>`; W.titik(pin, (o) => o.copy(kaps.position).add(v.set(0, 0.04, 0)), () => Boolean(jalan)); tulis();
+  const kaps = kapsul(), putar = new T.Quaternion(), ATAS = new T.Vector3(0, 1, 0); kaps.scale.setScalar(0.72); kaps.visible = false; S.add(kaps); tulis();
   // Pelajaran satu organ: kapsul berjalan dari organ sebelumnya, masuk, lalu Kancil menerangkan langkah demi langkah.
   const URUT = Object.keys(X.PELAJARAN), belajar = (id) => ({ teks: X.PELAJARAN[id].nama, nama: X.PELAJARAN[id].nama, guru: (kotak, selesai) => {
     const P = X.PELAJARAN[id], dari = URUT[URUT.indexOf(id) - 1]; let batal = false; Object.assign(N, { guru: true, kuis: false, pilih: null, tujuan: null, nama: false, alur: Boolean(X.alurAwal) });

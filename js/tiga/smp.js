@@ -17,7 +17,7 @@ const timbangan = (A) => {
   const PR = [piring(), piring()], mk = bahan('#5668DC', { roughness: 0.4, clearcoat: 0.5 }), mt = bahan('#3E4FBF', { roughness: 0.4, clearcoat: 0.5 }), mb = bahan('#FFB010', { roughness: 0.25, clearcoat: 0.8 });
   const kotakX = () => { const g = new T.Group(), b = kotak(0.5, 0.42, 0.5, mk, 0.05); b.position.y = 0.21; const t = new T.Group(), a = kotak(0.55, 0.1, 0.55, mt, 0.04); a.position.set(0, 0.05, 0.27); t.position.set(0, 0.42, -0.27); t.add(a); const l = label('x', 0.34, 0.34, { latar: null, w: '#FFFFFF', u: 1.05 }); l.position.set(0, 0.22, 0.257); g.add(b, t, l); g.userData.tutup = t; return g; };
   const bolaS = () => bola(0.14, mb), tp = (i) => V(-0.58 + i * 0.58, -TG + 0.05, -0.4), tb = (i) => V(-0.68 + (i % 5) * 0.34, -TG + 0.19, 0.5 - Math.floor(i / 5) * 0.31);
-  const tanda = tulisan('0', { u: 0.72, tepi: '#FFC62E' }); tanda.position.set(0, PY + 0.85, 0); G.add(tanda); const kc = A.kancil(0.95, 0, 0, 1.75);
+  const tanda = tulisan('0', { u: 0.72, tepi: '#FFC62E' }); tanda.position.set(0, PY + 0.85, 0); G.add(tanda); const kc = A.tanpaKancil();
   let N = [], isi = 5, sudut = 0, laju = 0, S0 = null; const X = (j) => N[j].x.length, B = (j) => N[j].b.length, beda = () => (X(0) - X(1)) * isi + B(0) - B(1), teks = () => `${suku(X(0), B(0))} ${beda() ? '≠' : '='} ${suku(X(1), B(1))}`;
   const ubah = () => { tanda.tulis(teks()); A.W.terus(); }, susun = (j) => Promise.all([...N[j].x.map((o, i) => A.terbang(o, tp(i), { lama: 0.3, tinggi: 0 })), ...N[j].b.map((o, i) => A.terbang(o, tb(i), { lama: 0.3, tinggi: 0.05 }))]);
   const atur = (s) => { S0 = AWAL_T[s]; N.forEach((q) => [...q.x, ...q.b].forEach((o) => o.removeFromParent())); lepas.forEach((o) => o.removeFromParent()); lepas.length = 0; isi = S0[4]; N = [0, 1].map((j) => { const q = { x: urut(S0[j * 2]).map(kotakX), b: urut(S0[j * 2 + 1]).map(bolaS) }; q.x.forEach((o, i) => { o.position.copy(tp(i)); o.userData.kunci = j ? 'kax' : 'kix'; PR[j].add(o); }); q.b.forEach((o, i) => { o.position.copy(tb(i)); o.userData.kunci = j ? 'ka1' : 'ki1'; PR[j].add(o); }); return q; }); ubah(); }, lepas = [];
@@ -36,7 +36,7 @@ const timbangan = (A) => {
 // ---------- Teorema Pythagoras ----------
 const AWAL_S = { awal: [4, 3, 0], penuh: [4, 3, 2], soal1: [5, 7], soal2: [5, 9], soal3: [9, 9] }, CW = ['#FFC62E', '#35B39B', '#E8739F'];
 const siku = (A) => {
-  const G = new T.Group(); A.S.add(G); const tanda = tulisan('0', { u: 0.62, tepi: '#FFC62E' }); A.S.add(tanda); const kc = A.kancil(0.9, -3.1, 0.35, 1.9); kc.rotation.set(-0.72, 0.25, 0);
+  const G = new T.Group(); A.S.add(G); const tanda = tulisan('0', { u: 0.62, tepi: '#FFC62E' }); A.S.add(tanda); const kc = A.tanpaKancil(); kc.rotation.set(-0.72, 0.25, 0);
   const ub = new T.InstancedMesh(new T.RoundedBoxGeometry(0.9, 0.4, 0.9, 2, 0.09), bahan('#fff', { roughness: 0.35, clearcoat: 0.5 }), 300), pal = CW.map((w) => new T.Color(w)), ob = new T.Group(); ub.castShadow = ub.receiveShadow = true; ub.frustumCulled = false; A.S.add(ub);
   let a = 4, b = 3, s = 0.5, ox = 0, oz = 0, isi = [0, 0], pindah = [0, 0], L = [];
   // Satuan bidang (x, y) ke meja: y ke atas kertas menjadi z menjauh.
@@ -71,7 +71,7 @@ const tegak = (o, v, miring) => { const q = o.quaternion.clone(); o.quaternion.s
 const WT = ['#F0504A', '#F5923E', '#F2C230', '#3DB36B', '#2F93D8', '#8A63D2'];
 const dadu = (A) => {
   const G = new T.Group(); A.S.add(G); const bak = new T.Group(), beludru = kotak(5.3, 0.08, 1.9, bahan('#1F7A55', { roughness: 1 }), 0.04), K = kayu(true); beludru.position.y = 0.04; bak.add(beludru); for (const [w, d, x, z] of [[5.5, 0.12, 0, 0.98], [5.5, 0.12, 0, -0.98], [0.12, 2, 2.72, 0], [0.12, 2, -2.72, 0]]) { const q = kotak(w, 0.28, d, K, 0.05); q.position.set(x, 0.14, z); bak.add(q); } bak.position.set(0, 0, 1.25); G.add(bak);
-  const induk = dadu3(), buat = (u) => { const g = grup(...induk.children.map((o) => o.clone())); g.scale.setScalar(u); G.add(g); return g; }, D = urut(10).map(() => buat(0.44)), PX = (i) => -2 + i * 0.8, kc = A.kancil(0.95, -3.55, 0, 0.5); kc.rotation.y = 0.5;
+  const induk = dadu3(), buat = (u) => { const g = grup(...induk.children.map((o) => o.clone())); g.scale.setScalar(u); G.add(g); return g; }, D = urut(10).map(() => buat(0.44)), PX = (i) => -2 + i * 0.8, kc = A.tanpaKancil(); kc.rotation.y = 0.5;
   const TIANG = new T.Group(); G.add(TIANG); const Z = -0.75, TN = WT.map((w, i) => { const o = benda(new T.CylinderGeometry(0.25, 0.25, 1, 32).translate(0, 0.5, 0), bahan(w, { roughness: 0.3, clearcoat: 0.6 }), PX(i), 0.1, Z), d = tabung(0.34, 0.38, 0.1, K, 32); d.position.set(PX(i), 0.05, Z); const m = buat(0.32); m.position.set(PX(i), 0.2, Z + 0.5); tegak(m, i + 1, 0.45); const t = tulisan('0', { u: 0.34 }); TIANG.add(o, d, m, t); return { o, m, t, h: 0.02 }; });
   const garis = benda(new T.CylinderGeometry(0.03, 0.03, 4.9, 10).rotateZ(Math.PI / 2), new T.MeshBasicMaterial({ color: '#FFE04A' }), 0, 0.1, Z + 0.3); garis.castShadow = false; TIANG.add(garis);
   const PL = urut(6).map((i) => { const o = buat(0.68); tegak(o, i + 1, 0.3); o.userData.kunci = String(i + 1); const c = benda(new T.CylinderGeometry(0.5, 0.5, 0.05, 40), bahan('#FFC62E', { emissive: '#FFC62E', emissiveIntensity: 0.5 }), 0, 0.03, 0); G.add(c); return { o, c, y: 0 }; });
