@@ -76,7 +76,7 @@ b(4, 'mtk', 'Pecahan senilai', 'Pecahan yang tulisannya berbeda, besarnya sama.'
 b(4, 'mtk', 'Luas dan keliling', 'Mengukur bidang dan tepinya.', ['luasPP', 'kelilingPP', ['ubahSatuan', { jenis: 'berat' }]], ['petak']);
 b(4, 'mtk', 'Diagram dan pola bilangan', 'Membaca data dan mencari pola.', ['bacaDiagram', 'pola', 'ceritaDua'], ['diagram']);
 b(4, 'ipas', 'Gaya dan perubahan wujud', 'Dorongan, tarikan, panas, dan dingin.', [G('gaya'), P('ubahWujud')], ['wujud']);
-b(4, 'ipas', 'Kekayaan Indonesia', 'Provinsi, ibu kota, dan rumah adat.', [P('ibuKota', true), P('rumahAdat')], []);
+b(4, 'ipas', 'Kekayaan Indonesia', 'Provinsi, ibu kota, dan rumah adat.', [P('ibuKota', true), P('rumahAdat')], ['peta', 'globe', 'bentang']);
 b(4, 'bindo', 'Ide pokok paragraf', 'Menemukan inti bacaan.', [Q('idePokok'), Q('hubung')], []);
 b(4, 'bindo', 'Ungkapan dan kata baku', 'Arti ungkapan dan tulisan yang baku.', [P('ungkapan'), 'kataBaku'], []);
 b(4, 'bindo', 'Cerita dan teks informasi', 'Membaca cerita dan bacaan pengetahuan.', [Q('bacaCerita'), Q('bacaInfo')], []);
@@ -92,7 +92,7 @@ b(5, 'mtk', 'Volume, luas segitiga, dan waktu', 'Balok, segitiga, dan lama kegia
 b(5, 'mtk', 'Cerita pecahan dan persen', 'Mencari bagian dan sisanya.', ['ceritaPecahan', 'persenDari'], ['pecahan']);
 b(5, 'ipas', 'Cahaya dan bunyi', 'Sifat cahaya dan getaran.', [Q('cahaya')], ['cermin']);
 b(5, 'ipas', 'Ekosistem', 'Produsen, konsumen, dan rantai makanan.', [G('ekosistem'), U('rantai')], ['rantai']);
-b(5, 'ipas', 'Tubuh manusia dan siklus air', 'Organ tubuh dan perjalanan air.', [P('organ'), Q('siklusAir')], ['siklus', 'wujud']);
+b(5, 'ipas', 'Tubuh manusia dan siklus air', 'Organ tubuh dan perjalanan air.', [P('organ'), Q('siklusAir')], ['siklus', 'cuaca', 'wujud']);
 b(5, 'ipas', 'Suhu dan kalor', 'Konduksi, konveksi, dan radiasi.', [Q('suhuKalor'), G('hantar')], []);
 b(5, 'ipas', 'Sistem organ manusia', 'Pencernaan, pernapasan, dan lainnya.', [G('sistemOrgan'), P('organ')], ['cerna', 'darah']);
 b(5, 'bindo', 'Kata baku dan imbuhan', 'Menulis kata dengan benar.', ['kataBaku', 'imbuhanMe'], []);

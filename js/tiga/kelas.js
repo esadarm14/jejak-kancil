@@ -72,8 +72,8 @@ function pasangLatar(S, jenis) {
   const langit = new T.HemisphereLight(luar ? '#DDF3FF' : '#FFF7E6', luar ? '#6B9A4A' : '#8A5A30', malam ? 0.15 : 0.45); S.add(lampu, langit); S.environmentIntensity = malam ? 0.15 : 0.42;
   const U = { a: { value: new T.Color(luar ? '#9ADBEA' : malam ? '#071724' : '#0A3442') }, b: { value: new T.Color(luar ? '#2F9BD0' : malam ? '#020910' : '#06222E') }, c: { value: luar ? 1 : 0 } };
   const kubah = new T.Mesh(new T.SphereGeometry(90, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uA: U.a, uB: U.b, uC: U.c }, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;uniform vec3 uA,uB;uniform float uC;${GLSL}void main(){vec3 c=mix(uA,uB,smoothstep(-.05,.75,v.y));vec2 p=vec2(atan(v.x,-v.z)*2.2,v.y*5.);float n=smoothstep(.52,.78,fbm(p+3.));c=mix(c,vec3(1.),n*uC*.8*smoothstep(-.02,.2,v.y));for(int i=0;i<18;i++){float f=float(i);vec2 q=vec2((h2(vec2(f,1.))-.5)*5.,h2(vec2(f,2.))*3.-.9);float r=.06+.16*h2(vec2(f,3.)),d=length(p-q);c+=mix(vec3(1.,.6,.2),vec3(.25,.75,.7),step(.6,h2(vec2(f,5.))))*.13*(1.-uC)*smoothstep(r,r*.86,d);}gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}` })); S.add(kubah);
-  let alas; if (luar) { alas = benda(new T.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), bahan('#fff', { roughness: 1, map: kertas(512, 512, titikan(512, 512, (u, v, x, y) => { const a = (q) => 1 - Math.abs(2 * q - 1), n = D(a(u) * 5, a(v) * 5, 3), k = 0.72 + D(x * 0.6, y * 0.25, 2) * 0.5; return [(96 + n * 50) * k, (164 + n * 30) * k, 62 * k]; }), { ulang: [22, 22] }) })); alas.castShadow = false; for (let i = 0; i < 9; i++) { const a = -1.25 + i * 0.31, b = bola(5 + (i * 7 % 4), bahan(['#5FA85A', '#4E9950', '#74B765'][i % 3], { roughness: 1 }), Math.sin(a) * 40, -2.5, -Math.cos(a) * 34); b.scale.y = 0.75; b.castShadow = false; S.add(b); } } else { alas = kotak(24, 0.5, 13, kayu(), 0.12); alas.position.y = -0.25; alas.material.clearcoat = 0.25; alas.castShadow = false; }
-  S.add(alas); return { lampu, langit, kubah, alas, U };
+  const bukit = []; let alas; if (luar) { alas = benda(new T.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), bahan('#fff', { roughness: 1, map: kertas(512, 512, titikan(512, 512, (u, v, x, y) => { const a = (q) => 1 - Math.abs(2 * q - 1), n = D(a(u) * 5, a(v) * 5, 3), k = 0.72 + D(x * 0.6, y * 0.25, 2) * 0.5; return [(96 + n * 50) * k, (164 + n * 30) * k, 62 * k]; }), { ulang: [22, 22] }) })); alas.castShadow = false; for (let i = 0; i < 9; i++) { const a = -1.25 + i * 0.31, b = bola(5 + (i * 7 % 4), bahan(['#5FA85A', '#4E9950', '#74B765'][i % 3], { roughness: 1 }), Math.sin(a) * 40, -2.5, -Math.cos(a) * 34); b.scale.y = 0.75; b.castShadow = false; S.add(b); bukit.push(b.material); } } else { alas = kotak(24, 0.5, 13, kayu(), 0.12); alas.position.y = -0.25; alas.material.clearcoat = 0.25; alas.castShadow = false; }
+  S.add(alas); return { lampu, langit, kubah, alas, bukit, U };
 }
 
 /**
@@ -86,7 +86,7 @@ export function kelas3(p, o) {
   k0.r *= 1.2;
   const W = dunia(p, { label: o.label, fov: 34, paparan: o.latar === 'luar' ? 0.84 : 0.92, lebarAcuan: (k0.sisi || 4) / (0.263 * k0.r), kamera: k0, langkah: (dt, t) => {
     terakhir = t; for (const g of [...gerakan]) { if (!gerakan.has(g)) continue; if (g.tunda > 0 && !diamSaja()) { g.tunda -= dt; continue; } g.t = diamSaja() ? 1 : Math.min(1, g.t + dt / g.lama); g.pada(g.t); if (g.t >= 1) { gerakan.delete(g); g.ya(); } } if (gerakan.size) W.terus();
-    karakter.forEach((c) => c.hidup(t)); B?.langkah?.(dt, t); const kotakLabel = []; for (const [n, q] of L) { const a = B.titik?.[n]; if (a) q.pada(typeof a === 'function' ? a() : a, W.C, true, kotakLabel); }
+    karakter.forEach((c) => c.hidup(t)); B?.langkah?.(dt, t); const kotakLabel = []; for (const [n, q] of L) { const a = typeof n === 'string' ? B.titik?.[n] : n; if (a) q.pada(typeof a === 'function' ? a() : a, W.C, true, kotakLabel); }
   } });
   const A = { W, S: W.S, p, T,
     /** Menjalankan pada(k) dari 0 sampai 1. */
@@ -105,16 +105,18 @@ export function kelas3(p, o) {
     sorak: (k, d = 1.6) => { k.sikap = 'sorak'; return A.jeda(d).then(() => { k.sikap = 'diam'; }); },
     kamera: (x) => { Object.assign(W.K, x); W.minta(); }, acak: (a) => a[Math.floor(Math.random() * a.length)],
     /** Dipanggil setelah satu aksi selesai dianimasikan. */
-    hitung: () => G?.hitung(), segar: () => G?.segar(), latar: null, saatIni: () => kini };
+    hitung: () => G?.hitung(),
+    /** Mengganti label di adegan. D: [[titik atau fungsi, teks], ...]. */
+    tandai: (D) => { bersihLabel(); L = D.map(([v, t]) => [v, tanda(p, t)]); W.minta(); }, segar: () => G?.segar(), latar: null, saatIni: () => kini };
   A.latar = pasangLatar(W.S, o.latar || 'meja'); B = o.buat(A);
-  W.label(o.label); const ketuk = (e) => { if (!B.ketuk || !kini || !G) return; const h = W.sinar(e, B.ketuk.map((x) => x)); if (!h) return; let q = h.object; while (q && q.userData.kunci === undefined) q = q.parent; if (q) B.diketuk(q.userData.kunci, kini); };
-  let bawah = null; W.tangkap = { turun(e) { bawah = [e.clientX, e.clientY]; }, lewat(e) { if (B.ketuk) W.el.style.cursor = W.sinar(e, B.ketuk) ? 'pointer' : ''; }, naik(e) { if (bawah && Math.hypot(e.clientX - bawah[0], e.clientY - bawah[1]) < 8) ketuk(e); bawah = null; } };
+  W.label(o.label); const ketuk = (e) => { if (!B.ketuk || !kini || !G) return; const h = W.sinar(e, B.ketuk.map((x) => x)); if (!h) return; let q = h.object; while (q && q.userData.kunci === undefined) q = q.parent; if (!q) return; const k = typeof q.userData.kunci === 'function' ? q.userData.kunci(h.point) : q.userData.kunci; if (k !== null) (B.diketuk || A.tekan)(k, kini); };
+  let bawah = null; W.tangkap = { gerak: (e, dx, dy) => B.geser?.(dx, dy), turun(e) { bawah = [e.clientX, e.clientY]; }, lewat(e) { if (B.ketuk) W.el.style.cursor = W.sinar(e, B.ketuk) ? 'pointer' : ''; }, naik(e) { if (bawah && Math.hypot(e.clientX - bawah[0], e.clientY - bawah[1]) < 8) ketuk(e); bawah = null; } };
   const bersihLabel = () => { L.forEach(([, q]) => q.buang()); L = []; };
   return { bersih() { hidup = false; gerakan.clear(); bersihLabel(); W.bersih(); }, zum: W.dekat, dunia: W, tamat: M.tamat, adegan: B, siap: () => B.awal?.(),
     tugas: M.topik.map((q) => ({ nama: q.nama, teks: q.nama, guru(el, selesai) {
       // Ketukan cepat diantrekan, jadi tidak ada ketukan anak yang hilang. Antrean lama dibuang saat langkahnya berganti.
       let antre = Promise.resolve(), jml = 0, putaran = 0; const giliran = (f) => { const r = putaran, q = antre.then(() => (hidup && r === putaran ? f() : null)); antre = q.catch((e) => { console.error(e); }); return q.then(() => hidup && r === putaran); }; const K = {
-        langkah(s, aktif) { if (!hidup) return; const baru = aktif || kini !== s; kini = s; bersihLabel(); L = (s.tunjuk || []).map(([n, t]) => [n, tanda(p, t)]); if (baru) { putaran++; antre = Promise.resolve(); jml = 0; gerakan.clear(); karakter.forEach((c) => { c.sikap = 'diam'; }); B.saat?.(s); } W.minta(); },
+        langkah(s, aktif) { if (!hidup) return; const baru = aktif || kini !== s; kini = s; if (baru || s.tunjuk) { bersihLabel(); L = (s.tunjuk || []).map(([n, t]) => [n, tanda(p, t)]); } if (baru) { putaran++; antre = Promise.resolve(); jml = 0; gerakan.clear(); karakter.forEach((c) => { c.sikap = 'diam'; }); B.saat?.(s); } else B.tuntas?.(s); W.minta(); },
         async jalan(s) { if (jml >= s.perlu) return; jml++; bunyi.petik(); if (await giliran(() => B.jalan(s))) G.hitung(); },
         ulang() {}, tombol: (s) => B.tombol(s), baca: (s) => B.baca?.(s) ?? '', cek: (s) => B.cek(s),
         tekan: (k, s) => giliran(() => B.tekan(k, s)), selesai() { bunyi.selesai(); selesai(); } };

@@ -9,11 +9,11 @@ import json, os, re, subprocess, sys, tempfile
 import numpy as np, sherpa_onnx as so, soundfile as sf
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); KE = os.path.join(AKAR, 'suara', 'kancil'); os.makedirs(KE, exist_ok=True)
-SUARA, LAJU, LANGKAH, JEDA, COBA = 1, 0.96, 16, 0.3, 4
+SUARA, LAJU, LANGKAH, JEDA, COBA = 1, 0.96, int(os.environ.get('LANGKAH', 16)), 0.3, int(os.environ.get('COBA', 4))
 UCAP = [('…', ' apa?'), ('25 cm', 'dua puluh lima sentimeter'), ('2 sampai 4 jam', 'dua sampai empat jam'), ('6 meter', 'enam meter'), ('vitamin K', 'vitamin ka')]
 
 def naskah():
-    k = "import('./js/lab/naskah.js').then(m=>console.log(JSON.stringify(m.naskah().map(t=>[m.sidik(t),m.kalimat(t)]))))"
+    k = "Promise.all([import('./js/lab/naskah.js'),import('./js/lab/naskah-ips.js')]).then(([m,i])=>console.log(JSON.stringify([...new Set([...m.naskah(),...i.naskahIps()])].map(t=>[m.sidik(t),m.kalimat(t)]))))"
     return json.loads(subprocess.check_output(['node', '-e', k], cwd=AKAR))
 SATUAN = 'nol satu dua tiga empat lima enam tujuh delapan sembilan'.split()
 def bilang(n):

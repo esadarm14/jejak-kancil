@@ -5,7 +5,7 @@ import { pulau, ikon } from '../gambar.js';
 import { perahuMapel } from '../adegan.js';
 import { KELAS, namaMapel, mapelKelas, babKelas, misiBab, babSumatif, babTka } from '../kurikulum.js';
 import { ombak, pasangJalur, remah } from '../ui.js';
-import { LAB } from '../lab/semua.js';
+import { LAB, deretIps } from '../lab/semua.js';
 import { profil, data } from '../simpan.js';
 import { kemajuanBab, lanjutan } from '../maju.js';
 import { berjualan, babTerbuka } from '../akun.js';
@@ -30,7 +30,7 @@ export function halamanKelas(kelas, mapel) {
   const l = lanjutan(), m = mapel || (l?.bab.kelas === kelas ? l.bab.mapel : M[0]), banyak = babKelas(kelas);
   const html = `<section class="panji">${remah([['Pilih kelas', '#kelas'], [K.nama]])}<div><h1>${K.nama}</h1><p>${M.length} mata pelajaran, ${banyak.length} bab, ${banyak.reduce((a, b) => a + misiBab(b).length, 0)} misi.</p></div>${pulau(kelas)}</section>
 <section class="pita putih">${ombak('#fff')}<div class="armada" role="tablist" aria-label="Mata pelajaran" style="--n:${M.length}">${M.map((x) => `<button type="button" role="tab" id="tab-${x}" data-mapel="${x}" aria-controls="isi-mapel" aria-selected="${x === m}" tabindex="${x === m ? 0 : -1}">${perahuMapel(x)}<b>${namaMapel(x, kelas)}</b><small>${babKelas(kelas, x).length} bab</small></button>`).join('')}</div>
-<div id="isi-mapel" role="tabpanel" aria-labelledby="tab-${m}" data-mapel="${m}">${isiMapel(kelas, m)}</div></section>`;
+<div id="isi-mapel" role="tabpanel" aria-labelledby="tab-${m}" data-mapel="${m}">${isiMapel(kelas, m)}</div>${[1, 2].includes(kelas) ? `<h2 style="margin-top:52px">Lab IPS</h2><p style="margin-top:8px">Jelajahi Bumi, Indonesia, bentang alam, dan cuaca bersama Kancil.</p>${deretIps()}` : ''}</section>`;
   return { judul: `${K.nama}${mapel ? ` · ${namaMapel(m, kelas)}` : ''}`, html, pasang(el) {
     const tab = $$('[role=tab]', el), panel = $('#isi-mapel', el);
     const pilih = (t, fokus) => { tab.forEach((x) => { const y = x === t; x.setAttribute('aria-selected', y); x.tabIndex = y ? 0 : -1; }); const x = t.dataset.mapel; panel.dataset.mapel = x; panel.setAttribute('aria-labelledby', t.id); panel.innerHTML = isiMapel(kelas, x); t.scrollIntoView({ block: 'nearest', inline: 'center' }); if (fokus) t.focus(); try { history.replaceState(null, '', `#mapel-${kelas}-${x}`); } catch { /* alamat tidak wajib ikut */ } };
