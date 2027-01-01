@@ -90,7 +90,7 @@ export function kelas3(p, o) {
     hilang: (b) => { const s = b.scale.x; return A.main(0.25, (k) => b.scale.setScalar(Math.max(0.001, s * (1 - k)))).then(() => b.removeFromParent()); },
     jeda: (d) => A.main(d, () => {}), batal: () => gerakan.clear(),
     /** Kancil yang berdiri di luar tepi layar digeser masuk, sedikit ke depan supaya tidak menutupi benda. */
-    kancil: (u, x, y, z, rupa) => { const a = p.clientWidth / Math.max(1, p.clientHeight), tepi = 0.3057 * k0.r * Math.max(a, (k0.sisi || 4) / (0.263 * k0.r)) * (1 - z / k0.r) - 1.05 * u; if (Math.abs(x) > tepi) { const d = Math.abs(x) - tepi; x = Math.sign(x) * tepi; z += Math.min(1.1, d * 1.6); } const k = kancil3(u, rupa); k.position.set(x, y, z); W.S.add(k); karakter.push(k); return k; }, hidupkan: (c) => karakter.push(c),
+    kancil: (u, x, y, z, rupa) => { const a = p.clientWidth / Math.max(1, p.clientHeight), R = k0.r * Math.max(1, (k0.sisi || 4) / (0.263 * k0.r) / a * 0.86), u0 = u, q = k0.pusat, st = Math.sin(k0.th), ct = Math.cos(k0.th), sp = Math.sin(k0.ph), lewat = () => { const dx = x - q.x, dz = z - q.z; return Math.abs(dx * ct - dz * st) > 0.3057 * a * (R - sp * (dx * st + dz * ct) - Math.cos(k0.ph) * (0.6 * u - q.y)) - 0.56 * u; }; while (u > u0 * 0.74 && lewat()) u *= 0.97; for (let i = 0; i < 70 && lewat(); i++) { x -= Math.sign(x) * 0.05; if (i < 24) z += 0.05; } const k = kancil3(u, rupa); k.position.set(x, y, z); W.S.add(k); karakter.push(k); return k; }, hidupkan: (c) => karakter.push(c),
     /** Kancil melompat ke titik. */
     lompat: (k, ke, { lama = 0.5, tinggi = 0.8 } = {}) => { k.sikap = 'lompat'; bunyi.lompat(); return A.terbang(k, ke, { lama, tinggi }).then(() => { k.sikap = 'diam'; }); },
     /** Kancil berjalan lurus sambil menghadap arahnya. */
