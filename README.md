@@ -39,7 +39,7 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Lab 3D (pencernaan, peredaran darah, gerhana, gunung api, Bumi, akuarium) | `js/tiga/` |
 | Materi terpandu lab pencernaan dan peredaran darah | `js/lab/pelajaran.js` |
 | Suara Kancil: naskah, rekaman, dan alat perekamnya | `js/lab/naskah.js`, `suara/kancil/`, `alat/rekam-suara.py` |
-| Suara soal TK dan kelas 1: penyusun ucapan, rekaman, dan alatnya | `js/soal/ucapan.js`, `suara/soal/`, `alat/naskah-soal.mjs`, `alat/rekam-soal.py` |
+| Suara soal TK sampai kelas 6: penyusun ucapan, rekaman, dan alatnya | `js/soal/ucapan.js`, `suara/soal/`, `alat/naskah-soal.mjs`, `alat/rekam-soal.py` |
 | Halaman | `js/tampil/` |
 | Penyimpanan kemajuan | `js/simpan.js` |
 | Dongeng Kancil dan Buaya di beranda | `js/dongeng.js` |
@@ -91,7 +91,7 @@ Jangan membuka penjualan saat Midtrans masih mode sandbox: pembayaran percobaan 
 - Kemajuan disimpan di peramban pada perangkat yang dipakai. Setelah masuk, kemajuannya ikut tersimpan di akun. Cadangan bisa disimpan dan dipulihkan dari halaman Orang tua dan guru.
 - Urutan babnya disusun dari topik yang umum diajarkan per kelas, tidak mengikuti satu buku resmi. Minta guru memeriksanya sebelum dipakai sebagai bahan ajar utama.
 - Matematika paling lengkap (46 bab). IPAS 23 bab, Bahasa Indonesia 26, Bahasa Inggris 17, Pendidikan Pancasila 16.
-- Soal TK dan kelas 1 dibacakan dari rekaman. Mulai kelas 2, suara pembacanya memakai suara bawaan perangkat, jadi mutunya berbeda-beda.
+- Soal TK sampai kelas 6 dibacakan dari rekaman. Mulai kelas 7, suara pembacanya memakai suara bawaan perangkat, jadi mutunya berbeda-beda.
 
 Huruf Grandstander dan Andika memakai SIL Open Font License. Lisensinya ada di `font/LISENSI-OFL.txt`.
 
