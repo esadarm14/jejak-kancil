@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Sumber gambar/bagikan.jpg, gambar yang tampil saat tautan dibagikan. Buka lewat "npm run mulai" di /alat/bagikan.html, lalu potret pada ukuran 1200 x 630. -->
+<html lang="id"><meta charset="utf-8"><title>Kartu bagikan</title>
+<style>
+@font-face { font-family: Baloo; src: url(../font/baloo2.woff2); font-weight: 400 800; } @font-face { font-family: Andika; src: url(../font/andika-400.woff2); }
+* { box-sizing: border-box; margin: 0; } body { width: 1200px; height: 630px; position: relative; overflow: hidden; color: #fff; font-family: Andika; background: radial-gradient(circle at 76% 46%, rgba(140,246,226,.5), transparent 46%), linear-gradient(#0F7488, #0A3A5A); }
+.nama { position: absolute; left: 60px; top: 46px; display: flex; gap: 16px; align-items: center; font: 700 36px/1 Baloo; } .nama img { width: 58px; }
+h1 { position: absolute; left: 60px; top: 142px; font: 700 84px/1.04 Baloo; } mark { background: #FFC62E; color: #12323B; border-radius: 16px; padding: 6px 16px 0; display: inline-block; margin: 6px 0 0 -6px; }
+p { position: absolute; left: 60px; bottom: 48px; font-size: 33px; line-height: 1.35; color: #E4FAF6; }
+.pr { position: absolute; right: 64px; top: 66px; width: 400px; padding: 34px 40px 28px; border-radius: 18px; color: #12323B; transform: rotate(3deg); background: repeating-linear-gradient(transparent 0 43px, rgba(47,127,181,.16) 43px 45px), #FFFBF0; box-shadow: 0 30px 60px rgba(2,24,40,.45); } .pr svg { display: block; width: 300px; margin: 0 auto; }
+.pr b { display: block; text-align: center; font: 700 40px/1.1 Baloo; color: #B3301F; margin-top: 14px; }
+.kancil { position: absolute; left: 545px; bottom: -12px; width: 138px; } .kancil svg { position: static; width: 100%; height: auto; display: block; }
+</style>
+<div class="nama"><img src="../gambar/ikon.svg" alt="">Jejak Kancil</div><h1>PR salah terus?<br>Temukan<br><mark>letak salahnya</mark></h1><p>Coba gratis, TK sampai kelas 9</p>
+<div class="pr"><svg viewBox="0 0 150 176"><g font-family="Baloo" font-weight="700" font-size="50" text-anchor="middle" fill="#12323B"><text x="62" y="48">7</text><text x="100" y="48">2</text><text x="62" y="98">3</text><text x="100" y="98">8</text><text x="24" y="98">−</text><path d="M10 112H124" stroke="#12323B" stroke-width="4" stroke-linecap="round"/><g fill="#2F5FC4"><text x="62" y="160">4</text><text x="100" y="160">6</text></g></g><path d="M108 6C82 2 76 40 77 88 78 140 84 172 104 171 127 169 128 130 126 82 125 38 122 8 96 10" fill="none" stroke="#C93A26" stroke-width="5" stroke-linecap="round"/></svg><b>Kelirunya di sini</b></div>
+<div class="kancil"></div><script type="module">import { kancil } from '../js/gambar.js'; document.querySelector('.kancil').innerHTML = kancil('lup');</script></html>
