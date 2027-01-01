@@ -14,7 +14,7 @@ const H = [
 ];
 const alam = `${DEFS}<rect width="620" height="350" fill="url(#r-langit)"/><circle cx="556" cy="52" r="84" fill="url(#r-surya)"/><g fill="#fff" class="r-awan"><path d="M60 88q4-18 22-16 8-16 26-10 14-10 24 6 18 0 18 20z" opacity=".85"/><path d="M330 66q4-14 18-12 8-12 22-8 12-6 18 6 14 0 14 14z" opacity=".75"/></g><path d="M0 206Q70 130 150 178 230 108 330 176 420 126 500 172 570 140 620 178V240H0z" fill="url(#r-bukit)"/><path d="M0 218Q120 176 240 208T470 200 620 206V250H0z" fill="url(#r-bukit2)"/><rect y="222" width="620" height="130" fill="url(#r-air)"/><g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55" class="r-riak"><path d="M30 286h34M200 292h26M330 288h40M452 326h34M560 316h30M110 334h30M270 338h34"/></g><path d="M0 222Q150 212 300 224T620 220V232Q450 240 300 234T0 234z" fill="url(#r-pematang)"/><path d="M286 230Q304 280 288 352H318Q328 282 306 230z" fill="url(#r-pematang)"/>`;
 export default {
-  id: 'rantai', suasana: 'sawah', judul: 'Rantai makanan sawah', mapel: 'ipas', untuk: 'Kelas 5 sampai 7', ket: 'Hilangkan satu makhluk, lihat apa yang terjadi.', bantu: 'Ini sawah sederhana: tiap hewan hanya memakan yang di sebelah kirinya.',
+  id: 'rantai', tiga: () => import('../tiga/alam.js').then((m) => ({ pasang: m.pasang('rantai') })), foto: 'gambar/lab/rantai.webp', suasana: 'sawah', judul: 'Rantai makanan sawah', mapel: 'ipas', untuk: 'Kelas 5 sampai 7', ket: 'Hilangkan satu makhluk, lihat apa yang terjadi.', bantu: 'Ini sawah sederhana: tiap hewan hanya memakan yang di sebelah kirinya.',
   gambar: tajuk(`<g transform="scale(.517)">${alam}${H.map(([, , g, , L]) => `<g transform="translate(${L[0][0]} ${L[0][1]}) scale(${L[0][2] * 1.7})">${g}</g>`).join('')}</g>`),
   pasang(p) {
     let hilang = null;

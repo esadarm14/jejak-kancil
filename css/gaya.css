@@ -370,3 +370,8 @@ body:has(.dunia3) .kaki { display: none; }
 @media (min-width: 601px) { .pilihan-anak .andalan a:nth-child(n) .gbr { height: 150px; } }
 /* Kancil membacakan soal TK dan kelas 1: bagian yang sedang dibaca disorot */
 .tb.dengar-kancil { min-height: 56px; font-size: 19px; gap: 10px; } .opsi.disebut, .bs > fieldset.disebut { box-shadow: inset 0 0 0 4px var(--kunyit) !important; background: #FFF6D6; transform: scale(1.03); } .kartu-ringkas { transition: box-shadow .25s; } .kartu-ringkas.disebut { box-shadow: 0 0 0 5px var(--kunyit); } @media (prefers-reduced-motion: reduce) { .opsi.disebut, .bs > fieldset.disebut { transform: none; } }
+/* Pilihan yang diketuk langsung di adegan; tombolnya muncul untuk pemakai papan ketik. */
+.samar3:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.pilihan3 { display: contents; }
+@media (max-width: 960px) { .zum3 { top: 14px; right: 10px; display: flex; } .atas3 { right: 112px; } .atas3 h1 { min-width: 0; } }
+.tajuk img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 30%; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); } .kartu-lab:hover .tajuk img { transform: scale(1.05); }

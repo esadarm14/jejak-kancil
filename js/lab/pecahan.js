@@ -3,7 +3,7 @@ import { svg, tajuk, hitungan, pasangHitungan, tulisHitungan, T, KUNYIT, MUDA } 
 
 const batang = (a, b, x, y, w, h, warna) => Array.from({ length: b }, (_, i) => `<rect x="${x + (i * w) / b}" y="${y}" width="${w / b}" height="${h}" fill="${i < a ? warna : '#fff'}" stroke="${T}" stroke-width="3"/>`).join('');
 export default {
-  id: 'pecahan', judul: 'Batang pecahan', mapel: 'mtk', untuk: 'Kelas 2 sampai 5', ket: 'Bandingkan dua pecahan dan cari yang sama besar.', bantu: 'Penyebut mengatur banyak potongan. Pembilang mengatur potongan yang diwarnai.',
+  id: 'pecahan', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('pecahan') })), foto: 'gambar/lab/pecahan.webp', judul: 'Kue pecahan', mapel: 'mtk', untuk: 'Kelas 2 sampai 5', ket: 'Potong kuenya dan lihat arti setengah dan seperempat.', bantu: 'Penyebut mengatur banyak potongan. Pembilang mengatur potongan yang diwarnai.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${batang(1, 2, 30, 34, 260, 44, KUNYIT)}${batang(3, 6, 30, 100, 260, 44, MUDA)}<path d="M160 22V158" stroke="#C93A26" stroke-width="4" stroke-dasharray="8 7"/>`),
   pasang(p) {
     const N = { a: 1, b: 2, c: 1, d: 3 };

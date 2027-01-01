@@ -3,7 +3,7 @@ import { svg, tajuk, teks, hitungan, pasangHitungan, T, KUNYIT } from './alat-la
 
 const petak = (p, l, s, ox, oy) => `<rect x="${ox}" y="${oy}" width="${p * s}" height="${l * s}" fill="#BFEBE4"/><path d="${Array.from({ length: p - 1 }, (_, i) => `M${ox + (i + 1) * s} ${oy}v${l * s}`).join('')}${Array.from({ length: l - 1 }, (_, i) => `M${ox} ${oy + (i + 1) * s}h${p * s}`).join('')}" stroke="#fff" stroke-width="3"/><rect x="${ox}" y="${oy}" width="${p * s}" height="${l * s}" fill="none" stroke="${KUNYIT}" stroke-width="9" stroke-linejoin="round"/><rect x="${ox}" y="${oy}" width="${p * s}" height="${l * s}" fill="none" stroke="${T}" stroke-width="2.500"/>`;
 export default {
-  id: 'petak', judul: 'Petak luas dan keliling', mapel: 'mtk', untuk: 'Kelas 3 sampai 5', ket: 'Luas sama, kelilingnya bisa berbeda. Buktikan sendiri.', bantu: 'Kotak di dalam adalah luas. Garis kuning di tepi adalah keliling.',
+  id: 'petak', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('petak') })), foto: 'gambar/lab/petak.webp', judul: 'Petak luas dan keliling', mapel: 'mtk', untuk: 'Kelas 3 sampai 5', ket: 'Luas sama, kelilingnya bisa berbeda. Buktikan sendiri.', bantu: 'Kotak di dalam adalah luas. Garis kuning di tepi adalah keliling.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${petak(7, 4, 32, 48, 26)}`),
   pasang(p) {
     const N = { p: 4, l: 2 };

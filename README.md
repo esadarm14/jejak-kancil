@@ -2,7 +2,7 @@
 
 Aplikasi web latihan soal untuk TK sampai kelas 9. Setiap jawaban yang keliru ditelusuri sampai ketemu di langkah mana kelirunya.
 
-Isinya 128 bab, 459 misi, dan 27 lab interaktif (enam di antaranya 3D satu layar penuh), ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
+Isinya 128 bab, 459 misi, dan 27 lab interaktif (24 di antaranya 3D satu layar penuh), ditambah ringkasan bab, PR Kancil, ujian bab, latihan STS, SAS, dan TKA, rapor, paspor cap, serta lembar latihan untuk dicetak. Semua kode, gambar, soal, dan tulisannya dibuat baru untuk proyek ini.
 
 ## Menjalankan
 
@@ -36,7 +36,8 @@ Jangan ubah `kunciSimpan` di `js/konfig.js` setelah situs dipakai anak, karena k
 | Soal bacaan (teks pendek dan pertanyaannya) | `js/soal/data-bacaan.js` |
 | Ringkasan tiap topik | `js/kartu.js` |
 | Lab interaktif | `js/lab/` |
-| Lab 3D (pencernaan, peredaran darah, gerhana, gunung api, Bumi, akuarium) | `js/tiga/` |
+| Lab 3D. Mesin pelajaran SD di `kelas.js`, adegannya di `hitung.js` dan `alam.js` | `js/tiga/` |
+| Materi 18 lab SD: kalimat Kancil, tugas, dan soalnya | `js/lab/materi.js` |
 | Materi terpandu lab pencernaan dan peredaran darah | `js/lab/pelajaran.js` |
 | Suara Kancil: naskah, rekaman, dan alat perekamnya | `js/lab/naskah.js`, `suara/kancil/`, `alat/rekam-suara.py` |
 | Suara soal TK sampai kelas 6: penyusun ucapan, rekaman, dan alatnya | `js/soal/ucapan.js`, `suara/soal/`, `alat/naskah-soal.mjs`, `alat/rekam-soal.py` |
@@ -105,4 +106,4 @@ Nomornya tidak ditulis di situs. Tombolnya membuka Edge Function `tanya` (`serve
 - Citra Bumi siang, malam, dan relief: NASA Blue Marble dan Black Marble (domain publik), diperkecil dari paket three-globe.
 - Citra permukaan Bulan: NASA LROC (domain publik), diperkecil dari paket globe.gl.
 
-Suara Kancil adalah suara sintetis, bukan rekaman orang. Dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone Inc. Setelah mengubah kalimat di `js/lab/pelajaran.js`, jalankan lagi `alat/rekam-suara.py`.
+Suara Kancil adalah suara sintetis, bukan rekaman orang. Dibuat dengan [Supertonic 3](https://github.com/supertone-inc/supertonic) dari Supertone Inc. Setelah mengubah kalimat di `js/lab/pelajaran.js` atau `js/lab/materi.js`, jalankan lagi `alat/rekam-suara.py`.

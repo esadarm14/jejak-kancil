@@ -8,7 +8,7 @@ export const puluhan = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height
 export const ratusan = (x, y, s) => `<rect x="${x}" y="${y}" width="${s * 10}" height="${s * 10}" rx="2" fill="${W.r[0]}" stroke="${W.r[1]}" stroke-width="1.5"/><path d="${Array.from({ length: 9 }, (_, i) => `M${x} ${y + (i + 1) * s}h${s * 10}M${x + (i + 1) * s} ${y}v${s * 10}`).join('')}" stroke="${W.r[1]}" stroke-width="1"/>`;
 
 export default {
-  id: 'blok', judul: 'Balok nilai tempat', mapel: 'mtk', untuk: 'Kelas 1 sampai 4', ket: 'Susun ratusan, puluhan, dan satuan. Tukar sepuluh menjadi satu.', bantu: 'Tambah atau kurangi balok. Kalau satuannya sudah 10, tukar menjadi 1 puluhan.',
+  id: 'blok', tiga: () => import('../tiga/hitung.js').then((m) => ({ pasang: m.pasang('blok') })), foto: 'gambar/lab/blok.webp', judul: 'Balok nilai tempat', mapel: 'mtk', untuk: 'Kelas 1 sampai 4', ket: 'Susun ratusan, puluhan, dan satuan. Tukar sepuluh menjadi satu.', bantu: 'Tambah atau kurangi balok. Kalau satuannya sudah 10, tukar menjadi 1 puluhan.',
   gambar: tajuk(`<rect width="320" height="180" fill="#E6E9FA"/>${ratusan(26, 35, 11)}${puluhan(162, 35, 11)}${puluhan(184, 35, 11)}${puluhan(206, 35, 11)}${[0, 1, 2, 3, 4].map((i) => `<g class="l-susun" style="--d:${i * 0.35}s">${satuan(246 + (i % 2) * 22, 123 - Math.floor(i / 2) * 22, 18)}</g>`).join('')}`),
   pasang(p) {
     const N = { r: 0, p: 2, s: 5 };
