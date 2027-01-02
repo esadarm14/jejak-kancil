@@ -168,12 +168,19 @@ revoke all on public.kunjungan from anon, authenticated;
 grant select on public.kunjungan to authenticated;
 drop policy if exists "pengelola baca kunjungan" on public.kunjungan;
 create policy "pengelola baca kunjungan" on public.kunjungan for select to authenticated using ((select public.saya_pengelola()));
-create or replace function public.catat_kunjungan(p_langkah text) returns void
+-- Asal pengunjung, misalnya tiktok. Baris lama tercatat sebagai lain.
+alter table public.kunjungan add column if not exists asal text not null default 'lain' check (asal in ('tiktok', 'threads', 'instagram', 'whatsapp', 'youtube', 'lain'));
+alter table public.kunjungan drop constraint if exists kunjungan_pkey, add constraint kunjungan_pkey primary key (hari, langkah, asal);
+create or replace function public.catat_asal(p_langkah text, p_asal text) returns void
 language plpgsql security definer set search_path = '' as $$
+declare a text := case when p_asal in ('tiktok', 'threads', 'instagram', 'whatsapp', 'youtube', 'lain') then p_asal else 'lain' end;
 begin
   if p_langkah is null or p_langkah not in ('buka', 'mulai', 'misi') then raise exception 'Langkah tidak dikenal'; end if;
-  insert into public.kunjungan as k (hari, langkah, jumlah) values ((now() at time zone 'Asia/Jakarta')::date, p_langkah, 1)
-  on conflict (hari, langkah) do update set jumlah = k.jumlah + 1 where k.jumlah < 1000000;
+  insert into public.kunjungan as k (hari, langkah, asal, jumlah) values ((now() at time zone 'Asia/Jakarta')::date, p_langkah, a, 1)
+  on conflict (hari, langkah, asal) do update set jumlah = k.jumlah + 1 where k.jumlah < 1000000;
 end $$;
-revoke execute on function public.catat_kunjungan(text) from public;
-grant execute on function public.catat_kunjungan(text) to anon, authenticated;
+-- Dipakai halaman versi lama yang masih terbuka di perangkat orang.
+create or replace function public.catat_kunjungan(p_langkah text) returns void
+language sql security definer set search_path = '' as $$ select public.catat_asal(p_langkah, 'lain') $$;
+revoke execute on function public.catat_asal(text, text), public.catat_kunjungan(text) from public;
+grant execute on function public.catat_asal(text, text), public.catat_kunjungan(text) to anon, authenticated;

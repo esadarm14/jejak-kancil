@@ -104,7 +104,7 @@ Nomornya tidak ditulis di situs. Tombolnya membuka Edge Function `tanya` (`serve
 
 ## Hitungan pengunjung
 
-Akun yang ada di tabel `pengelola` bisa membuka `#pengunjung`. Yang tercatat hanya jumlah per hari untuk tiga langkah: membuka halaman depan, mulai belajar, dan menyelesaikan satu misi (`js/hitung.js`, tabel `kunjungan`). Tidak ada nama, alamat internet, atau kode pengenal yang disimpan di tabel itu.
+Akun yang ada di tabel `pengelola` bisa membuka `#pengunjung`. Yang tercatat hanya jumlah per hari untuk tiga langkah: membuka halaman depan, mulai belajar, dan menyelesaikan satu misi (`js/hitung.js`, tabel `kunjungan`), dipisah menurut asalnya. Asal dibaca dari tautan bertanda, misalnya `?dari=tiktok` (juga `instagram`, `whatsapp`, `threads`, `youtube`). Tautan siap salin ada di halaman itu. Tidak ada nama, alamat internet, atau kode pengenal yang disimpan di tabel itu.
 
 ## Bahan pihak ketiga
 

@@ -426,3 +426,4 @@ mark { display: inline-block; white-space: nowrap; background: var(--kunyit); co
 /* Catatan untuk orang tua setelah misi pertama */
 .untuk-ortu { max-width: 520px; margin: 28px auto 0; padding: 18px 22px 8px; border-radius: 16px; background: #FFF3D1; color: var(--tinta); } .untuk-ortu h3 { font-size: 21px; } .untuk-ortu p { margin-top: 6px; } .untuk-ortu .baris { gap: 4px 24px; } .untuk-ortu a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
 .hasil.perdana { gap: 8px; } .hasil.perdana > .kancil { width: 104px; } .hasil.perdana + .untuk-ortu { margin-top: 18px; }
+.tautan-asal { list-style: none; padding: 0; margin: 12px 0 0; max-width: 720px; } .tautan-asal li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 2px solid var(--garis); } .tautan-asal small { display: block; overflow-wrap: anywhere; color: var(--redup); }

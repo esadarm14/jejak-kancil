@@ -7,7 +7,7 @@ import { kancil, ikon } from '../gambar.js';
 import { ombak, dialog, pesan } from '../ui.js';
 import { BAB, JUMLAH_MISI } from '../kurikulum.js';
 import { berakun, berjualan, pengguna, aksesBerlaku, daftar, masuk, keluar, lupaSandi, gantiSandi, hapusAkun, perbarui, buatPesanan, bayarMidtrans, pesananku, semuaPesanan, prosesPesanan, bacaKunjungan } from '../akun.js';
-import { LANGKAH, jumlahkan } from '../hitung.js';
+import { ASAL, LANGKAH, jumlahkan, tautanAsal } from '../hitung.js';
 
 const ulang = () => document.dispatchEvent(new Event('jk:ulang'));
 const tanggal = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -114,14 +114,17 @@ const hariLalu = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-
 export function pengunjung() {
   if (!berakun) return null; if (!pengguna()) { tujuan = '#pengunjung'; return { pindah: 'akun' }; } if (!pengguna().pengelola) return null;
   return { judul: 'Pengunjung', html: `<section class="panji"><div><h1>Pengunjung</h1><p>Berapa yang datang, mulai belajar, dan menyelesaikan satu misi.</p></div></section><section class="pita putih">${ombak('#fff')}${papan()}<div data-hitung><p class="redup">Memuat…</p></div><p class="baris" style="margin-top:28px"><button type="button" class="tb kedua" data-muat>Muat ulang</button></p>
-<p class="redup" style="margin-top:28px;max-width:62ch">Setiap perangkat dihitung sekali untuk tiap langkah, pada hari pertama melakukannya. Orang yang sama dengan dua HP terhitung dua. Perangkatmu tidak dihitung selama kamu masuk sebagai pengelola.</p></section>`, pasang(el) {
+<h2 style="margin-top:44px">Tautan untuk dibagikan</h2><p style="margin-top:10px;max-width:62ch">Pakai tautan yang sesuai tempatnya, supaya asal pengunjung tercatat dengan benar.</p><ul class="tautan-asal">${ASAL.filter(([id]) => id !== 'lain').map(([id, n]) => `<li><span><b>${n}</b><small>${tautanAsal(id)}</small></span><button type="button" class="tb kedua kecil" data-salin="${tautanAsal(id)}" aria-label="Salin tautan ${n}">Salin</button></li>`).join('')}</ul>
+<p class="redup" style="margin-top:28px;max-width:62ch">Setiap perangkat dihitung sekali untuk tiap langkah, pada hari pertama melakukannya. Orang yang sama dengan dua HP terhitung dua. Yang mengetik alamatnya sendiri atau memakai tautan biasa bisa masuk ke Lainnya. Perangkatmu tidak dihitung selama kamu masuk sebagai pengelola.</p></section>`, pasang(el) {
     const w = $('[data-hitung]', el), g = $('[data-galat]', el), t = $('[data-muat]', el);
-    const tabel = (judul, kepala, isi) => `<h2>${judul}</h2><div class="tabel-hitung"><table><thead><tr>${kepala.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${isi.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const tabel = (judul, kepala, isi) => `<h2>${judul}</h2><div class="tabel-hitung"><table><thead><tr>${kepala.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${isi.map(([a, ...b]) => `<tr><th scope="row">${a}</th>${b.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, angka = (j) => LANGKAH.map(([l]) => j[l].toLocaleString('id-ID'));
     const muat = () => kerja(t, g, async () => {
       const b = await bacaKunjungan(), M = [hariLalu(0), hariLalu(6), hariLalu(29)].map((s) => jumlahkan(b, s)), hari = [...new Set(b.map((x) => x.hari))].slice(0, 30);
       w.innerHTML = tabel('Ringkasan', ['Langkah', 'Hari ini', '7 hari', '30 hari'], LANGKAH.map(([l, n]) => [n, ...M.map((m) => m[l].toLocaleString('id-ID'))]))
-        + (hari.length ? `<div style="margin-top:36px">${tabel('Per hari', ['Tanggal', 'Membuka', 'Mulai', 'Misi'], hari.map((h) => { const j = jumlahkan(b.filter((x) => x.hari === h)); return [tanggal(`${h}T12:00:00`), ...['buka', 'mulai', 'misi'].map((l) => j[l].toLocaleString('id-ID'))]; }))}</div>` : '<p style="margin-top:20px">Belum ada pengunjung yang tercatat. Bagikan tautan situsnya, lalu muat ulang halaman ini.</p>');
+        + `<div style="margin-top:36px">${tabel('Asalnya, 30 hari', ['Dari', 'Membuka', 'Mulai', 'Misi'], ASAL.map(([id, n]) => [n, ...angka(jumlahkan(b.filter((x) => x.asal === id), hariLalu(29)))]))}</div>`
+        + (hari.length ? `<div style="margin-top:36px">${tabel('Per hari', ['Tanggal', 'Membuka', 'Mulai', 'Misi'], hari.map((h) => { const j = jumlahkan(b.filter((x) => x.hari === h)); return [tanggal(`${h}T12:00:00`), ...angka(j)]; }))}</div>` : '<p style="margin-top:20px">Belum ada pengunjung yang tercatat. Bagikan tautan situsnya, lalu muat ulang halaman ini.</p>');
     });
+    $$('[data-salin]', el).forEach((x) => x.addEventListener('click', async () => { try { await navigator.clipboard.writeText(x.dataset.salin); pesan('Tersalin.'); } catch { pesan('Tidak bisa menyalin. Tekan lama tautannya.'); } }));
     t.addEventListener('click', muat); muat();
   } };
 }
