@@ -3,7 +3,7 @@
 import { $ } from '../alat.js';
 import { bunyi } from '../suara.js';
 import { diamSaja } from '../gerak.js';
-import { T, derau, dunia, halus, jepit, kertas, titikan } from './panggung.js';
+import { T, berkontur, derau, dunia, halus, jepit, kertas, titikan } from './panggung.js';
 import { guru } from './guru.js';
 import { tanda } from './ruang.js';
 import { pasangLatar } from './latar.js';
@@ -31,8 +31,9 @@ export const kapsul = (r, h) => new T.LatheGeometry(Array.from({ length: 18 }, (
 export const pipa = (P, r, m, n = 40) => benda(new T.TubeGeometry(new T.CatmullRomCurve3(P.map((q) => V(...q))), n, r, 10), m);
 
 const D = derau(23);
-const kayuPeta = (a, b) => kertas(512, 512, titikan(512, 512, (u, v) => { const w = (v * 4) % 1, n = D(u * 4 + Math.floor(v * 4) * 7, v * 9, 3), g = Math.abs(Math.sin((v * 20 + n * 5) * 3.14)), k = g * 0.45 + D(u * 5, v * 120, 2) * 0.6, s = w < 0.03 ? 0.5 : 1; return [0, 1, 2].map((i) => (a[i] + (b[i] - a[i]) * k) * s); }), { ulang: [1, 1] });
-export const kayu = (terang = false) => bahan('#fff', { map: terang ? kayuPeta([176, 122, 68], [226, 176, 112]) : kayuPeta([96, 52, 26], [176, 112, 62]), roughness: 0.6 });
+/** Papan kayu: empat bilah dengan serat, mata kayu, dan celah di antaranya. */
+const bilah = (a, b) => (u, v) => { const k = Math.floor(v * 4), w = (v * 4) % 1, d = D(k * 7.3 + 2, 4.1, 1), n = D(u * 4 + k * 7, v * 9, 3), mx = (k * 0.37 + 0.2) % 1, mt = Math.hypot((u - mx) * 5, (w - 0.5) * 1.1), g = Math.abs(Math.sin((v * 20 + n * 2.4 + 0.16 / (mt + 0.16)) * 3.14)), q = jepit(g * 0.42 + D(u * 5, v * 120, 2) * 0.55 + (d - 0.5) * 0.45), t = Math.min(w, 1 - w), s = t < 0.02 ? 0.42 : t < 0.05 ? 0.82 : 1, m = mt < 0.1 ? 0.72 : 1; return [0, 1, 2].map((i) => (a[i] + (b[i] - a[i]) * q) * s * m).concat(t < 0.02 ? 0.05 : 0.55 + q * 0.4); };
+export const kayu = (terang = false, ulang = [1, 1]) => bahan('#fff', { ...berkontur(terang ? 'kayu-terang' : 'kayu', 512, terang ? bilah([164, 110, 60], [230, 180, 116]) : bilah([84, 46, 24], [178, 114, 66]), ulang, 1.6), roughness: 0.68 });
 
 /** Tulisan pada papan kecil yang selalu menghadap kita. */
 export function tulisan(isi, { u = 0.5, w = '#12323B', latar = '#fff', tepi = null } = {}) {
@@ -58,14 +59,15 @@ export function kancil3(u = 1, { warna = '#D97F38', jambul = '#A85A24', syal = '
   const ek = bola(0.09, M, 0, 0.46, -0.27); ek.scale.set(0.8, 1.1, 1); b.add(ek);
   const anggota = (x, y, h, r) => { const g = new T.Group(); g.position.set(x, y, 0.02); const a = benda(kapsul(r, h), C, 0, -h / 2, 0), c = bola(r * 1.18, K, 0, -h - r * 0.35, 0.01); c.scale.y = 0.75; g.add(a, c); b.add(g); return g; };
   const tg = [-1, 1].map((s) => anggota(s * 0.27, 0.66, 0.2, 0.062)), kk = [-1, 1].map((s) => anggota(s * 0.13, 0.28, 0.14, 0.085)); tg.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * 0.35; }); G.scale.setScalar(u);
-  return Object.assign(G, { sikap: 'diam', badan: b, tangan: tg, kepala: kp, hidup(t) {
+  G.userData.tokoh = 'kancil'; return Object.assign(G, { sikap: 'diam', badan: b, tangan: tg, kaki: kk, kepala: kp, hidup(t) {
     const j = G.sikap === 'jalan', l = G.sikap === 'lompat', s = G.sikap === 'sorak', f = t * 11; b.position.y = j ? Math.abs(Math.sin(f)) * 0.05 : s ? Math.abs(Math.sin(t * 7)) * 0.16 : 0; bd.scale.y = 1.12 + Math.sin(t * 2.2) * 0.02;
     kk.forEach((a, i) => { a.rotation.x = j ? Math.sin(f + i * Math.PI) * 0.75 : l ? (i ? 0.5 : -0.5) : 0; }); tg.forEach((a, i) => { const k = i ? 1 : -1; a.rotation.x = j ? -Math.sin(f + i * Math.PI) * 0.7 : 0; const z = s || l ? 2.5 + Math.sin(t * 14) * 0.15 : 0.35; a.rotation.z += (k * z - a.rotation.z) * 0.25; });
     kp.rotation.z = Math.sin(t * 1.3) * 0.05; const kd = (t % 3.7) < 0.12 ? 0.1 : 1; mata.forEach((m) => { m.scale.y = kd; }); kp.userData.kuping.forEach((e) => { e.rotation.z = -e.userData.s * (0.75 + Math.max(0, Math.sin(t * 1.7)) ** 20 * 0.35); });
   } });
 }
-/** Apel sederhana yang mengilap. */
-export const apel3 = (r = 0.2, w = '#D3202A') => { const a = bola(r, bahan(w, { roughness: 0.25, clearcoat: 0.7 })); a.scale.y = 0.92; const t = tabung(r * 0.07, r * 0.09, r * 0.5, '#5B3A1C', 8); t.position.y = r; const d = bola(r * 0.3, '#4C9A3A', r * 0.28, r * 1.12, 0); d.scale.set(1, 0.25, 0.5); d.rotation.z = 0.5; return grup(a, t, d); };
+/** Buah apel: berlekuk di pangkal dan ujungnya, kulitnya berbercak dan bergaris halus. */
+const KULIT = () => { const m = berkontur('apel', 256, (u, v) => { const g = D(u * 46, v * 3.2 + 2, 2), b = D(u * 70, v * 70, 1) > 0.83 ? 1 : 0, p = jepit(1 - v * 5.5) * 0.8, k = jepit(g * 0.55 + p + b * 0.35); return [232 + k * 23, 200 + k * 55, 190 + k * 20, 0.5]; }); m.bumpMap.dispose(); return m.map; };
+let bentukApel = null; export const apel3 = (r = 0.2, w = '#D3202A') => { bentukApel ||= [[0.001, -0.8], [0.12, -0.86], [0.34, -0.9], [0.62, -0.72], [0.86, -0.34], [0.99, 0.12], [0.96, 0.5], [0.78, 0.8], [0.5, 0.93], [0.26, 0.86], [0.1, 0.7], [0.001, 0.62]]; const pr = new T.CatmullRomCurve3(bentukApel.map(([x, y]) => V(x, y, 0))).getPoints(26).map((q) => new T.Vector2(Math.max(0.001, q.x) * r, q.y * r)), a = benda(new T.LatheGeometry(pr, 30), bahan(w, { map: KULIT(), roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.2 })), t = pipa([[0, r * 0.6, 0], [r * 0.04, r * 0.95, 0], [r * 0.16, r * 1.28, 0]], r * 0.055, '#5B3A1C', 8), d = bola(r * 0.32, bahan('#4C9A3A', { roughness: 0.6 }), r * 0.36, r * 1.08, 0); d.scale.set(1, 0.14, 0.5); d.rotation.z = 0.4; return grup(a, t, d); };
 export const pohon3 = (r = 1, h = 1.6) => { const g = new T.Group(), a = pipa([[0, 0, 0], [0.06 * r, h * 0.5, 0], [0, h, 0]], 0.16 * r, kayu()); g.add(a); [[0, 0, 0, 1], [-0.75, -0.15, 0.1, 0.72], [0.78, -0.1, 0.05, 0.75], [-0.3, 0.5, -0.1, 0.75], [0.35, 0.48, 0, 0.72], [0.05, 0, 0.45, 0.7]].forEach(([x, y, z, s], i) => { const d = benda(new T.SphereGeometry(s * r * 0.85, 48, 32), tekstur(bahan(['#4FA653', '#3D9149', '#66B95A'][i % 3], { roughness: 0.9 }), 'bintik', { skala: 0.8 / r, timbul: 0.75, belang: 0.3 }), x * r, h + (0.45 + y) * r, z * r), q = d.geometry.attributes.position; for (let k = 0; k < q.count; k++) { const n = 0.86 + D(q.getX(k) * 4 + i * 9 + 20, q.getY(k) * 4 + q.getZ(k) * 3 + 20, 3) * 0.3; q.setXYZ(k, q.getX(k) * n, q.getY(k) * n, q.getZ(k) * n); } d.geometry.computeVertexNormals(); g.add(d); }); return g; };
 
 /**

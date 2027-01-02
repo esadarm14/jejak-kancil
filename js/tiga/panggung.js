@@ -18,6 +18,12 @@ float d2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fbm(vec2 p){float s=0.,k=.5;for(int i=0;i<4;i++){s+=d2(p)*k;p=p*2.03+vec2(11.3,5.7);k*=.5;}return s/.9375;}`;
 export function kertas(w, h, f, { ulang, warna = true } = {}) { const k = document.createElement('canvas'); k.width = w; k.height = h; f(k.getContext('2d'), w, h); const t = new T.CanvasTexture(k); if (warna) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; if (ulang) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...ulang); } return t; }
 export const titikan = (w, h, f) => (c) => { const I = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f(x / w, y / h, x, y), i = (y * w + x) * 4; I.data[i] = q[0]; I.data[i + 1] = q[1]; I.data[i + 2] = q[2]; I.data[i + 3] = q[3] ?? 255; } c.putImageData(I, 0, 0); };
+const LEMBAR = {};
+/** Warna dan tinggi permukaan dilukis sekaligus, lalu disimpan. f(u, v) mengembalikan [merah, hijau, biru, tinggi 0..1], v dari atas ke bawah. */
+export function berkontur(kunci, n, f, ulang = [1, 1], kuat = 1) {
+  const K = (LEMBAR[kunci] ||= (() => { const k = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }), c = k.map((x) => x.getContext('2d')), I = c.map((x) => x.createImageData(n, n)); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const q = f(x / n, y / n), i = (y * n + x) * 4, t = jepit(q[3]) * 255; for (let j = 0; j < 3; j++) { I[0].data[i + j] = q[j]; I[1].data[i + j] = t; } I[0].data[i + 3] = I[1].data[i + 3] = 255; } c.forEach((x, i) => x.putImageData(I[i], 0, 0)); return k; })());
+  const [map, bumpMap] = K.map((c) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...ulang); t.anisotropy = 8; return t; }); map.colorSpace = T.SRGBColorSpace; return { map, bumpMap, bumpScale: kuat };
+}
 /** Gumpalan lembut untuk asap, awan, dan uap. */
 export const gumpal = () => { const D = derau(3); return kertas(128, 128, titikan(128, 128, (u, v) => { const x = u * 2 - 1, y = v * 2 - 1, r = Math.hypot(x, y) + (D(u * 5, v * 5) - 0.5) * 0.55, l = 150 + 105 * jepit(0.55 - x * 0.35 - y * 0.6 + (D(u * 9, v * 9) - 0.5) * 0.7); return [l, l, l, 255 * halus(0.95, 0.35, r)]; })); };
 
@@ -57,7 +63,7 @@ export function dunia(wadah, { label, fov = 38, kamera, langkah, seret = true, p
   el.addEventListener('pointermove', (e) => { const j = jari.get(e.pointerId); if (!j) { if (e.pointerType === 'mouse') api.tangkap?.lewat?.(e); return; } const dx = e.clientX - j[0], dy = e.clientY - j[1]; j[0] = e.clientX; j[1] = e.clientY; if (jari.size === 2) { const [a, b] = [...jari.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cubit) dekat(cubit / d); cubit = d; return; } if (api.tangkap?.gerak?.(e, dx, dy)) return minta(); if (seret) putar(dx, dy); });
   const lepas = (e) => { if (!jari.delete(e.pointerId)) return; cubit = 0; api.tangkap?.naik?.(e); minta(); }; el.addEventListener('pointerup', lepas); el.addEventListener('pointercancel', lepas);
   el.addEventListener('keydown', (e) => { const a = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key]; if (a) { e.preventDefault(); if (!api.tangkap?.gerak?.(e, ...a)) putar(...a); } else if (e.key === '+' || e.key === '=') dekat(0.85); else if (e.key === '-') dekat(1.18); });
-  ukur(); minta();
+  el.dunia = api; ukur(); minta();
   api.bersih = () => { hidup = false; cancelAnimationFrame(id); amat.disconnect(); lihat.disconnect(); document.removeEventListener('visibilitychange', minta); S.traverse((o) => { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) { for (const x of Object.values(m)) if (x?.isTexture) x.dispose(); m.dispose?.(); } }); env.dispose(); ruang.dispose?.(); R.dispose(); R.forceContextLoss(); el.remove(); };
   return api;
 }

@@ -69,6 +69,12 @@ Jalankan setelah mengubah soal. Ujinya menghitung ulang kunci jawaban dan memeri
 npm run uji
 ```
 
+Jalankan setelah mengubah adegan lab 3D. Alat ini memainkan setiap langkah dan melaporkan tokoh yang menembus benda lain (butuh Playwright dan `npm run mulai` yang sedang berjalan):
+
+```bash
+npm run cek-lab
+```
+
 Membuat ulang versi satu berkas (mengunduh esbuild dari npm pada pemakaian pertama):
 
 ```bash

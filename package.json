@@ -7,6 +7,7 @@
   "scripts": {
     "mulai": "node alat/server.mjs",
     "uji": "node --test \"uji/*.test.js\"",
-    "satukan": "node alat/satukan.mjs"
+    "satukan": "node alat/satukan.mjs",
+    "cek-lab": "node alat/cek-tembus.mjs"
   }
 }
